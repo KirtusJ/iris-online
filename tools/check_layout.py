@@ -7,6 +7,7 @@ import math
 import struct
 from pathlib import Path
 import uuid
+import zlib
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,17 @@ def source_reference(reference, source, sub_id=0):
     assert uuid.UUID(reference["assetId"]["guid"]) == uuid.UUID(bytes=digest, version=5)
     assert reference["assetId"].get("subId", 0) == sub_id
     assert (ROOT / (source[0].upper() + source[1:])).is_file(), source
+
+
+def compiled_bounds(model):
+    """Read the two named Vector3 fields of the O3DE 26.10 ModelAsset AABB."""
+    vector3 = uuid.UUID("8379eb7d-01fa-4538-b64b-a6543b4be73d").bytes
+    bounds = []
+    for field in (b"min", b"max"):
+        header = struct.pack(">I", zlib.crc32(field)) + vector3 + bytes([12])
+        assert model.count(header) == 1, field
+        bounds.append(struct.unpack_from(">3f", model, model.index(header) + len(header)))
+    return bounds
 
 
 def main():
@@ -147,6 +159,9 @@ def main():
                 (uuid.UUID(peer["assetId"]["guid"]).hex.upper(), peer["assetId"]["subId"], args.cache)
             ).fetchall()
             assert peer_product == [(args.cache + "/" + peer["assetHint"],)], peer_product
+            low, high = compiled_bounds((cache / peer["assetHint"]).read_bytes())
+            assert 0 <= low[2] < 0.06 and height - 0.06 < high[2] <= height, (low, high)
+            assert all(-radius <= low[i] < 0 < high[i] <= radius for i in (0, 1)), (low, high)
             matches = db.execute(
                 "SELECT p.ProductName FROM Products p JOIN Jobs j ON j.JobID=p.JobPK "
                 "JOIN Sources s ON s.SourceID=j.SourcePK WHERE hex(s.SourceGuid)=? AND p.SubID=?",

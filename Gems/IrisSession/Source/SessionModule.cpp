@@ -1,7 +1,7 @@
 #include <AzCore/Component/Component.h>
 #include <AzCore/Module/Module.h>
 #include <AzCore/Serialization/SerializeContext.h>
-#include <Source/AutoComponentTypes.h>
+#include <Source/AutoGen/AutoComponentTypes.h>
 
 namespace IrisSession
 {

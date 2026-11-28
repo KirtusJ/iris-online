@@ -37,7 +37,7 @@ def main():
     path = ROOT / "Levels/Crosscourt/Crosscourt.prefab"
     prefab = read(path)
     tree = prefab["Entities"]
-    assert (ROOT / "autoexec.cfg").read_text().split() == ["LoadLevel", path.stem.lower()]
+    assert "LoadLevel" not in (ROOT / "autoexec.cfg").read_text()
     names = {entry["Name"]: entry for entry in tree.values()}
     assert len(names) == len(tree)
     parent = lambda e: one(e, " TransformComponent")["Parent Entity"]

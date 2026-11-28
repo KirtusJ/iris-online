@@ -19,6 +19,8 @@ jobs:
           7z x $archive "-o$env:RUNNER_TEMP" -bso0 -bsp0
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $engine = Join-Path $env:RUNNER_TEMP 'o3de_26.10'
+          # The portable 26.10 archive omits an empty include directory from its CMake export.
+          New-Item -ItemType Directory -Force "$engine/Gems/PhysX/Core/PhysX5/Source/Platform/Windows" | Out-Null
           "ENGINE=$engine" >> $env:GITHUB_ENV
           & "$engine/python/get_python.bat"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

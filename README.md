@@ -32,7 +32,7 @@ The first run prepares the launcher and processes the assets. Use `--launch-only
 
 ## Validation
 
-Run `python tools/check_layout.py` to check the scene, colliders and input bindings. Run `lua tools/controller.test` from the project root to check the controller, including steering, braking and reset. The Windows package workflow produces a standalone playtest. Open `IrisOnline.GameLauncher.exe` from the extracted package to play.
+Run `python tools/check_layout.py` to check the scene, colliders and input bindings. Run `lua tools/controller.test` from the project root to check the controller, including steering, braking and reset. The Windows package workflow produces a standalone playtest. Run `IrisOnline.GameLauncher.exe +LoadLevel crosscourt` from the extracted package for offline traversal.
 
 ### Repeat the live physics test
 

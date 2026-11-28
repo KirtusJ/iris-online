@@ -54,7 +54,7 @@ function Participant:BindControls()
             end
         end, function() self[key] = 0 end)
     end
-    local horizontal = function(_, dx) self.yaw = math.atan2(math.sin(self.yaw-dx*0.0025), math.cos(self.yaw-dx*0.0025)) end
+    local horizontal = function(_, dx) self.yaw = math.atan(math.sin(self.yaw-dx*0.0025), math.cos(self.yaw-dx*0.0025)) end
     local vertical = function(_, dy) self.pitch = math.max(-1.45,math.min(1.45,self.pitch-dy*0.0025)) end
     self:Bind("MouseX", horizontal, nil, horizontal)
     self:Bind("MouseY", vertical, nil, vertical)

@@ -62,6 +62,7 @@ def main():
         if kind == "Game":
             cmd.append("-rhi=vulkan")
         else:
+            cmd.append("-rhi=null")
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
         with (folder / "stdout.log").open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=package, stdout=out, stderr=subprocess.STDOUT)
@@ -84,7 +85,7 @@ def main():
 
     try:
         launch("server", "Server", f"sv_port {args.port}\nsv_portRange 0\nsv_terminateOnPlayerExit false\nLoadLevel levels/courtsession/courtsession.spawnable")
-        wait("server", lambda s: "courtsession" in s.lower() and "level" in s.lower(), "the court to load")
+        wait("server", lambda s: any("level load complete:" in line and "courtsession" in line for line in s.lower().splitlines()), "the court to load")
         for name in ("one", "two"):
             launch(name, "Game", f"connect 127.0.0.1:{args.port}")
             wait(name, lambda s: "CourtSession joined owner" in s, "autonomous player")

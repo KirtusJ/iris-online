@@ -1,0 +1,21 @@
+{
+  "project_name": "IrisOnline",
+  "display_name": "Iris Online",
+  "version": "0.1.0",
+  "project_id": "{5FC1A3DD-D127-5B24-8DB0-C696733CC928}",
+  "origin": "https://github.com/KirtusJ/iris-online",
+  "summary": "Crosscourt grey-room playtest",
+  "engine": "o3de-sdk",
+  "script_only": true,
+  "canonical_tags": [
+    "Project"
+  ],
+  "gem_names": [
+    "Atom",
+    "CameraFramework",
+    "PhysX5",
+    "PrimitiveAssets",
+    "PrefabBuilder",
+    "StartingPointInput"
+  ]
+}

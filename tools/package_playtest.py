@@ -27,7 +27,7 @@ def main():
         parser.error("prepare the Windows build and asset cache first")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    ignore = shutil.ignore_patterns("*.pdb", "*.lib", "*.exp", "*.ilk", "*.lock", "*.ServerLauncher.exe",
+    ignore = shutil.ignore_patterns("*.pdb", "*.lib", "*.exp", "*.ilk", "*.lock",
                                     "*.HeadlessServerLauncher.exe", "*.UnifiedLauncher.exe")
     shutil.copytree(binaries, output, dirs_exist_ok=True, ignore=ignore)
     shutil.copytree(cache, output / "Cache/pc")
@@ -35,6 +35,9 @@ def main():
     filetags.mkdir(parents=True, exist_ok=True)
     shutil.copy2(cache / "exclude.filetag", filetags)
     configure_portable_storage(output / "Cache/pc/bootstrap.client.profile.setreg")
+    configure_portable_storage(output / "Cache/pc/bootstrap.server.profile.setreg")
+    if not (output / "O3DE.ServerLauncher.exe").is_file():
+        raise FileNotFoundError("O3DE.ServerLauncher.exe")
     shutil.copytree(root / "Registry", output / "Registry", dirs_exist_ok=True)
     patch = args.engine / "scripts/o3de/ExportScripts/IgnoreAssetProcessor.profile.setregpatch"
     shutil.copy2(patch, output / "Registry")

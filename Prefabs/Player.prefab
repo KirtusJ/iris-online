@@ -1,0 +1,146 @@
+{
+  "ContainerEntity": {
+    "Id": "ContainerEntity",
+    "Name": "Player",
+    "Components": {
+      "Component_[1]": {
+        "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+        "Id": 1,
+        "Parent Entity": ""
+      },
+      "Component_[2]": {
+        "$type": "EditorPrefabComponent",
+        "Id": 2
+      },
+      "Component_[3]": {
+        "$type": "EditorEntitySortComponent",
+        "Id": 3,
+        "Child Entity Order": [
+          "Entity_[9005]"
+        ]
+      }
+    }
+  },
+  "Entities": {
+    "Entity_[9005]": {
+      "Id": "Entity_[9005]",
+      "Name": "Session player",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{F361E19D-34C7-4E70-BF1B-909F48305702} EditorCharacterControllerComponent",
+          "Id": 2,
+          "Configuration": {
+            "StepHeight": 0.31
+          },
+          "ShapeConfig": {
+            "ShapeType": 2,
+            "Capsule": {
+              "Height": 1.78,
+              "Radius": 0.32
+            }
+          }
+        },
+        "Component_[3]": {
+          "$type": "{3BA7C3CB-C471-4230-8EC9-9EC4C529436F} EditorCharacterGameplayComponent",
+          "Id": 3,
+          "GameplayConfig": {
+            "GravityMultiplier": 0.0
+          }
+        },
+        "Component_[4]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 4,
+          "m_template": {
+            "$type": "NetBindComponent"
+          }
+        },
+        "Component_[5]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 5,
+          "m_template": {
+            "$type": "Multiplayer::NetworkTransformComponent"
+          }
+        },
+        "Component_[6]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 6,
+          "m_template": {
+            "$type": "Multiplayer::LocalPredictionPlayerInputComponent"
+          }
+        },
+        "Component_[7]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 7,
+          "m_template": {
+            "$type": "Multiplayer::NetworkCharacterComponent"
+          }
+        },
+        "Component_[8]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 8,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[9]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 9,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                    },
+                    "assetHint": "materials/concrete.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "Component_[10]": {
+          "$type": "ScriptEditorComponent",
+          "Id": 10,
+          "ScriptComponent": {
+            "Script": {
+              "assetId": {
+                "guid": "{56C4437B-7A9F-5F88-A381-7CDD2154F960}",
+                "subId": 1
+              },
+              "assetHint": "scripts/participant.luac"
+            }
+          },
+          "ScriptAsset": {
+            "assetId": {
+              "guid": "{56C4437B-7A9F-5F88-A381-7CDD2154F960}",
+              "subId": 1
+            },
+            "assetHint": "scripts/participant.luac"
+          }
+        }
+      }
+    }
+  }
+}

@@ -36,7 +36,7 @@ def main():
             parser.error("add CMake and Ninja to PATH")
         run(["cmake", "-S", root, "-B", build, "-G", "Ninja Multi-Config",
              "-DCMAKE_MODULE_PATH=" + (engine / "cmake").as_posix()])
-        run(["cmake", "--build", build, "--config", "profile", "--target", launcher])
+        run(["cmake", "--build", build, "--config", "profile", "--target", launcher, project + ".ServerLauncher"])
         run([tools / ("AssetProcessorBatch" + exe), "--project-path=" + str(root),
              "--engine-path=" + str(engine), "--platforms=" + ("pc" if exe else "linux")])
     if not args.prepare:

@@ -34,7 +34,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", choices=["pc", "linux"], help="also check the processed asset products")
     args = parser.parse_args()
-    path, = (ROOT / "Levels").glob("*/*.prefab")
+    path = ROOT / "Levels/Crosscourt/Crosscourt.prefab"
     prefab = read(path)
     tree = prefab["Entities"]
     assert (ROOT / "autoexec.cfg").read_text().split() == ["LoadLevel", path.stem.lower()]
@@ -113,6 +113,7 @@ def main():
                 built = db.execute("SELECT ProductName, SubID FROM Products WHERE ProductName LIKE '%box_1x1%'").fetchall()
                 raise ValueError(f"Prefab cube {model} missing from build. Related products: {built}")
         assert any((ROOT / "Cache" / name).is_file() and name.startswith(args.cache + "/") for name, in matches), matches
+        products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac"])
         for product in products:
             assert (cache / product).stat().st_size > 0, product
     print(f"{path.stem}: {len(boxes)} matching meshes and colliders; checked controls, assets and routes")

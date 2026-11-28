@@ -36,11 +36,11 @@ def main():
             parser.error("add CMake and Ninja to PATH")
         run(["cmake", "-S", root, "-B", build, "-G", "Ninja Multi-Config",
              "-DCMAKE_MODULE_PATH=" + (engine / "cmake").as_posix()])
-        run(["cmake", "--build", build, "--config", "profile", "--target", launcher, project + ".ServerLauncher"])
+        run(["cmake", "--build", build, "--config", "profile", "--target", launcher, project + ".ServerLauncher", "IrisSession"])
         run([tools / ("AssetProcessorBatch" + exe), "--project-path=" + str(root),
              "--engine-path=" + str(engine), "--platforms=" + ("pc" if exe else "linux")])
     if not args.prepare:
-        executable = build / "bin" / "profile" / ("O3DE.GameLauncher" + exe)
+        executable = build / "bin" / "profile" / (project + ".GameLauncher" + exe)
         if not executable.is_file():
             parser.error(f"missing script-only launcher at {executable}")
         run([executable, "--project-path=" + str(root), "--engine-path=" + str(engine), "-rhi=vulkan"])

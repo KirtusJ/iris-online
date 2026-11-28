@@ -1,0 +1,10 @@
+{
+  "gem_name": "IrisSession",
+  "display_name": "Iris Session",
+  "version": "0.1.0",
+  "type": "Code",
+  "summary": "Crosscourt network input and movement",
+  "dependencies": [
+    "Multiplayer"
+  ]
+}

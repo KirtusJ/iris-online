@@ -139,6 +139,13 @@
             },
             "assetHint": "scripts/participant.luac"
           }
+        },
+        "Component_[11]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 11,
+          "m_template": {
+            "$type": "IrisSession::CourtInputComponent"
+          }
         }
       }
     }

@@ -6,7 +6,7 @@
   "origin": "https://github.com/KirtusJ/iris-online",
   "summary": "Two-client CourtSession and Crosscourt movement test",
   "engine": "o3de-sdk",
-  "script_only": true,
+  "script_only": false,
   "canonical_tags": [
     "Project"
   ],
@@ -17,6 +17,10 @@
     "PrimitiveAssets",
     "PrefabBuilder",
     "StartingPointInput",
-    "Multiplayer"
+    "Multiplayer",
+    "IrisSession"
+  ],
+  "external_subdirectories": [
+    "Gems/IrisSession"
   ]
 }

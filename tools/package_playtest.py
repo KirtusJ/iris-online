@@ -23,7 +23,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     binaries = root / "build/windows/bin/profile"
     cache = root / "Cache/pc"
-    if not (binaries / "O3DE.GameLauncher.exe").is_file() or not (cache / "assetcatalog.xml").is_file():
+    if not (binaries / "IrisOnline.GameLauncher.exe").is_file() or not (cache / "assetcatalog.xml").is_file():
         parser.error("prepare the Windows build and asset cache first")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
@@ -36,8 +36,8 @@ def main():
     shutil.copy2(cache / "exclude.filetag", filetags)
     configure_portable_storage(output / "Cache/pc/bootstrap.client.profile.setreg")
     configure_portable_storage(output / "Cache/pc/bootstrap.server.profile.setreg")
-    if not (output / "O3DE.ServerLauncher.exe").is_file():
-        raise FileNotFoundError("O3DE.ServerLauncher.exe")
+    if not (output / "IrisOnline.ServerLauncher.exe").is_file():
+        raise FileNotFoundError("IrisOnline.ServerLauncher.exe")
     shutil.copytree(root / "Registry", output / "Registry", dirs_exist_ok=True)
     patch = args.engine / "scripts/o3de/ExportScripts/IgnoreAssetProcessor.profile.setregpatch"
     shutil.copy2(patch, output / "Registry")

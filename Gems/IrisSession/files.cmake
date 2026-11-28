@@ -1,0 +1,11 @@
+get_property(multiplayer_gem_root GLOBAL PROPERTY "@GEMROOT:Multiplayer@")
+set(template_dir ${multiplayer_gem_root}/Code/Include/Multiplayer/AutoGen)
+set(FILES
+    ${template_dir}/AutoComponent_Common.jinja
+    ${template_dir}/AutoComponent_Header.jinja
+    ${template_dir}/AutoComponent_Source.jinja
+    ${template_dir}/AutoComponentTypes_Header.jinja
+    ${template_dir}/AutoComponentTypes_Source.jinja
+    Source/CourtInputComponent.AutoComponent.xml
+    Source/SessionModule.cpp
+)

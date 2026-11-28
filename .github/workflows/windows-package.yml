@@ -8,6 +8,7 @@ jobs:
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
       - name: Prepare the O3DE 26.10 portable SDK
         shell: pwsh
         run: |

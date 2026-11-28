@@ -7,6 +7,8 @@ set(FILES
     ${template_dir}/AutoComponentTypes_Header.jinja
     ${template_dir}/AutoComponentTypes_Source.jinja
     Source/AutoGen/CourtInputComponent.AutoComponent.xml
+    Source/CourtInputComponent.h
+    Source/CourtInputComponent.cpp
     Source/CourtInputController.h
     Source/CourtInputController.cpp
     Source/CourtSpawner.h

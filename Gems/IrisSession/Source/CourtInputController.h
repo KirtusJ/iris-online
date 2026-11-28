@@ -1,6 +1,6 @@
 #pragma once
 
-#include <Source/AutoGen/CourtInputComponent.AutoComponent.h>
+#include "CourtInputComponent.h"
 #include <Multiplayer/Components/NetBindComponent.h>
 
 namespace IrisSession

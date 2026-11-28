@@ -7,6 +7,12 @@ namespace IrisSession
 {
     void CourtInputComponentController::OnActivate(Multiplayer::EntityIsMigrating)
     {
+#if AZ_TRAIT_SERVER
+        if (IsNetEntityRoleAuthority() && GetEntity()->GetTransform())
+        {
+            SetSpawnFoot(GetEntity()->GetTransform()->GetWorldTranslation());
+        }
+#endif
         if (IsNetEntityRoleAutonomous())
         {
             GetNetBindComponent()->AddEntityCorrectionEventHandler(m_corrected);

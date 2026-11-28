@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<Component Name="CourtInputComponent" Namespace="IrisSession" OverrideComponent="false" OverrideController="true" OverrideInclude="Source/CourtInputController.h">
+<Component Name="CourtInputComponent" Namespace="IrisSession" OverrideComponent="true" OverrideController="true" OverrideInclude="Source/CourtInputController.h">
     <NetworkInput Type="float" Name="Forward" Init="0.0f" ExposeToScript="true"/>
     <NetworkInput Type="float" Name="Right" Init="0.0f" ExposeToScript="true"/>
     <NetworkInput Type="float" Name="Yaw" Init="0.0f" ExposeToScript="true"/>
@@ -8,6 +8,7 @@
     <NetworkInput Type="uint8_t" Name="JumpSequence" Init="0" ExposeToScript="true"/>
     <NetworkInput Type="bool" Name="Brake" Init="false" ExposeToScript="true"/>
     <NetworkInput Type="uint8_t" Name="PredictionSteps" Init="0" ExposeToScript="true"/>
+    <NetworkProperty Type="AZ::Vector3" Name="SpawnFoot" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Autonomous" IsRewindable="false" IsPredictable="false" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="false" GenerateEventBindings="false" Description="Assigned root position for initial owner activation"/>
     <NetworkProperty Type="AZ::Vector3" Name="Velocity" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>
     <NetworkProperty Type="float" Name="Heading" Init="0.0f" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>
     <NetworkProperty Type="bool" Name="Steering" Init="false" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>

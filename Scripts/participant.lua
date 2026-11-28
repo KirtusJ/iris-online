@@ -12,11 +12,33 @@ function Participant:OnActivate()
     self.elapsed = 0
     self.sample = 0
     self.tick = TickBus.Connect(self)
+    if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then
+        local p = TransformBus.Event.GetWorldTranslation(self.entityId)
+        local eye = self:FollowOwner(p)
+        Debug.Log(string.format("COURT_FIRST owner %.6f %.6f %.6f",p.x,p.y,p.z))
+        if eye then Debug.Log(string.format("COURT_FIRST eye %.6f %.6f %.6f",eye.x,eye.y,eye.z)) end
+    elseif NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then
+        local p = TransformBus.Event.GetWorldTranslation(self.entityId)
+        Debug.Log(string.format("COURT_FIRST authority %.6f %.6f %.6f",p.x,p.y,p.z))
+    end
+end
+
+function Participant:FollowOwner(position)
+    local camera = CameraSystemRequestBus.Broadcast.GetActiveCamera()
+    if camera and camera:IsValid() then
+        local p = position or TransformBus.Event.GetWorldTranslation(self.entityId)
+        TransformBus.Event.SetWorldTranslation(camera, p + Vector3(0,0,1.6))
+        TransformBus.Event.SetWorldRotationQuaternion(camera, Quaternion.CreateRotationZ(self.yaw) * Quaternion.CreateRotationX(self.pitch))
+        if position then return TransformBus.Event.GetWorldTranslation(camera) end
+    end
 end
 
 function Participant:OnTick(dt)
     self.elapsed = self.elapsed + dt
-    if self.elapsed < 0.25 then return end
+    if self.elapsed < 0.25 then
+        if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then self:FollowOwner() end
+        return
+    end
     if not self.role then
         self.role = "proxy"
         if NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then self.role = "authority"
@@ -29,12 +51,7 @@ function Participant:OnTick(dt)
         Debug.Log("CourtSession joined " .. self.role .. " " .. tostring(self.entityId))
     end
     if self.role == "owner" then
-        local camera = CameraSystemRequestBus.Broadcast.GetActiveCamera()
-        if camera and camera:IsValid() then
-            local position = TransformBus.Event.GetWorldTranslation(self.entityId)
-            TransformBus.Event.SetWorldTranslation(camera, position + Vector3(0,0,1.6))
-            TransformBus.Event.SetWorldRotationQuaternion(camera, Quaternion.CreateRotationZ(self.yaw) * Quaternion.CreateRotationX(self.pitch))
-        end
+        self:FollowOwner()
     end
     if self.sample < 3 and self.elapsed >= 1 + self.sample * 3 then
         local p = TransformBus.Event.GetWorldTranslation(self.entityId)

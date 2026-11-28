@@ -2,6 +2,16 @@ local Participant = { Properties = {} }
 local runSpeed, maxRunSpeed, runAcceleration = 7.5, 10.5, 3.5
 local runningJumpGain, maxCarrySpeed = 1.5, 12
 
+-- Camera-local tip midway between the two rails in CourtSession.
+local function lineMuzzle(eye, yaw, pitch)
+    local c, s = math.cos(yaw), math.sin(yaw)
+    local cp, sp = math.cos(pitch), math.sin(pitch)
+    local right = Vector3(c, s, 0)
+    local forward = Vector3(-s*cp, c*cp, sp)
+    local up = Vector3(s*sp, -c*sp, cp)
+    return eye + right*0.220 + forward*0.917 - up*0.125
+end
+
 function Participant:OnActivate()
     self.forward, self.back, self.left, self.right = 0, 0, 0, 0
     self.steer, self.jump = 0, 0
@@ -18,6 +28,7 @@ function Participant:OnActivate()
     self.sample = 0
     self.tick = TickBus.Connect(self)
     if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then
+        self.grip = require("Scripts.railpose").new()
         local p = TransformBus.Event.GetWorldTranslation(self.entityId)
         local eye = self:FollowOwner(p)
         Debug.Log(string.format("COURT_FIRST owner %.6f %.6f %.6f",p.x,p.y,p.z))
@@ -28,12 +39,22 @@ function Participant:OnActivate()
     end
 end
 
-function Participant:FollowOwner(position)
+function Participant:FollowOwner(position, dt)
     local camera = CameraSystemRequestBus.Broadcast.GetActiveCamera()
     if camera and camera:IsValid() then
         local p = position or TransformBus.Event.GetWorldTranslation(self.entityId)
         TransformBus.Event.SetWorldTranslation(camera, p + Vector3(0,0,1.6))
         TransformBus.Event.SetWorldRotationQuaternion(camera, Quaternion.CreateRotationZ(self.yaw) * Quaternion.CreateRotationX(self.pitch))
+        if dt and self.grip then
+            if not self.equipment then
+                local children = TransformBus.Event.GetChildren(camera)
+                self.equipment = children[1]
+            end
+            if self.equipment then
+                local grounded = CharacterGameplayRequestBus.Event.IsOnGround(self.entityId)
+                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(p, grounded, dt))
+            end
+        end
         if position then return TransformBus.Event.GetWorldTranslation(camera) end
     end
 end
@@ -56,7 +77,7 @@ function Participant:OnTick(dt)
         Debug.Log("CourtSession joined " .. self.role .. " " .. tostring(self.entityId))
     end
     if self.role == "owner" then
-        self:FollowOwner()
+        self:FollowOwner(nil, dt)
     end
     if self.role ~= "authority" then
         local serial = CourtInputComponentBase.GetLineSerial(self.entityId)
@@ -128,6 +149,11 @@ function Participant:ProcessInput(command, _)
 end
 
 function Participant:ShowLine(start, finish)
+    if self.role == "owner" and self.equipment then
+        local grip = TransformBus.Event.GetWorldTM(self.equipment)
+        start = grip:GetTranslation() + grip:GetBasisX()*0.220 + grip:GetBasisY()*0.917 - grip:GetBasisZ()*0.125
+        self.grip:Fire()
+    end
     local blue = Color(0.34, 0.80, 1.0, 1)
     DebugDrawRequestBus.Broadcast.DrawLineLocationToLocation(start, finish, blue, 0.22)
     DebugDrawRequestBus.Broadcast.DrawSphereAtLocation(finish, 0.09, Color(0.85,0.96,1,1), 0.22)
@@ -145,8 +171,7 @@ function Participant:OnCourtStep(index, dt)
     local aim = Vector3(-math.sin(yaw)*math.cos(pitch), math.cos(yaw)*math.cos(pitch), math.sin(pitch))
     local finish = CourtLineEnd(eye, aim)
     if (finish-eye):GetLength() < 0.01 then return end
-    -- Bring the near end into the owner's view. Aim and collision start at the eye.
-    local near = eye + Vector3(math.cos(yaw)*0.18, math.sin(yaw)*0.18, -0.16)
+    local near = lineMuzzle(eye, yaw, pitch)
     local state = CourtInputComponentBase
     state.SetLineStart(self.entityId, near)
     state.SetLineEnd(self.entityId, finish)
@@ -211,6 +236,7 @@ function Participant:ApplyStep(command, dt)
 end
 
 function Participant:OnDeactivate()
+    if self.equipment then TransformBus.Event.SetLocalTranslation(self.equipment, Vector3(0,0,0)) end
     if self.clock then self.clock:Disconnect() end
     self.tick:Disconnect()
     self.network:Disconnect()

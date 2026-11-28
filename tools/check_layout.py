@@ -37,6 +37,16 @@ def main():
     path = ROOT / "Levels/Crosscourt/Crosscourt.prefab"
     prefab = read(path)
     tree = prefab["Entities"]
+    court = read(ROOT / "Levels/CourtSession/CourtSession.prefab")["Entities"]
+    equipment = {entry["Name"]: entry for entry in court.values()}
+    camera = equipment["Court observer"]["Id"]
+    mount = equipment["First-person equipment"]["Id"]
+    assert [e["Id"] for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == camera] == [mount]
+    for part in ("Heavy line breech", "Heavy line inner runner", "Heavy line outer runner", "Armored forearm"):
+        item = equipment[part]
+        assert one(item, " TransformComponent")["Parent Entity"] == mount
+        assert one(item, "EditorMeshComponent")
+        assert not any("Collider" in c["$type"] for c in components(item))
     assert "LoadLevel" not in (ROOT / "autoexec.cfg").read_text()
     names = {entry["Name"]: entry for entry in tree.values()}
     assert len(names) == len(tree)

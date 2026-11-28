@@ -176,6 +176,28 @@ def check_first_pose(log, seat, name):
             raise ValueError(f"{name} first {role} {records} does not match {expected}")
 
 
+def check_activation_trace(log, seat, name):
+    for part in ("root", "foot", "eye"):
+        rows = re.findall(rf"COURT_WITNESS (entry|active|tick) {part} ([-.\d]+) ([-.\d]+) ([-.\d]+)", log)
+        # The level observer is the camera until the owner takes it during
+        # activation. The capsule bus can also come online during activation.
+        if part == "eye":
+            rows = [row for row in rows if row[0] != "entry"]
+        if not rows or not any(row[0] == "tick" for row in rows):
+            raise ValueError(f"missing first {part} or initial ticks for {name}")
+        if part == "root" and rows[0][0] != "entry":
+            raise ValueError(f"missing raw script-entry root for {name}")
+        expected = (seat[0], seat[1], seat[2]+(1.6 if part == "eye" else 0))
+        first = tuple(map(float, rows[0][1:]))
+        if math.dist(first, expected) > 0.001:
+            raise ValueError(f"{name} raw first {part} {first} does not match {expected}")
+        # Gravity may already be settling the standing capsule on later ticks.
+        for _, x, y, z in rows:
+            if math.dist((float(x),float(y)), seat[:2]) > 0.001 or abs(float(z)-expected[2]) > 0.16:
+                raise ValueError(f"{name} {part} left its spawn during initial simulation")
+        print(f"{name}: first {part} {first}, checked {len(rows)} activation and tick samples")
+
+
 def check_survivor_position(server_log, replacement_log):
     # The west owner finished the movement trial before the east client left.
     # Check where the new observer actually sees that surviving actor.
@@ -346,6 +368,8 @@ def main():
                     seat = fresh[0]
                     check_first_pose(read(departed), seat, departed)
                     check_first_pose(read(replacement), seat, replacement)
+                    if args.motion_check:
+                        check_activation_trace(read(replacement), seat, replacement)
                     ticks = [int(m[1]) for m in CLOCK.finditer(read("server"))]
                     if clock_rows(read("server"), 3) or any(b-a != 128 for a,b in zip(ticks,ticks[1:])):
                         raise ValueError("world clock or registration gap during reconnect")

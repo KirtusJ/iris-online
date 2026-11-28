@@ -8,7 +8,7 @@ In the extracted Windows package, double-click **Play CourtSession.cmd**. With P
 python tools/session.py --package "path/to/extracted/package"
 ```
 
-Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` with the controls idle to replace the second connection. The returning player takes the vacated spawn point while the original client stays in the court.
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the server’s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
 
 ### CourtSession timing
 

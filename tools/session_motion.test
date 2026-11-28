@@ -1,5 +1,25 @@
 -- Test driver for a scratch build. Sends ordinary owner actions and records
 -- all local entity transforms. Production input serialization and physics run.
+-- Independent observers for a reconnect trial. Read the scene root before
+-- the game script runs, then read the active camera after its activation.
+local activate = Participant.OnActivate
+local function capture(self, phase)
+    local id=self.entityId
+    local p=TransformBus.Event.GetWorldTranslation(id)
+    local foot=CharacterControllerRequestBus.Event.GetBasePosition(id)
+    local camera=CameraSystemRequestBus.Broadcast.GetActiveCamera()
+    local eye=camera and camera:IsValid() and TransformBus.Event.GetWorldTranslation(camera)
+    if p then Debug.Log(string.format("COURT_WITNESS %s root %.6f %.6f %.6f",phase,p.x,p.y,p.z)) end
+    if foot then Debug.Log(string.format("COURT_WITNESS %s foot %.6f %.6f %.6f",phase,foot.x,foot.y,foot.z)) end
+    if eye then Debug.Log(string.format("COURT_WITNESS %s eye %.6f %.6f %.6f",phase,eye.x,eye.y,eye.z)) end
+end
+function Participant:OnActivate()
+    self.traceOwner=NetBindComponent.IsNetEntityRoleAutonomous(self.entityId)
+    if self.traceOwner then capture(self,"entry") end
+    activate(self)
+    if self.traceOwner then capture(self,"active") end
+end
+
 local tick = Participant.OnTick
 local planned = false
 local bind = Participant.Bind
@@ -28,6 +48,7 @@ local function action(name, pressed, value)
 end
 
 function Participant:OnTick(dt)
+    if self.traceOwner and self.elapsed < 0.35 then capture(self,"tick") end
     tick(self,dt)
     if not self.role then return end
     local p=TransformBus.Event.GetWorldTranslation(self.entityId)

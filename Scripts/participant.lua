@@ -115,7 +115,7 @@ end
 
 function Participant:ApplyStep(command, dt)
     local id = self.entityId
-    local state = CourtInputComponent
+    local state = CourtInputComponentBase
     local v = state.GetVelocity(id)
     local forward = math.max(-1,math.min(1,command.forward))
     local right = math.max(-1,math.min(1,command.right))

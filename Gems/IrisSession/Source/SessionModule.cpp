@@ -4,9 +4,22 @@
 #include <Source/AutoGen/AutoComponentTypes.h>
 #include "CourtClock.h"
 #include "CourtSpawner.h"
+#if AZ_TRAIT_CLIENT
+#include <Atom/Feature/Utils/FrameCaptureBus.h>
+#include <AzCore/Console/IConsole.h>
+#endif
 
 namespace IrisSession
 {
+#if AZ_TRAIT_CLIENT
+    void iris_captureCourt([[maybe_unused]] const AZ::ConsoleCommandContainer& arguments)
+    {
+        using Capture = AZ::Render::FrameCaptureRequestBus;
+        Capture::Broadcast(&Capture::Events::CaptureScreenshot, "@user@/court.png");
+    }
+    AZ_CONSOLEFREEFUNC(iris_captureCourt, AZ::ConsoleFunctorFlags::DontReplicate,
+        "Save the current game window to court.png in this client's user directory.");
+#endif
     class SessionSystem final : public AZ::Component
     {
     public:

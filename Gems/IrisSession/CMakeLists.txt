@@ -18,6 +18,9 @@ foreach(variant IN ITEMS Client Server Unified)
             *.AutoComponent.xml,AutoComponentTypes_Header.jinja,$path/AutoComponentTypes.h
             *.AutoComponent.xml,AutoComponentTypes_Source.jinja,$path/AutoComponentTypes.cpp
     )
+    if(NOT variant STREQUAL "Server")
+        target_link_libraries(${module} PRIVATE Gem::Atom_Feature_Common.Public)
+    endif()
 endforeach()
 ly_create_alias(NAME IrisSession.Builders NAMESPACE Gem TARGETS Gem::IrisSession)
 ly_create_alias(NAME IrisSession.Tools NAMESPACE Gem TARGETS Gem::IrisSession)

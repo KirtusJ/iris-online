@@ -1,6 +1,6 @@
 # Iris Online
 
-**CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a primitive marker for its peer. The server owns the two characters. The client predicts input using O3DE's local prediction component.
+**CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a full-height marker for the other player. The server owns the two characters. The client predicts input using O3DE's local prediction component.
 
 Each player sees a placeholder railgun in the lower right of their camera. Click the left mouse button to fire. A pale-blue streak leaves the twin guides and ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
 
@@ -22,7 +22,7 @@ Click a client window to control its character with WASD, mouse, Space and Left 
 
 WASD starts at **7.5 m/s**. Hold a direction on open ground to build speed at **3.5 m/s²** up to **10.5 m/s**. Press Space on a moving stride to add **1.5 m/s**, up to **12 m/s**. Look around or release the keys in flight to carry that velocity. A fresh direction steers the trajectory. Hold Left Shift to brake. A blocked ground step contributes only the distance the capsule actually covered.
 
-Read the two ends by the broad gate silhouettes. The north gate is violet and the south gate is cobalt. The end walls are a lighter blue-grey than the side walls and baffles. Both stand out against the black floor and distant skyline. Pale lips mark the baffles, central plinth and steps. The floor rails and interval bars show distance changing underfoot. The pale upright is the other player. Run `iris_captureCourt` in a client console to save the current rendered frame as `court.png` in that client's session directory.
+Read the two ends by the broad gate silhouettes. The north gate is violet and the south gate is cobalt. The end walls are a lighter blue-grey than the side walls and baffles. Both stand out against the black floor and distant skyline. Pale lips mark the baffles, central plinth and steps. The floor rails and interval bars show distance changing underfoot. The other player has a narrow crown, a pale shoulder band and a pale outer edge. These are surfaces on the marker, so solid cover hides the parts behind it. Run `iris_captureCourt` in a client console to save the current rendered frame as `court.png` in that client's session directory.
 
 ### CourtSession timing
 

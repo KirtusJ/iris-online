@@ -1,8 +1,10 @@
 """Check the authored O3DE prefab, including its actual collision and asset references."""
 import argparse
+import base64
 import hashlib
 import json
 import math
+import struct
 from pathlib import Path
 import uuid
 from xml.etree import ElementTree
@@ -34,6 +36,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", choices=["pc", "linux"], help="also check the processed asset products")
     args = parser.parse_args()
+    avatar, = read(ROOT / "Prefabs/Player.prefab")["Entities"].values()
+    capsule = one(avatar, "EditorCharacterControllerComponent")["ShapeConfig"]["Capsule"]
+    peer = one(avatar, "EditorMeshComponent")["Controller"]["Configuration"]["ModelAsset"]
+    source_reference(peer, "objects/courtpeer.gltf", 275130420)
+    marker = read(ROOT / "Objects/courtpeer.gltf")
+    buffer = base64.b64decode(marker["buffers"][0]["uri"].split(",", 1)[1])
+    radius, height = capsule["Radius"], capsule["Height"]
+    for part in marker["meshes"][0]["primitives"]:
+        positions = marker["accessors"][part["attributes"]["POSITION"]]
+        view = marker["bufferViews"][positions["bufferView"]]
+        # The glTF is Y-up in metres, with its origin at the character's feet.
+        assert positions["min"][1] < 0.06 and height - positions["max"][1] < 0.06
+        for x, y, z in struct.iter_unpack("<3f", buffer[view["byteOffset"]:][:view["byteLength"]]):
+            cap_distance = max(radius - y, y - (height - radius), 0)
+            assert x*x + z*z + cap_distance**2 <= radius**2
     path = ROOT / "Levels/Crosscourt/Crosscourt.prefab"
     prefab = read(path)
     tree = prefab["Entities"]
@@ -124,6 +141,12 @@ def main():
         import sqlite3
         model = one(names[next(iter(boxes)) + " mesh"], "EditorMeshComponent")["Controller"]["Configuration"]["ModelAsset"]["assetId"]
         with sqlite3.connect((ROOT / "Cache/assetdb.sqlite").as_uri() + "?mode=ro", uri=True) as db:
+            peer_product = db.execute(
+                "SELECT p.ProductName FROM Products p JOIN Jobs j ON j.JobID=p.JobPK "
+                "JOIN Sources s ON s.SourceID=j.SourcePK WHERE hex(s.SourceGuid)=? AND p.SubID=? AND j.Platform=?",
+                (uuid.UUID(peer["assetId"]["guid"]).hex.upper(), peer["assetId"]["subId"], args.cache)
+            ).fetchall()
+            assert peer_product == [(args.cache + "/" + peer["assetHint"],)], peer_product
             matches = db.execute(
                 "SELECT p.ProductName FROM Products p JOIN Jobs j ON j.JobID=p.JobPK "
                 "JOIN Sources s ON s.SourceID=j.SourcePK WHERE hex(s.SourceGuid)=? AND p.SubID=?",
@@ -135,6 +158,7 @@ def main():
         assert any((ROOT / "Cache" / name).is_file() and name.startswith(args.cache + "/") for name, in matches), matches
         products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac"])
         network_player = (cache / "prefabs/player.network.spawnable").read_bytes()
+        assert uuid.UUID(peer["assetId"]["guid"]).bytes in network_player
         # O3DE AzAutoGen.CreateHashGuid derives this component UUID from its name.
         import hashlib
         component_id = hashlib.md5(b"CourtInputComponent").digest()

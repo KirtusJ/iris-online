@@ -94,10 +94,10 @@
             "Configuration": {
               "ModelAsset": {
                 "assetId": {
-                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
-                  "subId": 284301017
+                  "guid": "{0BCC4507-AC17-563A-B17E-3AE9E1DDDF73}",
+                  "subId": 275130420
                 },
-                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+                "assetHint": "objects/courtpeer.azmodel"
               }
             }
           }
@@ -107,16 +107,34 @@
           "Id": 9,
           "Controller": {
             "Configuration": {
-              "materials": {
-                "{}": {
-                  "MaterialAsset": {
-                    "assetId": {
-                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
-                    },
-                    "assetHint": "materials/ice.azmaterial"
+              "materials": [
+                {
+                  "Key": {
+                    "materialSlotStableId": 2609202983
+                  },
+                  "Value": {
+                    "MaterialAsset": {
+                      "assetId": {
+                        "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                      },
+                      "assetHint": "materials/gunmetal.azmaterial"
+                    }
+                  }
+                },
+                {
+                  "Key": {
+                    "materialSlotStableId": 2681640874
+                  },
+                  "Value": {
+                    "MaterialAsset": {
+                      "assetId": {
+                        "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                      },
+                      "assetHint": "materials/ice.azmaterial"
+                    }
                   }
                 }
-              }
+              ]
             }
           }
         },

@@ -450,7 +450,8 @@
           "$type": "EditorEntitySortComponent",
           "Id": 4,
           "Child Entity Order": [
-            "Entity_[1010]"
+            "Entity_[1010]",
+            "Entity_[15001]"
           ]
         }
       }
@@ -1789,7 +1790,8 @@
           "$type": "EditorEntitySortComponent",
           "Id": 4,
           "Child Entity Order": [
-            "Entity_[1036]"
+            "Entity_[1036]",
+            "Entity_[15000]"
           ]
         }
       }
@@ -1892,7 +1894,8 @@
           "$type": "EditorEntitySortComponent",
           "Id": 4,
           "Child Entity Order": [
-            "Entity_[1038]"
+            "Entity_[1038]",
+            "Entity_[15003]"
           ]
         }
       }
@@ -3231,7 +3234,8 @@
           "$type": "EditorEntitySortComponent",
           "Id": 4,
           "Child Entity Order": [
-            "Entity_[1064]"
+            "Entity_[1064]",
+            "Entity_[15002]"
           ]
         }
       }
@@ -9429,6 +9433,246 @@
                       "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
                     "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[15000]": {
+      "Id": "Entity_[15000]",
+      "Name": "North side wall distance band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[1035]",
+          "Transform Data": {
+            "Translate": [
+              -0.256,
+              0,
+              -1.28
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.012,
+            31.99,
+            0.075
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[15001]": {
+      "Id": "Entity_[15001]",
+      "Name": "North back wall distance band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[1009]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              -0.256,
+              -1.28
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            19.99,
+            0.012,
+            0.075
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
+                    },
+                    "assetHint": "materials/basalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[15002]": {
+      "Id": "Entity_[15002]",
+      "Name": "South side wall distance band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[1063]",
+          "Transform Data": {
+            "Translate": [
+              0.256,
+              0,
+              -1.28
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.012,
+            31.99,
+            0.075
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[15003]": {
+      "Id": "Entity_[15003]",
+      "Name": "South back wall distance band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[1037]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0.256,
+              -1.28
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            19.99,
+            0.012,
+            0.075
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
+                    },
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }

@@ -39,6 +39,16 @@ def main():
     tree = prefab["Entities"]
     court = read(ROOT / "Levels/CourtSession/CourtSession.prefab")["Entities"]
     equipment = {entry["Name"]: entry for entry in court.values()}
+    for side in ("North", "South"):
+        for face in ("side", "back"):
+            wall = equipment[f"{side} {face} wall"]
+            surface = equipment[wall["Name"] + " mesh"]
+            band = equipment[wall["Name"] + " distance band"]
+            assert one(band, " TransformComponent")["Parent Entity"] == wall["Id"]
+            assert not any("Collider" in c["$type"] for c in components(band))
+            surface_material = one(surface, "EditorMaterialComponent")["Controller"]["Configuration"]["materials"]
+            band_material = one(band, "EditorMaterialComponent")["Controller"]["Configuration"]["materials"]
+            assert surface_material["{}"]["MaterialAsset"] != band_material["{}"]["MaterialAsset"]
     camera = equipment["Court observer"]["Id"]
     mount = equipment["First-person equipment"]["Id"]
     assert [e["Id"] for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == camera] == [mount]

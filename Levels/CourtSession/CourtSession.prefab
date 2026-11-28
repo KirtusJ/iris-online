@@ -84,7 +84,25 @@
           "Entity_[14030]",
           "Entity_[14031]",
           "Entity_[14032]",
-          "Entity_[14033]"
+          "Entity_[14033]",
+          "Entity_[14034]",
+          "Entity_[14035]",
+          "Entity_[14036]",
+          "Entity_[14037]",
+          "Entity_[14038]",
+          "Entity_[14039]",
+          "Entity_[14040]",
+          "Entity_[14041]",
+          "Entity_[14042]",
+          "Entity_[14043]",
+          "Entity_[14044]",
+          "Entity_[14045]",
+          "Entity_[14046]",
+          "Entity_[14047]",
+          "Entity_[14048]",
+          "Entity_[14049]",
+          "Entity_[14050]",
+          "Entity_[14051]"
         ]
       }
     }
@@ -347,9 +365,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/ink.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -862,9 +880,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1068,9 +1086,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1171,9 +1189,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1274,9 +1292,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1377,9 +1395,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1480,9 +1498,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1583,9 +1601,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -1686,9 +1704,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
-                    "assetHint": "materials/ice.azmaterial"
+                    "assetHint": "materials/cobalt.azmaterial"
                   }
                 }
               }
@@ -2304,9 +2322,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -2510,9 +2528,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -2613,9 +2631,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -2716,9 +2734,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -2819,9 +2837,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -2922,9 +2940,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -3025,9 +3043,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                      "guid": "{C6A32E70-8547-5B72-B7A6-B2244668EFE2}"
                     },
-                    "assetHint": "materials/graphite.azmaterial"
+                    "assetHint": "materials/basalt.azmaterial"
                   }
                 }
               }
@@ -3128,9 +3146,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
-                    "assetHint": "materials/ice.azmaterial"
+                    "assetHint": "materials/cobalt.azmaterial"
                   }
                 }
               }
@@ -5297,6 +5315,1136 @@
                       "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
                     "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14034]": {
+      "Id": "Entity_[14034]",
+      "Name": "North arc 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              6.654092650206208,
+              29,
+              6.949832129256974
+            ],
+            "Rotate": [
+              0,
+              -110.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572173,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14035]": {
+      "Id": "Entity_[14035]",
+      "Name": "North arc 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              5.450636378368739,
+              29,
+              9.21320418958873
+            ],
+            "Rotate": [
+              0,
+              -126.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572177,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14036]": {
+      "Id": "Entity_[14036]",
+      "Name": "North arc 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              3.6699300715747287,
+              29,
+              11.057179550231977
+            ],
+            "Rotate": [
+              0,
+              -142.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.618619677857216,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14037]": {
+      "Id": "Entity_[14037]",
+      "Name": "North arc 4",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              1.4499368145384555,
+              29,
+              12.338893254781024
+            ],
+            "Rotate": [
+              0,
+              -158.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.618619677857219,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14038]": {
+      "Id": "Entity_[14038]",
+      "Name": "North arc 5",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -1.6785933280433625,
+              29,
+              13.003882864969238
+            ],
+            "Rotate": [
+              0,
+              -178.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.618619677857218,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14039]": {
+      "Id": "Entity_[14039]",
+      "Name": "North arc 6",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -4.22797801357858,
+              29,
+              12.735931737198033
+            ],
+            "Rotate": [
+              0,
+              166.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572164,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14040]": {
+      "Id": "Entity_[14040]",
+      "Name": "North arc 7",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -6.604746519648303,
+              29,
+              11.77565492800682
+            ],
+            "Rotate": [
+              0,
+              150.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572177,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14041]": {
+      "Id": "Entity_[14041]",
+      "Name": "North arc 8",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -8.624754884107816,
+              29,
+              10.197451427431258
+            ],
+            "Rotate": [
+              0,
+              134.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572155,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14042]": {
+      "Id": "Entity_[14042]",
+      "Name": "North arc 9",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -10.13149971049798,
+              29,
+              8.123595089624361
+            ],
+            "Rotate": [
+              0,
+              118.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.6186196778572177,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14043]": {
+      "Id": "Entity_[14043]",
+      "Name": "North arc 10",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -10.974317206302777,
+              29,
+              6.037548585928664
+            ],
+            "Rotate": [
+              0,
+              104.0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.9742294167783572,
+            0.2,
+            0.34
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14044]": {
+      "Id": "Entity_[14044]",
+      "Name": "North skyline 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -22,
+              26.8,
+              5.0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            5,
+            2,
+            10
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14045]": {
+      "Id": "Entity_[14045]",
+      "Name": "North skyline 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -17.5,
+              26.8,
+              3.5
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2,
+            2,
+            7
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14046]": {
+      "Id": "Entity_[14046]",
+      "Name": "North skyline 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -13,
+              26.8,
+              4.4
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            4,
+            2,
+            8.8
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14047]": {
+      "Id": "Entity_[14047]",
+      "Name": "North skyline 4",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -8,
+              26.8,
+              3.4
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.5,
+            2,
+            6.8
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14048]": {
+      "Id": "Entity_[14048]",
+      "Name": "North skyline 5",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              5,
+              26.8,
+              3.65
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            2.8,
+            2,
+            7.3
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14049]": {
+      "Id": "Entity_[14049]",
+      "Name": "North skyline 6",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              9,
+              26.8,
+              4.9
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.3,
+            2,
+            9.8
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14050]": {
+      "Id": "Entity_[14050]",
+      "Name": "North skyline 7",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              14,
+              26.8,
+              5.75
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.8,
+            2,
+            11.5
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14051]": {
+      "Id": "Entity_[14051]",
+      "Name": "North skyline 8",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              19,
+              26.8,
+              4.2
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            5,
+            2,
+            8.4
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
+                    },
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }

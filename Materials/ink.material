@@ -1,13 +1,13 @@
 {
-  "materialType": "@gemroot:Atom_Feature_Common@/Assets/Materials/Types/StandardPBR.materialtype",
-  "materialTypeVersion": 5,
+  "materialType": "@gemroot:Atom_Feature_Common@/Assets/Materials/Types/Unlit.materialtype",
+  "materialTypeVersion": 1,
   "propertyValues": {
-    "baseColor.color": [
-      0.008,
-      0.009,
-      0.018,
+    "settings.color": [
+      0.0003,
+      0.0005,
+      0.0009,
       1.0
     ],
-    "roughness.factor": 0.91
+    "settings.useTexture": false
   }
 }

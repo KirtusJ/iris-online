@@ -3,9 +3,9 @@
   "materialTypeVersion": 1,
   "propertyValues": {
     "settings.color": [
-      0.15,
-      0.34,
-      0.98,
+      0.002,
+      0.075,
+      1.0,
       1.0
     ],
     "settings.useTexture": false

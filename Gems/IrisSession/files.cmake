@@ -13,5 +13,6 @@ set(FILES
     Source/CourtInputController.cpp
     Source/CourtSpawner.h
     Source/CourtClock.h
+    Source/CourtLocalStart.h
     Source/SessionModule.cpp
 )

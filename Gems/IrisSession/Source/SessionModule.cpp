@@ -6,6 +6,7 @@
 #include "CourtSpawner.h"
 #include <AzFramework/Physics/Common/PhysicsSceneQueries.h>
 #if AZ_TRAIT_CLIENT
+#include "CourtLocalStart.h"
 #include <Atom/Feature/Utils/FrameCaptureBus.h>
 #include <AzCore/Console/IConsole.h>
 #endif
@@ -58,11 +59,27 @@ namespace IrisSession
         {
             required.push_back(AZ_CRC_CE("MultiplayerService"));
         }
-        void Activate() override { RegisterMultiplayerComponents(); m_clock.Activate(); }
-        void Deactivate() override { m_clock.Deactivate(); }
+        void Activate() override
+        {
+            RegisterMultiplayerComponents();
+            m_clock.Activate();
+#if AZ_TRAIT_CLIENT
+            m_localStart.Activate();
+#endif
+        }
+        void Deactivate() override
+        {
+#if AZ_TRAIT_CLIENT
+            m_localStart.Deactivate();
+#endif
+            m_clock.Deactivate();
+        }
 
     private:
         CourtClock m_clock;
+#if AZ_TRAIT_CLIENT
+        CourtLocalStart m_localStart;
+#endif
     };
 
     class SessionModule final : public AZ::Module

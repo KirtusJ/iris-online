@@ -42,7 +42,9 @@ def main():
     patch = args.engine / "scripts/o3de/ExportScripts/IgnoreAssetProcessor.profile.setregpatch"
     shutil.copy2(patch, output / "Registry")
     project = json.loads((root / "project.json").read_text())
-    (output / "project.json").write_text(json.dumps({k: project[k] for k in ("project_name", "display_name")}))
+    metadata = {k: project[k] for k in ("project_name", "display_name")}
+    metadata["iris_local_render_ready"] = True
+    (output / "project.json").write_text(json.dumps(metadata))
     for notice in ("NOTICES.txt", "LICENSE.txt", "SPDX-License.json"):
         shutil.copy2(args.engine / notice, output)
     shutil.copytree(root / "ThirdParty", output / "ThirdParty", dirs_exist_ok=True)

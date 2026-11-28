@@ -1,6 +1,7 @@
 """Launch one dedicated server and two independent clients from a Windows playtest."""
 import argparse
 import ctypes
+import json
 from ctypes import wintypes
 from pathlib import Path
 import re
@@ -296,6 +297,8 @@ def main():
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     package = args.package.resolve()
+    metadata = package / "project.json"
+    staged_start = metadata.is_file() and json.loads(metadata.read_text()).get("iris_local_render_ready", False)
     prefix = "IrisOnline" if (package / "IrisOnline.GameLauncher.exe").exists() else "O3DE"
     for kind in ("Server", "Game"):
         if not (package / f"{prefix}.{kind}Launcher.exe").exists():
@@ -335,7 +338,11 @@ def main():
         cmd = [package / f"{prefix}.{kind}Launcher.exe", "--project-user-path=" + str(folder),
                "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
         if kind == "Game":
-            cmd.extend(["-rhi=vulkan", "+connect"])
+            cmd.append("-rhi=vulkan")
+            if staged_start and name in ("one", "two"):
+                cmd.append("--regset=/Iris/Court/WaitForLocalStart=true")
+            else:
+                cmd.append("+connect")
 
         else:
             cmd.append("-rhi=null")
@@ -373,7 +380,15 @@ def main():
             wait("server", lambda s: len(clock_rows(s, 0)) >= 7, "seven idle clock samples")
         for name in ("one", "two"):
             launch(name, "Game", f"cl_serveraddr 127.0.0.1\ncl_serverport {args.port}")
-            wait(name, lambda s: "CourtSession joined owner" in s, "autonomous player")
+            if not staged_start:
+                wait(name, lambda s: "CourtSession joined owner" in s, "autonomous player")
+        if staged_start:
+            for name in ("one", "two"):
+                wait(name, lambda s: "COURT_RENDER_READY" in s, "the first completed render frame")
+            print("Both local renderers completed a frame before player admission.", flush=True)
+            for name in ("one", "two"):
+                (logs / name / "court-connect.ready").touch()
+                wait(name, lambda s: "CourtSession joined owner" in s, "autonomous player")
         for name in ("one", "two"):
             wait(name, lambda s: "CourtSession joined proxy" in s, "remote participant")
         wait("server", lambda s: s.count("CourtSession joined authority") >= 2, "two authoritative participants")

@@ -1,0 +1,12 @@
+{
+    "Amazon": {
+        "Gems": {
+            "PhysX5": {
+                "PhysXSystemConfiguration": {
+                    "FixedTimeStep": 0.0078125,
+                    "MaxTimestep": 0.25
+                }
+            }
+        }
+    }
+}

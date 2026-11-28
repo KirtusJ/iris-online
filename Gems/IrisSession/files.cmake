@@ -7,5 +7,6 @@ set(FILES
     ${template_dir}/AutoComponentTypes_Header.jinja
     ${template_dir}/AutoComponentTypes_Source.jinja
     Source/AutoGen/CourtInputComponent.AutoComponent.xml
+    Source/CourtClock.h
     Source/SessionModule.cpp
 )

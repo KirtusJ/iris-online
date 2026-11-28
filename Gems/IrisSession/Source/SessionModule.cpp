@@ -2,6 +2,7 @@
 #include <AzCore/Module/Module.h>
 #include <AzCore/Serialization/SerializeContext.h>
 #include <Source/AutoGen/AutoComponentTypes.h>
+#include "CourtClock.h"
 
 namespace IrisSession
 {
@@ -11,6 +12,10 @@ namespace IrisSession
         AZ_COMPONENT(SessionSystem, "{52C2A3B3-FCA9-409B-A3D6-918AA460B0F2}");
         static void Reflect(AZ::ReflectContext* context)
         {
+            if (auto* behavior = azrtti_cast<AZ::BehaviorContext*>(context))
+            {
+                CourtClock::Reflect(*behavior);
+            }
             if (auto* serialization = azrtti_cast<AZ::SerializeContext*>(context))
             {
                 serialization->Class<SessionSystem, AZ::Component>()->Version(1);
@@ -20,8 +25,11 @@ namespace IrisSession
         {
             required.push_back(AZ_CRC_CE("MultiplayerService"));
         }
-        void Activate() override { RegisterMultiplayerComponents(); }
-        void Deactivate() override {}
+        void Activate() override { RegisterMultiplayerComponents(); m_clock.Activate(); }
+        void Deactivate() override { m_clock.Deactivate(); }
+
+    private:
+        CourtClock m_clock;
     };
 
     class SessionModule final : public AZ::Module

@@ -5,6 +5,8 @@ function Participant:OnActivate()
     self.steer, self.jump = 0, 0
     self.yaw, self.pitch, self.steerYaw = 0, 0, 0
     self.brake = false
+    self.predictionPhase = 0
+    self.held = { forward=0, right=0, yaw=0, steerYaw=0, steer=0, jump=0, brake=false }
     self.listeners = {}
     self.network = CourtInputComponentBusHandler.Connect(self, self.entityId)
     self.elapsed = 0
@@ -19,7 +21,11 @@ function Participant:OnTick(dt)
         self.role = "proxy"
         if NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then self.role = "authority"
         elseif NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then self.role = "owner" end
-        if self.role == "owner" then self:BindControls() end
+        if self.role == "authority" then
+            self.clock = CourtStepBus.Connect(self, self.entityId)
+        elseif self.role == "owner" then
+            self:BindControls()
+        end
         Debug.Log("CourtSession joined " .. self.role .. " " .. tostring(self.entityId))
     end
     if self.role == "owner" then
@@ -62,30 +68,53 @@ function Participant:BindControls()
     self:Bind("Brake", function() self.brake = true end, function() self.brake = false end)
 end
 
-function Participant:CreateInput()
+function Participant:CreateInput(dt)
+    -- Keep the fractional step on the input producer. Replaying the captured
+    -- command then predicts exactly the same number of sweeps as the first pass.
+    self.predictionPhase = self.predictionPhase + math.floor(dt * 1000000 + 0.5) * 128
+    local steps = math.floor(self.predictionPhase / 1000000)
+    self.predictionPhase = self.predictionPhase % 1000000
     return CourtInputComponentNetworkInput.CreateFromValues(self.forward-self.back, self.right-self.left,
-        self.yaw, self.steerYaw, self.steer, self.jump, self.brake)
+        self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32))
 end
 
-function Participant:ProcessInput(command, dt)
+local function readCommand(command, held)
+    held.forward, held.right = command:GetForward(), command:GetRight()
+    held.yaw, held.steerYaw = command:GetYaw(), command:GetSteerYaw()
+    held.steer, held.jump, held.brake = command:GetSteerSequence(), command:GetJumpSequence(), command:GetBrake()
+end
+
+function Participant:ProcessInput(command, _)
+    readCommand(command, self.held)
+    if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) and
+        not NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then
+        for _ = 1, command:GetPredictionSteps() do self:ApplyStep(self.held, 1/128) end
+    end
+end
+
+function Participant:OnCourtStep(_, dt)
+    self:ApplyStep(self.held, dt)
+end
+
+function Participant:ApplyStep(command, dt)
     local id = self.entityId
     local state = CourtInputComponent
     local v = state.GetVelocity(id)
-    local forward = math.max(-1,math.min(1,command:GetForward()))
-    local right = math.max(-1,math.min(1,command:GetRight()))
-    local freshSteer = command:GetSteerSequence() ~= state.GetLastSteer(id)
-    local freshJump = command:GetJumpSequence() ~= state.GetLastJump(id)
-    state.SetLastSteer(id,command:GetSteerSequence())
-    state.SetLastJump(id,command:GetJumpSequence())
+    local forward = math.max(-1,math.min(1,command.forward))
+    local right = math.max(-1,math.min(1,command.right))
+    local freshSteer = command.steer ~= state.GetLastSteer(id)
+    local freshJump = command.jump ~= state.GetLastJump(id)
+    state.SetLastSteer(id,command.steer)
+    state.SetLastJump(id,command.jump)
     local grounded = CharacterGameplayRequestBus.Event.IsOnGround(id) and v.z <= 0
     local steering = state.GetSteering(id)
     local heading = state.GetHeading(id)
-    if freshSteer then heading=command:GetSteerYaw(); steering=true end
-    local brake=command:GetBrake()
+    if freshSteer then heading=command.steerYaw; steering=true end
+    local brake=command.brake
     if grounded or brake or (forward==0 and right==0) then steering=false end
     state.SetHeading(id,heading)
     state.SetSteering(id,steering)
-    local yaw = grounded and command:GetYaw() or heading
+    local yaw = grounded and command.yaw or heading
     local scale = 5 / math.max(1,math.sqrt(forward*forward+right*right))
     local targetX=(right*math.cos(yaw)-forward*math.sin(yaw))*scale
     local targetY=(forward*math.cos(yaw)+right*math.sin(yaw))*scale
@@ -109,6 +138,7 @@ function Participant:ProcessInput(command, dt)
 end
 
 function Participant:OnDeactivate()
+    if self.clock then self.clock:Disconnect() end
     self.tick:Disconnect()
     self.network:Disconnect()
     for _, listener in ipairs(self.listeners) do listener.connection:Disconnect() end

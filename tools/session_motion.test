@@ -1,10 +1,30 @@
 -- Test driver for a scratch build. Sends ordinary owner actions and records
 -- all local entity transforms. Production input serialization and physics run.
 local tick = Participant.OnTick
+local planned = false
+local bind = Participant.Bind
+
+-- Hardware and the test driver share the action bus. In a scripted run, record
+-- and isolate any action that came from outside the driver.
+function Participant:Bind(name, pressed, released, held)
+    local function checked(callback, edge)
+        if not callback then return nil end
+        return function(listener, value)
+            if not planned then
+                Debug.Log("COURT_EXTERNAL_ACTION " .. name .. " " .. edge)
+            end
+            if not planned then return end
+            callback(listener,value)
+        end
+    end
+    bind(self,name,checked(pressed,"press"),checked(released,"release"),checked(held,"held"))
+end
 local function action(name, pressed, value)
+    planned=true
     local id = InputEventNotificationId(name)
     if pressed then InputEventNotificationBus.Event.OnPressed(id,value or 1)
     else InputEventNotificationBus.Event.OnReleased(id,0) end
+    planned=false
 end
 
 function Participant:OnTick(dt)

@@ -7,6 +7,7 @@
     <NetworkInput Type="uint8_t" Name="SteerSequence" Init="0" ExposeToScript="true"/>
     <NetworkInput Type="uint8_t" Name="JumpSequence" Init="0" ExposeToScript="true"/>
     <NetworkInput Type="bool" Name="Brake" Init="false" ExposeToScript="true"/>
+    <NetworkInput Type="uint8_t" Name="PredictionSteps" Init="0" ExposeToScript="true"/>
     <NetworkProperty Type="AZ::Vector3" Name="Velocity" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>
     <NetworkProperty Type="float" Name="Heading" Init="0.0f" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>
     <NetworkProperty Type="bool" Name="Steering" Init="false" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>

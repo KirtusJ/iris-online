@@ -18,7 +18,7 @@ jobs:
           curl -fsSL --retry 3 https://o3debinaries.org/main/Latest/Linux/o3de_2610_0.deb -o o3de.deb
           echo "51c51d8c1be72dd22c6ae1c3ce273c91d4e75b03cf0494c3c2fdd60a2774d1cd  o3de.deb" | sha256sum -c -
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ./o3de.deb xvfb xauth libxcb-cursor0 libevdev-dev lua5.4
+          sudo apt-get install -y --no-install-recommends ./o3de.deb xvfb xauth libxcb-cursor0 libevdev-dev libwayland-dev libxkbcommon-dev libwayland-egl-backend-dev lua5.4
           rm o3de.deb
           engine="$(dirname "$(dpkg -L o3de | grep '/engine.json$' | head -1)")"
           echo "ENGINE=$engine" >> "$GITHUB_ENV"

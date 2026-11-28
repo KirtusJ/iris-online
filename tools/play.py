@@ -37,7 +37,11 @@ def main():
         run(["cmake", "-S", root, "-B", build, "-G", "Ninja Multi-Config",
              "-DCMAKE_MODULE_PATH=" + (engine / "cmake").as_posix()])
         run(["cmake", "--build", build, "--config", "profile", "--target", launcher, project + ".ServerLauncher", "IrisSession"])
-        run([tools / ("AssetProcessorBatch" + exe), "--project-path=" + str(root),
+        project_tools = build / "bin" / "profile"
+        processor = project_tools / ("AssetProcessorBatch" + exe)
+        if not processor.is_file():
+            processor = tools / ("AssetProcessorBatch" + exe)
+        run([processor, "--project-path=" + str(root),
              "--engine-path=" + str(engine), "--platforms=" + ("pc" if exe else "linux")])
     if not args.prepare:
         executable = build / "bin" / "profile" / (project + ".GameLauncher" + exe)

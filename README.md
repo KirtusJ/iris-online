@@ -1,5 +1,15 @@
 # Iris Online
 
+**CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a primitive marker for its peer. The server owns the two characters. The client predicts input using O3DE's local prediction component.
+
+From a Windows checkout, start the packaged session with:
+
+```sh
+python tools/session.py --package "path/to/extracted/package"
+```
+
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` for the join and disconnect check. Each process writes its own log. The court uses stock O3DE network timing.
+
 **Crosscourt** is the playable O3DE 26.10 grey room for Iris Online. Start behind the south portal. Go around the central plinth, pass outside a baffle, or climb to the side gallery. Press **F** to try the same route from the opposite end. This grey room runs locally and tests traversal in the arena layout.
 
 ## Controls
@@ -22,7 +32,7 @@ The first run prepares the launcher and processes the assets. Use `--launch-only
 
 ## Validation
 
-Run `python tools/check_layout.py` to check the scene, colliders and input bindings. Run `lua tools/controller.test` from the project root to check the controller, including steering, braking and reset. The Windows package workflow produces a standalone playtest. Open `O3DE.GameLauncher.exe` from the extracted package to play.
+Run `python tools/check_layout.py` to check the scene, colliders and input bindings. Run `lua tools/controller.test` from the project root to check the controller, including steering, braking and reset. The Windows package workflow produces a standalone playtest. Open `IrisOnline.GameLauncher.exe` from the extracted package to play.
 
 ### Repeat the live physics test
 

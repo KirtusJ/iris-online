@@ -3308,6 +3308,19 @@
               "MakeActiveViewOnActivation": true
             }
           }
+        },
+        "Component_[3]": {
+          "$type": "GenericComponentWrapper",
+          "Id": 3,
+          "m_template": {
+            "$type": "InputConfigurationComponent",
+            "Input Event Bindings": {
+              "assetId": {
+                "guid": "{51C2207B-5558-5F73-99F7-A04CFF2751AE}"
+              },
+              "assetHint": "input/walk.inputbindings"
+            }
+          }
         }
       }
     }

@@ -1,0 +1,29 @@
+-- Feed four predicted moves in one render frame, then three frames with no position change.
+local Body = dofile("Scripts/irisbody.lua")
+local vector = {__sub=function(a,b) return {x=a.x-b.x, y=a.y-b.y} end}
+local function point(y) return setmetatable({x=0, y=y, z=0}, vector) end
+local function ignore() end
+TransformBus = {Event={SetWorldTranslation=ignore, SetWorldRotationQuaternion=ignore}}
+Quaternion = {CreateRotationZ=ignore}
+
+local body = setmetatable({legs={}, stride=0, speed=0, swing=0, tuck=0}, Body)
+local y, dt = 0, 1/60
+body:Step(point(y), 0, true, 0)
+for frame=1,120 do
+    if frame%4 == 0 then y = y + 4*dt*10.5 end
+    local before = body.stride
+    body:Step(point(y), 0, true, dt)
+    if frame>30 then
+        assert(body.swing>0.98, "A batch of predicted moves interrupted the grounded stride")
+        local advance = (body.stride-before)%(2*math.pi)
+        assert(advance>0 and advance<0.26, "Stride cadence jumped between render frames")
+    end
+end
+for _=1,45 do body:Step(point(y),0,true,dt) end
+assert(body.swing<0.01, "Stationary feet kept cycling")
+for _=1,30 do body:Step(point(y),0,false,dt) end
+assert(body.tuck>0.99 and body.swing<0.01)
+body:Step(point(y+8),0,true,dt)
+assert(body.stride==0 and body.swing==0 and body.tuck==0, "A spawn correction advanced the stride")
+print("Batched court movement, stopping, flight and spawn correction passed")
+

@@ -21,7 +21,7 @@ function Body.new(camera)
         legs[i] = {hip=hip, knee=knee, side=i*2-3}
     end
     return setmetatable({root=root, legs=legs, rest=TransformBus.Event.GetWorldTM(root),
-        stride=0, swing=0, tuck=0}, Body)
+        stride=0, speed=0, swing=0, tuck=0}, Body)
 end
 
 function Body:Step(p, yaw, ground, dt)
@@ -30,16 +30,23 @@ function Body:Step(p, yaw, ground, dt)
     local dp = p - (self.last or p)
     self.last = p
     local distance = math.sqrt(dp.x*dp.x + dp.y*dp.y)
-    if dt <= 0 or dt > 0.2 or distance > 16 * dt then
-        self.stride, self.swing, self.tuck = 0, 0, ground and 0 or 1
+    -- Prediction may deliver several fixed steps together and none on the next render.
+    if dt <= 0 or dt > 0.25 or distance > math.max(1.5, 24 * dt) then
+        self.stride, self.speed, self.swing, self.tuck = 0, 0, 0, ground and 0 or 1
         distance = 0
     end
     local blend = 1 - math.exp(-14 * dt)
-    local drive = ground and math.min(1, distance / math.max(0.001, 4 * dt)) or 0
+    local travelRate = ground and distance / math.max(0.001, dt) or 0
+    self.speed = self.speed + (travelRate - self.speed) * blend
+    local drive = ground and math.min(1, self.speed / 4) or 0
     self.swing = self.swing + (drive - self.swing) * blend
     self.tuck = self.tuck + ((ground and 0 or 1) - self.tuck) * blend
+    if ground then
+        -- Lengthen the stride at a sprint before increasing footfall cadence.
+        local strideLength = math.max(2.5, self.speed * 0.42)
+        self.stride = (self.stride + self.speed * dt * 2 * math.pi / strideLength) % (2 * math.pi)
+    end
     if ground and distance > 0.0001 then
-        self.stride = (self.stride + distance * 2 * math.pi / 2.5) % (2 * math.pi)
         self.forward = (dp.y * math.cos(yaw) - dp.x * math.sin(yaw)) / distance
         self.lateral = (dp.x * math.cos(yaw) + dp.y * math.sin(yaw)) / distance
     end

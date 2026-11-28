@@ -9897,9 +9897,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                      "guid": "{71686795-BF4D-58B2-9A80-885BFE1843C3}"
                     },
-                    "assetHint": "materials/gunmetal.azmaterial"
+                    "assetHint": "materials/bootplate.azmaterial"
                   }
                 }
               }
@@ -10064,9 +10064,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                      "guid": "{71686795-BF4D-58B2-9A80-885BFE1843C3}"
                     },
-                    "assetHint": "materials/gunmetal.azmaterial"
+                    "assetHint": "materials/bootplate.azmaterial"
                   }
                 }
               }

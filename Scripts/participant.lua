@@ -46,13 +46,15 @@ function Participant:FollowOwner(position, dt)
         local p = position or TransformBus.Event.GetWorldTranslation(self.entityId)
         TransformBus.Event.SetWorldTranslation(camera, p + Vector3(0,0,1.6))
         TransformBus.Event.SetWorldRotationQuaternion(camera, Quaternion.CreateRotationZ(self.yaw) * Quaternion.CreateRotationX(self.pitch))
+        local grounded = CharacterGameplayRequestBus.Event.IsOnGround(self.entityId)
+        self.body = self.body or require("Scripts.irisbody").new(camera)
+        if self.body then self.body:Step(p, self.yaw, grounded, dt or 0) end
         if dt and self.grip then
             if not self.equipment then
                 local children = TransformBus.Event.GetChildren(camera)
                 self.equipment = children[1]
             end
             if self.equipment then
-                local grounded = CharacterGameplayRequestBus.Event.IsOnGround(self.entityId)
                 TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(p, grounded, dt))
             end
         end
@@ -63,7 +65,7 @@ end
 function Participant:OnTick(dt)
     self.elapsed = self.elapsed + dt
     if self.elapsed < 0.25 then
-        if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then self:FollowOwner() end
+        if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then self:FollowOwner(nil, dt) end
         return
     end
     if not self.role then
@@ -237,6 +239,7 @@ function Participant:ApplyStep(command, dt)
 end
 
 function Participant:OnDeactivate()
+    if self.body then self.body:Release() end
     if self.equipment then TransformBus.Event.SetLocalTranslation(self.equipment, Vector3(0,0,0)) end
     if self.clock then self.clock:Disconnect() end
     self.tick:Disconnect()

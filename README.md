@@ -2,6 +2,8 @@
 
 **CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a full-height marker for the other player. The server owns the two characters. The client predicts input using O3DE's local prediction component.
 
+Look down while running or jumping to see your own placeholder legs. The hips and knees follow the distance you cover and tuck in flight. Across the court, the other player keeps the outlined silhouette.
+
 Each player sees a placeholder railgun in the lower right of their camera. Click the left mouse button to fire. A pale-blue streak leaves the twin guides and ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
 
 The local launcher opens both Vulkan clients and waits for each to finish its first render frame. It then admits the west player followed by the east player. The motion trial records the longest owner frame from half a second after activation through the first jump.
@@ -16,17 +18,17 @@ In the extracted Windows package, double-click **Play CourtSession.cmd**. With P
 python tools/session.py --package "path/to/extracted/package"
 ```
 
-Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the server’s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the serverâ€™s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
 
 ### Running the court
 
-WASD starts at **7.5 m/s**. Hold a direction on open ground to build speed at **3.5 m/s²** up to **10.5 m/s**. Press Space on a moving stride to add **1.5 m/s**, up to **12 m/s**. Look around or release the keys in flight to carry that velocity. A fresh direction steers the trajectory. Hold Left Shift to brake. A blocked ground step contributes only the distance the capsule actually covered.
+WASD starts at **7.5 m/s**. Hold a direction on open ground to build speed at **3.5 m/sÂ²** up to **10.5 m/s**. Press Space on a moving stride to add **1.5 m/s**, up to **12 m/s**. Look around or release the keys in flight to carry that velocity. A fresh direction steers the trajectory. Hold Left Shift to brake. A blocked ground step contributes only the distance the capsule actually covered.
 
 Read the two ends by the broad gate silhouettes. The north gate is violet and the south gate is cobalt. The end walls are a lighter blue-grey than the side walls and baffles. Both stand out against the black floor and distant skyline. Pale lips mark the baffles, central plinth and steps. The floor rails and interval bars show distance changing underfoot. The other player has a narrow crown, a pale shoulder band and a pale outer edge. When the player occupies less than 6% of the view height, the slate centre narrows to give the pale rim more room. Both meshes have the same outer shape, so solid cover hides the parts behind it. Run `iris_captureCourt` in a client console to save the current rendered frame as `court.png` in that client's session directory.
 
 ### CourtSession timing
 
-The dedicated server advances one gameplay tick per completed PhysX step of **1/128 second (7.8125 ms)**. Every registered authoritative character uses the same tick and step duration. Incoming commands update held controls and sequence numbers. Looking away in flight preserves the launch direction until the player steers or brakes. The owner predicts with the same fixed-duration sweeps, and O3DE replays captured inputs after a correction. Replication and input processing keep their own cadences. [O3DE PhysX step loop](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/PhysX/Core/Code/Source/System/PhysXSystem.cpp#L221-L240) · [O3DE input correction and replay](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/Multiplayer/Code/Source/Components/LocalPredictionPlayerInputComponent.cpp#L479-L548)
+The dedicated server advances one gameplay tick per completed PhysX step of **1/128 second (7.8125 ms)**. Every registered authoritative character uses the same tick and step duration. Incoming commands update held controls and sequence numbers. Looking away in flight preserves the launch direction until the player steers or brakes. The owner predicts with the same fixed-duration sweeps, and O3DE replays captured inputs after a correction. Replication and input processing keep their own cadences. [O3DE PhysX step loop](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/PhysX/Core/Code/Source/System/PhysXSystem.cpp#L221-L240) Â· [O3DE input correction and replay](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/Multiplayer/Code/Source/Components/LocalPredictionPlayerInputComponent.cpp#L479-L548)
 
 Run the following against the ordinary Windows package to measure the server at idle and with two connected players. Each process records a separate log under the printed directory. The clock check compares completed physics steps against a monotonic wall clock over fixed six- and eight-second simulation windows. It also reports application and Multiplayer host frames.
 
@@ -34,7 +36,7 @@ Run the following against the ordinary Windows package to measure the server at 
 python tools/session.py --package "path/to/package" --clock-check
 ```
 
-For a local overload test, install Python’s `psutil` package and use `--stall-check`. The runner briefly suspends only the dedicated server it starts. PhysX can catch up at most 32 steps per application frame. A longer stall discards wall time beyond 250 ms. The checker reports that excess alongside the largest observed batch.
+For a local overload test, install Pythonâ€™s `psutil` package and use `--stall-check`. The runner briefly suspends only the dedicated server it starts. PhysX can catch up at most 32 steps per application frame. A longer stall discards wall time beyond 250 ms. The checker reports that excess alongside the largest observed batch.
 
 ### Compare movement across two clients
 

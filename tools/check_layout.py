@@ -81,6 +81,25 @@ def main():
             band_material = one(band, "EditorMaterialComponent")["Controller"]["Configuration"]["materials"]
             assert surface_material["{}"]["MaterialAsset"] != band_material["{}"]["MaterialAsset"]
     camera = equipment["Court observer"]["Id"]
+    rig = equipment["Iris body"]
+    rest = one(rig, " TransformComponent")
+    assert rest["Parent Entity"] == "ContainerEntity" and rest["Transform Data"]["Translate"][2] < -10
+    for side in ("Left", "Right"):
+        joint = rig
+        for name in ("hip", "knee", "boot"):
+            child = equipment[f"{side} {name}"]
+            assert one(child, " TransformComponent")["Parent Entity"] == joint["Id"]
+            assert one(child, "EditorMeshComponent")
+            assert not any("Collider" in c["$type"] for c in components(child))
+            joint = child
+    for side in ("East", "West"):
+        for index in range(1, 9):
+            tick, cap = (equipment[f"{side} distance {part} {index}"] for part in ("tick", "cap"))
+            def edge(entity, sign):
+                z = one(entity, " TransformComponent")["Transform Data"]["Translate"][2]
+                height = one(entity, " EditorNonUniformScaleComponent")["NonUniformScale"][2]
+                return z + sign * height / 2
+            assert math.isclose(edge(tick, 1), edge(cap, -1), abs_tol=1e-5)
     mount = equipment["First-person equipment"]["Id"]
     assert [e["Id"] for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == camera] == [mount]
     for part in ("Heavy line breech", "Heavy line inner runner", "Heavy line outer runner", "Armored forearm"):
@@ -175,6 +194,12 @@ def main():
                 raise ValueError(f"Prefab cube {model} missing from build. Related products: {built}")
         assert any((ROOT / "Cache" / name).is_file() and name.startswith(args.cache + "/") for name, in matches), matches
         products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac"])
+        products.append("scripts/irisbody.luac")
+        for part in ("torso", "thigh", "shin", "boot"):
+            stem = f"objects/irisbody/{part}block"
+            products.extend([stem + ".gltf.azmodel", stem + "_lod0_uv0.gltf.azbuffer", stem + "_lod0_uv1.gltf.azbuffer"])
+        heel, toe = compiled_bounds((cache / "objects/irisbody/bootblock.gltf.azmodel").read_bytes())
+        assert -0.10 < heel[1] < 0 and toe[1] > 0.18
         network_player = (cache / "prefabs/player.network.spawnable").read_bytes()
         assert uuid.UUID(peer["assetId"]["guid"]).bytes in network_player
         # O3DE AzAutoGen.CreateHashGuid derives this component UUID from its name.

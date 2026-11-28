@@ -8,7 +8,43 @@ In the extracted Windows package, double-click **Play CourtSession.cmd**. With P
 python tools/session.py --package "path/to/extracted/package"
 ```
 
-Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` for the join and disconnect check. Each process writes its own log. The court uses stock O3DE network timing. For a movement regression, prepare a fresh checkout copy with `python tools/air_scene.py prepare ../court-test --session`. Run that copy’s Windows package workflow or build and package it locally. Use `python tools/session.py --package "path/to/test-package" --motion-check` to send ordinary movements from each owning client. Both players turn 90 degrees while airborne. The west participant carries momentum toward the centre and the east participant meets the south baffle. The check compares the server, owner and observer and then verifies the disconnect.
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client.
+
+### CourtSession timing
+
+The dedicated server advances one gameplay tick per completed PhysX step of **1/128 second (7.8125 ms)**. Every registered authoritative character uses the same tick and step duration. Incoming commands update held controls and sequence numbers. Looking away in flight preserves the launch direction until the player steers or brakes. The owner predicts with the same fixed-duration sweeps, and O3DE replays captured inputs after a correction. Replication and input processing keep their own cadences. [O3DE PhysX step loop](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/PhysX/Core/Code/Source/System/PhysXSystem.cpp#L221-L240) · [O3DE input correction and replay](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/Multiplayer/Code/Source/Components/LocalPredictionPlayerInputComponent.cpp#L479-L548)
+
+Run the following against the ordinary Windows package to measure the server at idle and with two connected players. Each process records a separate log under the printed directory. The clock check compares completed physics steps against a monotonic wall clock over fixed six- and eight-second simulation windows. It also reports application and Multiplayer host frames.
+
+```sh
+python tools/session.py --package "path/to/package" --clock-check
+```
+
+For a local overload test, install Python’s `psutil` package and use `--stall-check`. The runner briefly suspends only the dedicated server it starts. PhysX can catch up at most 32 steps per application frame. A longer stall discards wall time beyond 250 ms. The checker reports that excess alongside the largest observed batch.
+
+### Compare movement across two clients
+
+Prepare each test project in a new directory, then build and package it with the same SDK and the Windows package workflow. The test drivers exercise ordinary owner input, native capsule collision, prediction and remote presentation. They log and filter outside actions, and deliberately send an off-plan action to the second client while it should be idle.
+
+```sh
+python tools/air_scene.py prepare ../court-coast --session
+python tools/air_scene.py prepare ../court-maneuvers --maneuvers
+python tools/session.py --package "path/to/coast-package" --motion-check --client-fps 60 24
+python tools/session.py --package "path/to/maneuver-package" --maneuver-check --client-fps 24 60
+```
+
+In the coast trial both players turn 90 degrees and release forward in flight. The west lane is open and the east lane ends at the south baffle. In the second trial the west player brakes and the east player presses a new steering direction in the air. The checks report achieved client frame rates, authoritative jump height, input and character-step counts, corrections, and the final separation across server, owner and observer. For the moving-path comparison, each recording is aligned at 25 cm of travel and sampled every 50 ms for 1.5 seconds. This measures trajectory disagreement independently of delivery latency.
+
+On a Windows loopback session with an i5-10210U and Intel UHD graphics, the server completed 1,024 steps in 8.002 s with two clients and 251 application frames. A 90 ms pause recovered within the measurement window. A 600 ms pause produced a 32-step batch and 384 ms of excess wall time. The following measurements are from two scripted sessions using the same native build. [Windows build](https://github.com/KirtusJ/iris-online/actions/runs/46123558057)
+
+| Input and lane | Owner frames/s | Server displacement from spawn | Owner/authority path RMS |
+| --- | ---: | --- | ---: |
+| Coast, west | 62.1 | 6.016 m forward | 0.115 m |
+| Coast into baffle, east | 25.0 | 0.830 m forward | 0.048 m |
+| Air brake, west | 24.8 | 3.526 m forward | 0.137 m |
+| Air steer, east | 62.2 | 4.459 m left, 1.713 m forward | 0.149 m |
+
+The largest sampled moving-path difference was 0.312 m. All four owners received corrections during joining or movement, with zero corrections after the rest marker. The server, owner and observer finished within 1 mm in each trial. The injected off-plan action was logged and the second character held its spawn position until its scheduled start.
 
 **Crosscourt** is the playable O3DE 26.10 grey room for Iris Online. Start behind the south portal. Go around the central plinth, pass outside a baffle, or climb to the side gallery. Press **F** to try the same route from the opposite end. This grey room runs locally and tests traversal in the arena layout.
 

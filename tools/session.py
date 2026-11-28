@@ -50,7 +50,7 @@ def position_at(track, t):
     raise ValueError("incomplete movement trace")
 
 
-def check_motion(logs, maneuvers=False):
+def check_motion(logs, maneuvers=False, client_fps=None):
     """Compare the final replicated positions and the two distinct collision outcomes."""
     traces = {}
     pattern = r"COURT_MOTION (authority|owner|proxy) (west|east) ([\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"
@@ -68,6 +68,13 @@ def check_motion(logs, maneuvers=False):
         idle = [row for row in owner_samples if row[0] < start - 0.15]
         if not idle or idle[-1][0] < start - 0.5 or max(math.hypot(x-x0,y+8) for _,x,y,_ in idle) > 0.05:
             raise ValueError(f"{lane} moved before its first scripted input or lacks idle samples")
+        if lane == "east":
+            marks = re.findall(r"COURT_EXTERNAL_ACTION owner east ([.\d]+) Left (press|release)", logs[owner])
+            if {edge for t,edge in marks if 5.3 <= float(t) <= 7.5} != {"press", "release"}:
+                raise ValueError("second owner did not receive both off-plan control edges")
+            early = re.findall(r"COURT_COMMAND owner east ([.\d]+) (.+)", logs[owner])
+            if any(float(t) < start and command.strip() != "0 0 0 0 0.00" for t,command in early):
+                raise ValueError("off-plan input entered the second owner's command stream")
         for track in (samples, owner_samples, proxy_samples):
             if len(track) < 20 or max(row[3] for row in track) < 1.0:
                 raise ValueError(f"{lane} jump was not visible on all three processes")
@@ -106,6 +113,19 @@ def check_motion(logs, maneuvers=False):
             raise ValueError(f"no client frame samples for {lane}")
         fps = sum(int(n) for n,_ in frames)/sum(float(t) for _,t in frames)
         print(f"{lane}: {fps:.1f} owner application frames/s")
+        if client_fps:
+            target = client_fps[0 if owner == "one" else 1]
+            if abs(fps-target) > max(3, target*0.15):
+                raise ValueError(f"{lane} recorded {fps:.1f} application frames/s for a {target} FPS request")
+        marker = "COURT_DRIVER_DONE " + lane
+        if marker not in logs[owner]:
+            raise ValueError(f"{lane} did not finish its input trace")
+        after_rest = logs[owner].split(marker, 1)[1]
+        correction = "** Autonomous Desync - Correcting clientInputId="
+        settled_corrections = after_rest.count(correction)
+        print(f"{lane}: {logs[owner].count(correction)} owner corrections, {settled_corrections} after rest")
+        if settled_corrections > 1:
+            raise ValueError(f"{lane} kept correcting after landing and releasing all controls")
         commands = set(re.findall(rf"COURT_COMMAND authority {lane} [\d.]+ (.+)", logs["server"]))
         final_command = "0 0 1 1 1.57"
         if maneuvers:
@@ -124,18 +144,14 @@ def clock_rows(log, players):
 
 def clock_report(log, players):
     rows = clock_rows(log, players)
-    # Exclude the first partial second with this player count. Avoid bridging
-    # disjoint intervals at the same population (for example after disconnect).
-    if not rows:
-        raise ValueError(f"no clock measurements at {players} players")
-    start = 0
-    for index in range(1, len(rows) + 1):
-        if index == len(rows) or rows[index][0] - rows[index-1][0] != 128:
-            if index - start >= 7:
-                break
-            start = index
-    window = rows[start:index]
-    if len(window) < 7:
+    # Use a fixed contiguous window. A saved stall test also contains the
+    # later deliberate pauses; including them would change the baseline on replay.
+    count = 7 if players == 0 else 9
+    for index in range(len(rows)-count+1):
+        window = rows[index:index+count]
+        if all(b[0]-a[0] == 128 for a,b in zip(window,window[1:])):
+            break
+    else:
         raise ValueError(f"too few consecutive physics samples at {players} players")
     first, last = window[0], window[-1]
     wall = (last[1] - first[1]) / 1e6
@@ -167,6 +183,8 @@ def main():
         args.clock_check = True
     if args.maneuver_check:
         args.motion_check = True
+    if args.client_fps and not args.motion_check:
+        parser.error("--client-fps applies to the scripted motion or maneuver check")
     if args.client_fps and any(fps < 1 for fps in args.client_fps):
         parser.error("client FPS limits must be positive")
     if not 1 <= args.port <= 65535:
@@ -246,7 +264,7 @@ def main():
             for name in ("one", "two"):
                 wait(name, lambda s: "COURT_DRIVER_DONE" in s, "owner look-away jump")
             time.sleep(2)
-            check_motion({name: read(name) for name in processes}, args.maneuver_check)
+            check_motion({name: read(name) for name in processes}, args.maneuver_check, args.client_fps)
         if args.clock_check:
             wait("server", lambda s: len(clock_rows(s, 2)) >= 9, "nine two-player clock samples")
             for players in (0, 2):

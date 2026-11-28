@@ -50,6 +50,17 @@ function Participant:OnTick(dt)
         Debug.Log(string.format("COURT_RENDER %s %d %.4f",self.lane,self.renderFrames,self.elapsed-self.renderStart))
         self.renderFrames,self.renderStart=0,self.elapsed
     end
+    -- Exercise the guard even on an unattended machine. The second owner sees
+    -- this action on the ordinary bus before either of its scripted maneuvers.
+    if self.lane=="east" then
+        if not self.externalPress and self.elapsed>=5.4 then
+            self.externalPress=true
+            InputEventNotificationBus.Event.OnPressed(InputEventNotificationId("Left"),1)
+        elseif self.externalPress and not self.externalRelease and self.elapsed>=7.15 then
+            self.externalRelease=true
+            InputEventNotificationBus.Event.OnReleased(InputEventNotificationId("Left"),0)
+        end
+    end
     local t=self.elapsed-(self.lane=="west" and 10 or 16)
     local phase=self.motionPhase or 0
     if self.testManeuvers then

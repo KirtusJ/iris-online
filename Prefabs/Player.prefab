@@ -97,7 +97,7 @@
                   "guid": "{0BCC4507-AC17-563A-B17E-3AE9E1DDDF73}",
                   "subId": 275130420
                 },
-                "assetHint": "objects/courtpeer.azmodel"
+                "assetHint": "objects/courtpeer.gltf.azmodel"
               }
             }
           }

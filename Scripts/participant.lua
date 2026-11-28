@@ -28,7 +28,7 @@ function Participant:OnActivate()
     self.sample = 0
     self.tick = TickBus.Connect(self)
     if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) then
-        MeshComponentRequestBus.Event.SetVisibility(self.entityId, false)
+        RenderMeshComponentRequestBus.Event.SetVisibility(self.entityId, false)
         self.grip = require("Scripts.railpose").new()
         local p = TransformBus.Event.GetWorldTranslation(self.entityId)
         local eye = self:FollowOwner(p)

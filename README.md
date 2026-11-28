@@ -2,13 +2,13 @@
 
 **CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a primitive marker for its peer. The server owns the two characters. The client predicts input using O3DE's local prediction component.
 
-From a Windows checkout, start the packaged session with:
+In the extracted Windows package, double-click **Play CourtSession.cmd**. With Python 3 installed, you can also launch from a checkout.
 
 ```sh
 python tools/session.py --package "path/to/extracted/package"
 ```
 
-Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` for the join and disconnect check. Each process writes its own log. The court uses stock O3DE network timing.
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` for the join and disconnect check. Each process writes its own log. The court uses stock O3DE network timing. For a movement regression, prepare a fresh checkout copy with `python tools/air_scene.py prepare ../court-test --session`. Run that copy’s Windows package workflow or build and package it locally. Use `python tools/session.py --package "path/to/test-package" --motion-check` to send ordinary movements from each owning client. Both players turn 90 degrees while airborne. The west participant carries momentum toward the centre and the east participant meets the south baffle. The check compares the server, owner and observer and then verifies the disconnect.
 
 **Crosscourt** is the playable O3DE 26.10 grey room for Iris Online. Start behind the south portal. Go around the central plinth, pass outside a baffle, or climb to the side gallery. Press **F** to try the same route from the opposite end. This grey room runs locally and tests traversal in the arena layout.
 
@@ -27,6 +27,8 @@ Install the O3DE 26.10 prebuilt SDK for Windows x64 or Linux x86-64, register th
 ```sh
 python tools/play.py --engine "/path/to/O3DE"
 ```
+
+For native Windows builds, use an x64 Visual Studio C++ developer shell. The portable 26.10 SDK omits the empty `Gems/PhysX/Core/PhysX5/Source/Platform/Windows` include directory declared in its CMake exports. Create that directory in the extracted SDK before configuring. Linux builds also need the Wayland and xkbcommon development packages.
 
 The first run prepares the launcher and processes the assets. Use `--launch-only` for subsequent runs with the same build and assets. Open `Levels/Crosscourt/Crosscourt.prefab` in the O3DE Editor to edit the scene.
 

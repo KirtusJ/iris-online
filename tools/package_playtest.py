@@ -47,6 +47,8 @@ def main():
         shutil.copy2(args.engine / notice, output)
     shutil.copytree(root / "ThirdParty", output / "ThirdParty", dirs_exist_ok=True)
     shutil.copy2(root / "README.md", output)
+    shutil.copy2(root / "tools/session.py", output)
+    shutil.copy2(root / "tools/Play CourtSession.cmd", output)
 
 
 if __name__ == "__main__":

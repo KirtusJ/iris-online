@@ -46,7 +46,7 @@ def main():
     if not args.prepare:
         executable = build / "bin" / "profile" / (project + ".GameLauncher" + exe)
         if not executable.is_file():
-            parser.error(f"missing script-only launcher at {executable}")
+            parser.error(f"missing game launcher at {executable}")
         run([executable, "--project-path=" + str(root), "--engine-path=" + str(engine), "-rhi=vulkan", "+LoadLevel", "crosscourt"])
 
 

@@ -114,6 +114,11 @@ def main():
                 raise ValueError(f"Prefab cube {model} missing from build. Related products: {built}")
         assert any((ROOT / "Cache" / name).is_file() and name.startswith(args.cache + "/") for name, in matches), matches
         products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac"])
+        network_player = (cache / "prefabs/player.network.spawnable").read_bytes()
+        # O3DE AzAutoGen.CreateHashGuid derives this component UUID from its name.
+        import hashlib
+        component_id = hashlib.md5(b"CourtInputComponent").digest()
+        assert component_id in network_player, "CourtInputComponent missing from compiled player"
         for product in products:
             assert (cache / product).stat().st_size > 0, product
     print(f"{path.stem}: {len(boxes)} matching meshes and colliders; checked controls, assets and routes")

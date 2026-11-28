@@ -1,0 +1,44 @@
+-- Test driver for a scratch build. Sends ordinary owner actions and records
+-- all local entity transforms. Production input serialization and physics run.
+local tick = Participant.OnTick
+local function action(name, pressed, value)
+    local id = InputEventNotificationId(name)
+    if pressed then InputEventNotificationBus.Event.OnPressed(id,value or 1)
+    else InputEventNotificationBus.Event.OnReleased(id,0) end
+end
+
+function Participant:OnTick(dt)
+    tick(self,dt)
+    if not self.role then return end
+    local p=TransformBus.Event.GetWorldTranslation(self.entityId)
+    self.lane=self.lane or (p.x<0 and "west" or "east")
+    if self.elapsed >= (self.sampleAt or 0) then
+        self.sampleAt=self.elapsed+0.05
+        Debug.Log(string.format("COURT_MOTION %s %s %.3f %.3f %.3f %.3f",self.role,self.lane,self.elapsed,p.x,p.y,p.z))
+    end
+    if self.role ~= "owner" then return end
+    local t=self.elapsed-(self.lane=="west" and 10 or 16)
+    local phase=self.motionPhase or 0
+    if phase==0 and t>=0 then
+        action("Forward",true);self.motionPhase=1
+    elseif phase==1 and t>=0.4 then
+        action("Jump",true);self.motionPhase=2
+    elseif phase==2 and t>=0.55 then
+        action("MouseX",true,-math.pi/(2*0.0025));action("Forward",false);self.motionPhase=3
+    elseif phase==3 and t>=2 then
+        self.motionPhase=4
+        Debug.Log("COURT_DRIVER_DONE "..self.lane)
+    end
+end
+
+local processCommand = Participant.ProcessInput
+function Participant:ProcessInput(command,dt)
+    if self.role and self.lane then
+        local values=string.format("%.0f %.0f %d %d %.2f",command:GetForward(),command:GetRight(),command:GetJumpSequence(),command:GetSteerSequence(),command:GetYaw())
+        if self.lastCommand ~= values then
+            Debug.Log(string.format("COURT_COMMAND %s %s %.3f %s", self.role,self.lane,self.elapsed,values))
+            self.lastCommand=values
+        end
+    end
+    processCommand(self,command,dt)
+end

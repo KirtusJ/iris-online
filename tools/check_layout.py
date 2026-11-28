@@ -55,14 +55,16 @@ def main():
     marker = read(ROOT / "Objects/courtpeer.gltf")
     buffer = base64.b64decode(marker["buffers"][0]["uri"].split(",", 1)[1])
     radius, height = capsule["Radius"], capsule["Height"]
-    for part in marker["meshes"][0]["primitives"]:
-        positions = marker["accessors"][part["attributes"]["POSITION"]]
-        view = marker["bufferViews"][positions["bufferView"]]
-        # The glTF is Y-up in metres, with its origin at the character's feet.
-        assert positions["min"][1] < 0.06 and height - positions["max"][1] < 0.06
-        for x, y, z in struct.iter_unpack("<3f", buffer[view["byteOffset"]:][:view["byteLength"]]):
-            cap_distance = max(radius - y, y - (height - radius), 0)
-            assert x*x + z*z + cap_distance**2 <= radius**2
+    assert len(marker["meshes"]) == 2
+    for mesh in marker["meshes"]:
+        for part in mesh["primitives"]:
+            positions = marker["accessors"][part["attributes"]["POSITION"]]
+            view = marker["bufferViews"][positions["bufferView"]]
+            # Both render LODs must fit the same foot-origin, Y-up capsule.
+            assert positions["min"][1] < 0.06 and height - positions["max"][1] < 0.06
+            for x, y, z in struct.iter_unpack("<3f", buffer[view["byteOffset"]:][:view["byteLength"]]):
+                cap_distance = max(radius - y, y - (height - radius), 0)
+                assert x*x + z*z + cap_distance**2 <= radius**2
     path = ROOT / "Levels/Crosscourt/Crosscourt.prefab"
     prefab = read(path)
     tree = prefab["Entities"]
@@ -148,6 +150,7 @@ def main():
                     "autoexec.cfg", "game.cfg",
                     "passes/lowendrenderpipeline.azasset"]
         products.extend(f"materials/{p.stem}.azmaterial" for p in (ROOT / "Materials").glob("*.material"))
+        products.extend(f"objects/courtpeer_lod{i}.gltf.azlod" for i in range(2))
         # PrimitiveAssets is part of the SDK. Resolve the mesh using the same
         # asset id as the launcher because product names can change across SDKs.
         import sqlite3

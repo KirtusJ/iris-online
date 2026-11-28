@@ -98,7 +98,8 @@
                   "subId": 275130420
                 },
                 "assetHint": "objects/courtpeer.gltf.azmodel"
-              }
+              },
+              "QualityDecayRate": 0.06
             }
           }
         },

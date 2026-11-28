@@ -1,0 +1,14 @@
+{
+  "values": [
+    {
+      "$type": "{07B356B7-3635-40B5-878A-FAC4EFD5AD86} MeshGroup",
+      "name": "courtpeer",
+      "id": "{7FA8A38F-7E79-4C7B-BA5D-A36B02492C80}",
+      "nodeSelectionList": {
+        "selectedNodes": [
+          {}
+        ]
+      }
+    }
+  ]
+}

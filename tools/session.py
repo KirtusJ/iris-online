@@ -163,6 +163,34 @@ def clock_report(log, players):
             f"largest batch {max(row[5] for row in window[1:])} steps")
 
 
+def initial_positions(log, role):
+    return [tuple(map(float, values)) for values in
+            re.findall(rf"COURT_FIRST {role} ([-.\d]+) ([-.\d]+) ([-.\d]+)", log)]
+
+
+def check_first_pose(log, seat, name):
+    # Read the activation records. Later physics ticks must never mask a bad first frame.
+    for role, expected in (("owner", seat), ("eye", (seat[0], seat[1], seat[2]+1.6))):
+        records = initial_positions(log, role)
+        if len(records) != 1 or math.dist(records[0], expected) > 0.001:
+            raise ValueError(f"{name} first {role} {records} does not match {expected}")
+
+
+def check_survivor_position(server_log, replacement_log):
+    # The west owner finished the movement trial before the east client left.
+    # Check where the new observer actually sees that surviving actor.
+    rows = re.findall(r"COURT_MOTION authority west [\d.]+ ([-.\d]+) ([-.\d]+) ([-.\d]+)", server_log)
+    proxy = re.search(r"CourtSession sample proxy \[\d+\] ([-.\d]+) ([-.\d]+) ([-.\d]+)", replacement_log)
+    if not rows or not proxy:
+        raise ValueError("missing survivor or replacement observer sample")
+    authority = tuple(map(float, rows[-1]))
+    observer = tuple(map(float, proxy.groups()))
+    west_seat = initial_positions(server_log, "authority")[0]
+    if math.dist(authority[:2], west_seat[:2]) < 1.0 or math.dist(authority, observer) > 0.15:
+        raise ValueError(f"surviving actor at {authority}, replacement observed {observer}")
+    print(f"Replacement observed the moving trial's survivor at {observer} ({math.dist(authority, observer):.3f} m from authority).")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
@@ -291,26 +319,39 @@ def main():
                     raise ValueError("observed clock recovery differs from the configured catch-up limit")
         if args.check or args.motion_check or args.clock_check:
             wait("two", lambda s: s.count("CourtSession sample") >= 4, "independent transform samples")
-            stop(processes["two"])
-            wait("one", lambda s: "CourtSession left proxy" in s, "remote player removal")
-            wait("server", lambda s: "CourtSession left authority" in s, "authority removal")
+
+            def disconnect(departing, survivor):
+                left = read(survivor).count("CourtSession left proxy")
+                removed = read("server").count("CourtSession left authority")
+                stop(processes[departing])
+                wait(survivor, lambda s: s.count("CourtSession left proxy") > left, "remote player removal")
+                wait("server", lambda s: s.count("CourtSession left authority") > removed, "authority removal")
+
+            disconnect("two", "one")
             print("Disconnect propagated to the server and surviving client.", flush=True)
             if args.rejoin_check:
-                before = clock_rows(read("server"), 2)[-1][0]
-                launch("replacement", "Game", f"cl_serveraddr 127.0.0.1\ncl_serverport {args.port}")
-                wait("replacement", lambda s: "CourtSession sample owner" in s and "CourtSession sample proxy" in s, "replacement spawn samples")
-                wait("one", lambda s: s.count("CourtSession joined proxy") >= 2, "replacement peer")
-                wait("server", lambda s: len([r for r in clock_rows(s, 2) if r[0] > before]) >= 5, "five further seconds with two players")
-                all_ticks = [int(m[1]) for m in CLOCK.finditer(read("server"))]
-                if clock_rows(read("server"), 3) or any(b-a != 128 for a,b in zip(all_ticks, all_ticks[1:])):
-                    raise ValueError("world clock or character registration changed unexpectedly across reconnect")
-                def spawn(name, role):
-                    match = re.search(rf"CourtSession sample {role} \[\d+\] ([-\d.]+) ([-\d.]+)", read(name))
-                    return tuple(map(float, match.groups()))
-                seat = spawn("replacement", "owner")
-                if math.dist(seat, spawn("two", "owner")) > 0.05 or math.dist(seat, spawn("replacement", "proxy")) < 0.5:
-                    raise ValueError("the new owner failed to reclaim the departed player's spawn")
-                print(f"Replacement reclaimed {seat}, observed its peer, and the clock continued through tick {all_ticks[-1]}.", flush=True)
+                for departed, survivor, replacement in (("two", "one", "replacement"), ("one", "replacement", "replacement_west")):
+                    if departed == "one":
+                        disconnect(departed, survivor)
+                    prior = clock_rows(read("server"), 2)[-1][0]
+                    joined = read(survivor).count("CourtSession joined proxy")
+                    prior_spawns = initial_positions(read("server"), "authority")
+                    launch(replacement, "Game", f"cl_serveraddr 127.0.0.1\ncl_serverport {args.port}")
+                    wait(replacement, lambda s: "CourtSession sample proxy" in s and "CourtSession sample owner" in s, "owner and peer observations")
+                    wait(survivor, lambda s: s.count("CourtSession joined proxy") > joined, "replacement peer")
+                    wait("server", lambda s: len([row for row in clock_rows(s, 2) if row[0] > prior]) >= 5, "five more seconds with two players")
+                    fresh = initial_positions(read("server"), "authority")[len(prior_spawns):]
+                    if len(fresh) != 1:
+                        raise ValueError(f"{replacement} expected one new authoritative spawn, received {fresh}")
+                    seat = fresh[0]
+                    check_first_pose(read(departed), seat, departed)
+                    check_first_pose(read(replacement), seat, replacement)
+                    ticks = [int(m[1]) for m in CLOCK.finditer(read("server"))]
+                    if clock_rows(read("server"), 3) or any(b-a != 128 for a,b in zip(ticks,ticks[1:])):
+                        raise ValueError("world clock or registration gap during reconnect")
+                    print(f"{replacement}: first owner position {seat}, camera at eye height, continuous through tick {ticks[-1]}.", flush=True)
+                    if args.motion_check and departed == "two":
+                        check_survivor_position(read("server"), read(replacement))
         else:
             print("Close a client or press Ctrl+C here to end the playtest.", flush=True)
             while all(p.poll() is None for p in processes.values()):

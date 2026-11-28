@@ -1,4 +1,4 @@
-#include "CourtInputComponent.h"
+#include "CourtInputController.h"
 #include <AzCore/Serialization/SerializeContext.h>
 #include <AzNetworking/Serialization/ISerializer.h>
 #include <Multiplayer/Components/NetworkTransformComponent.h>
@@ -29,7 +29,8 @@ namespace IrisSession
             if (networkTransform && networkTransform->HasController())
             {
                 auto* controller = static_cast<Multiplayer::NetworkTransformComponentController*>(networkTransform->GetController());
-                controller->SetTranslation(GetSpawnFoot());
+                const auto* owner = static_cast<const CourtInputComponentController*>(GetController());
+                controller->SetTranslation(owner->GetSpawnFoot());
             }
         }
 #endif

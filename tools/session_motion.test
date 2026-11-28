@@ -70,6 +70,9 @@ function Participant:OnTick(dt)
         Debug.Log(string.format("COURT_MOTION %s %s %.3f %.3f %.3f %.3f",self.role,self.lane,self.elapsed,p.x,p.y,p.z))
     end
     if self.role ~= "owner" then return end
+    if self.elapsed >= 0.5 and not self.verticalJump then
+        self.maxOpeningFrame = math.max(self.maxOpeningFrame or 0, dt)
+    end
     if self.elapsed<2 then return end
     if not self.pacingReady then
         -- The server synchronizes console variables at connection. Apply the
@@ -107,6 +110,8 @@ function Participant:OnTick(dt)
     -- Each peer can observe a full rise and return to the same floor before
     -- the running jumps encounter their different pieces of court geometry.
     if not self.verticalJump and self.elapsed>=7.75 then
+        Debug.Log(string.format("COURT_OPENING_FRAME %s %.6f", self.lane, self.maxOpeningFrame))
+        assert(self.maxOpeningFrame < 0.25, "quarter-second frame before first jump on " .. self.lane)
         action("Jump",true)
         action("Jump",false)
         self.verticalJump=true

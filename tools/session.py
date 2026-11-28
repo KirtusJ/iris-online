@@ -331,12 +331,16 @@ def main():
             pace = folder / "court-pacing.cfg"
             if args.client_fps:
                 fps = args.client_fps[0 if name == "one" else 1]
-                pace.write_text(f"vsync_interval 0\nsys_MaxFPS {fps}\n")
+                pace.write_text(f"sys_MaxFPS {fps}\n")
             else:
                 pace.write_text("; Use normal client pacing.\n")
         cfg.write_text(commands + "\n")
         cmd = [package / f"{prefix}.{kind}Launcher.exe", "--project-user-path=" + str(folder),
                "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
+        if args.client_fps:
+            # The server synchronizes this value at join. Set it before either
+            # client renders so applying the FPS cap never rebuilds its swapchain.
+            cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/vsync_interval=0")
         if kind == "Game":
             cmd.append("-rhi=vulkan")
             if staged_start and name in ("one", "two"):

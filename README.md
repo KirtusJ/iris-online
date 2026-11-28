@@ -6,6 +6,8 @@ Each player sees a placeholder railgun in the lower right of their camera. Click
 
 The local launcher opens both Vulkan clients and waits for each to finish its first render frame. It then admits the west player followed by the east player. The motion trial records the longest owner frame from half a second after activation through the first jump.
 
+In the coast trial the west player launches four degrees left of north to clear the central plinth, turns the camera through a quarter turn in the air, and lands on the floor. The server, owner and observing client all check the travel direction and landing.
+
 The session runner keeps live logs on a fixed local disk. When you select a removable or network folder with `--logs`, the runner prints the live folder at startup and archives the complete session to your selected folder after the game processes exit.
 
 In the extracted Windows package, double-click **Play CourtSession.cmd**. With Python 3 installed, you can also launch from a checkout.

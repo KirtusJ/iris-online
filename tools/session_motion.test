@@ -142,6 +142,12 @@ function Participant:OnTick(dt)
         return
     end
     if phase==0 and t>=0 then
+        if self.lane=="west" then
+            -- Clear the plinth's west edge by more than the capsule skin.
+            -- A due-north launch from this seat is tangent to that edge.
+            action("MouseX",true,-math.rad(4)/0.0025)
+            Debug.Log("COURT_COAST_HEADING west 4")
+        end
         action("Forward",true);self.motionPhase=1
     elseif phase==1 and t>=0.4 then
         action("Jump",true);self.motionPhase=2

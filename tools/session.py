@@ -113,6 +113,7 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         print(f"{lane} heavy line: owner and peer drew both accepted floor hits at {lines[-1][3:]}")
         x0 = -2 if lane == "west" else 2
         start = 10 if lane == "west" else 16
+        clear_lane = lane == "west" and not maneuvers and "COURT_COAST_HEADING west 4" in logs[owner]
         idle = [row for row in owner_samples if row[0] < start - 0.15]
         if not idle or idle[-1][0] < start - 0.5 or max(math.hypot(x-x0,y+8) for _,x,y,_ in idle) > 0.05:
             raise ValueError(f"{lane} moved before its first scripted input or lacks idle samples")
@@ -132,10 +133,16 @@ def check_motion(logs, maneuvers=False, client_fps=None):
                 raise ValueError(f"{lane} {role}: missing part of running jump")
             if len(track) < 20 or max(row[3] for row in track) < 1.0:
                 raise ValueError(f"{lane} jump was not visible on all three processes")
-            if (not maneuvers or lane=="west") and max(abs(row[1] - x0) for row in track) > 0.18:
+            slope = math.tan(math.radians(4)) if clear_lane else 0.0
+            if (not maneuvers or lane=="west") and max(abs(x - x0 + slope*(y+8)) for _,x,y,_ in track) > 0.18:
                 raise ValueError(f"{lane} deviated from the launch line")
+            if clear_lane and abs(track[-1][3]) > .08:
+                raise ValueError(f"{lane} {role}: open-lane jump did not land on the court floor")
         travel = samples[-1][2] + 8
         lo, hi = (7.2, 11.5) if lane == "west" else (0.6, 1.1)
+        if clear_lane:
+            # The north baffle is 13.75 m from spawn at its near face.
+            lo, hi = 10.5, 13.6
         if maneuvers:
             lo, hi = (5.0, 8.3) if lane == "west" else (0.25, 4.0)
             if lane == "east" and not 6.5 < x0 - samples[-1][1] < 11.5:
@@ -181,7 +188,7 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         if settled_corrections > 1:
             raise ValueError(f"{lane} kept correcting after landing and releasing all controls")
         commands = set(re.findall(rf"COURT_COMMAND authority {lane} [\d.]+ (.+)", logs["server"]))
-        final_command = "0 0 2 1 1.57"
+        final_command = "0 0 2 1 1.64" if clear_lane else "0 0 2 1 1.57"
         if maneuvers:
             final_command = "0 0 2 1 0.00" if lane == "west" else "0 0 2 2 0.00"
         if not any(command.startswith(final_command) for command in commands):

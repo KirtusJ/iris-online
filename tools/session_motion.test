@@ -11,7 +11,7 @@ function Participant:Bind(name, pressed, released, held)
         if not callback then return nil end
         return function(listener, value)
             if not planned then
-                Debug.Log("COURT_EXTERNAL_ACTION " .. name .. " " .. edge)
+                Debug.Log(string.format("COURT_EXTERNAL_ACTION %s %s %.3f %s %s", self.role or "pending", self.lane or "pending", self.elapsed, name, edge))
             end
             if not planned then return end
             callback(listener,value)
@@ -37,8 +37,44 @@ function Participant:OnTick(dt)
         Debug.Log(string.format("COURT_MOTION %s %s %.3f %.3f %.3f %.3f",self.role,self.lane,self.elapsed,p.x,p.y,p.z))
     end
     if self.role ~= "owner" then return end
+    if self.elapsed<2 then return end
+    if not self.pacingReady then
+        -- The server synchronizes console variables at connection. Apply the
+        -- per-client test settings after ownership has settled.
+        ConsoleRequestBus.Broadcast.ExecuteConsoleCommand("exec @user@/court-pacing.cfg")
+        self.pacingReady=true
+    end
+    self.renderFrames=(self.renderFrames or 0)+1
+    self.renderStart=self.renderStart or self.elapsed
+    if self.elapsed-self.renderStart>=1 then
+        Debug.Log(string.format("COURT_RENDER %s %d %.4f",self.lane,self.renderFrames,self.elapsed-self.renderStart))
+        self.renderFrames,self.renderStart=0,self.elapsed
+    end
     local t=self.elapsed-(self.lane=="west" and 10 or 16)
     local phase=self.motionPhase or 0
+    if self.testManeuvers then
+        -- Both launch down the court in an open lane. The east player starts
+        -- sideways to clear the baffle. The subsequent input is entirely airborne.
+        local launch = self.lane=="west" and "Forward" or "Left"
+        if phase==0 and t>=0 then
+            action(launch,true);self.motionPhase=1
+        elseif phase==1 and t>=0.4 then
+            action("Jump",true);self.motionPhase=2
+        elseif phase==2 and t>=0.55 then
+            action(launch,false)
+            if self.lane=="west" then action("Brake",true)
+            else action("Forward",true) end
+            self.motionPhase=3
+        elseif phase==3 and t>=1.02 then
+            if self.lane=="west" then action("Brake",false)
+            else action("Forward",false) end
+            self.motionPhase=4
+        elseif phase==4 and t>=2 then
+            self.motionPhase=5
+            Debug.Log("COURT_DRIVER_DONE "..self.lane)
+        end
+        return
+    end
     if phase==0 and t>=0 then
         action("Forward",true);self.motionPhase=1
     elseif phase==1 and t>=0.4 then
@@ -60,5 +96,17 @@ function Participant:ProcessInput(command,dt)
             self.lastCommand=values
         end
     end
+    self.received=(self.received or 0)+1
     processCommand(self,command,dt)
+end
+-- Each sample covers 128 actual authoritative character updates. Input counts
+-- are recorded separately because input delivery and world steps are independent.
+local onStep=Participant.OnCourtStep
+function Participant:OnCourtStep(index,dt)
+    if self.previousIndex and index~=self.previousIndex+1 then error("gap in participant clock") end
+    self.previousIndex=index
+    onStep(self,index,dt)
+    if index%128==0 then
+        Debug.Log(string.format("COURT_PLAYER_STEP %s %d %.7f %d",self.lane or "pending",index,dt,self.received or 0))
+    end
 end

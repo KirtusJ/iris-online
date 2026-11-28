@@ -10,6 +10,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tools -p test_session_motion.py
       - run: python3 tools/check_layout.py
       - name: Get the O3DE 26.10 SDK
         run: |

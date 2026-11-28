@@ -10,6 +10,12 @@ python tools/session.py --package "path/to/extracted/package"
 
 Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the server’s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
 
+### Running the court
+
+WASD starts at **7.5 m/s**. Hold a direction on open ground to build speed at **3.5 m/s²** up to **10.5 m/s**. Press Space on a moving stride to add **1.5 m/s**, up to **12 m/s**. Look around or release the keys in flight to carry that velocity. A fresh direction steers the trajectory. Hold Left Shift to brake. A blocked ground step contributes only the distance the capsule actually covered.
+
+Read the two ends by the broad gate silhouettes. The north gate is violet and the south gate is cobalt. Pale lips mark the baffles, central plinth and steps. The floor rails and interval bars show distance changing underfoot. The pale upright is the other player.
+
 ### CourtSession timing
 
 The dedicated server advances one gameplay tick per completed PhysX step of **1/128 second (7.8125 ms)**. Every registered authoritative character uses the same tick and step duration. Incoming commands update held controls and sequence numbers. Looking away in flight preserves the launch direction until the player steers or brakes. The owner predicts with the same fixed-duration sweeps, and O3DE replays captured inputs after a correction. Replication and input processing keep their own cadences. [O3DE PhysX step loop](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/PhysX/Core/Code/Source/System/PhysXSystem.cpp#L221-L240) · [O3DE input correction and replay](https://github.com/o3de/o3de/blob/b6122815be0e5cd2a76d91d58773e744229f1e81/Gems/Multiplayer/Code/Source/Components/LocalPredictionPlayerInputComponent.cpp#L479-L548)
@@ -35,26 +41,17 @@ python tools/session.py --package "path/to/maneuver-package" --maneuver-check --
 
 In the coast trial both players turn 90 degrees and release forward in flight. The west lane is open and the east lane ends at the south baffle. In the second trial the west player brakes and the east player presses a new steering direction in the air. The checks report achieved client frame rates, authoritative jump height, input and character-step counts, corrections, and the final separation across server, owner and observer. For the moving-path comparison, each recording is aligned at 25 cm of travel and sampled every 50 ms for 1.5 seconds. This measures trajectory disagreement independently of delivery latency.
 
-On a Windows loopback session with an i5-10210U and Intel UHD graphics, the server completed 1,024 steps in 8.002 s with two clients and 251 application frames. A 90 ms pause recovered within the measurement window. A 600 ms pause produced a 32-step batch and 384 ms of excess wall time. The following measurements are from two scripted sessions using the same native build. [Windows build](https://github.com/KirtusJ/iris-online/actions/runs/46123558057)
-
-| Input and lane | Owner frames/s | Server displacement from spawn | Owner/authority path RMS |
-| --- | ---: | --- | ---: |
-| Coast, west | 62.1 | 6.016 m forward | 0.115 m |
-| Coast into baffle, east | 25.0 | 0.830 m forward | 0.048 m |
-| Air brake, west | 24.8 | 3.526 m forward | 0.137 m |
-| Air steer, east | 62.2 | 4.459 m left, 1.713 m forward | 0.149 m |
-
-The largest sampled moving-path difference was 0.312 m. All four owners received corrections during joining or movement, with zero corrections after the rest marker. The server, owner and observer finished within 1 mm in each trial. The injected off-plan action was logged and the second character held its spawn position until its scheduled start.
+The west run-up check measures the actual capsule displacement on consecutive server physics steps, including the first step, the final grounded step and takeoff. A blocked east approach exercises collision at the higher pace. The braking and steering checks use the same course with separate input sequences. [5 m/s clock and movement measurements](https://github.com/KirtusJ/iris-online/blob/0b7d02fec76dd464c3b9da6d688e3194139f7ba5/README.md#compare-movement-across-two-clients)
 
 **Crosscourt** is the playable O3DE 26.10 grey room for Iris Online. Start behind the south portal. Go around the central plinth, pass outside a baffle, or climb to the side gallery. Press **F** to try the same route from the opposite end. This grey room runs locally and tests traversal in the arena layout.
 
-## Controls
+## Crosscourt controls
 
 Walk with WASD, look with the mouse or arrow keys, and jump with Space. R returns you to spawn.
 
 Jump while moving and turn your view. Holding or releasing the takeoff direction carries you along the original line. Press a new WASD direction, or release and press the same key again, to steer toward the heading you are looking at when you press it. Let go of all directions to coast. Hold **Left Shift** in the air to slow down. Releasing the brake preserves the speed you have left. On landing, WASD follows the camera again.
 
-The default movement speed is **5 m/s**. In three airborne stops per speed, median travel from brake press to rest was 0.44 m at 4 m/s, 0.66 m at 5 m/s and 0.99 m at 6 m/s. At 5 m/s, steering after a quarter-turn carried Iris 1.34 m sideways and 1.75 m farther down the launch line before landing. These measurements come from local arena traversal.
+The standalone Crosscourt comparison course uses **5 m/s**. In three airborne stops per speed, median travel from brake press to rest was 0.44 m at 4 m/s, 0.66 m at 5 m/s and 0.99 m at 6 m/s. At 5 m/s, steering after a quarter-turn carried Iris 1.34 m sideways and 1.75 m farther down the launch line before landing. These measurements come from local arena traversal.
 
 ## Run from source
 

@@ -137,7 +137,16 @@ local onStep=Participant.OnCourtStep
 function Participant:OnCourtStep(index,dt)
     if self.previousIndex and index~=self.previousIndex+1 then error("gap in participant clock") end
     self.previousIndex=index
+    local before
+    if self.lane=="west" and self.held.forward>0 and not self.finishedStride then
+        before=TransformBus.Event.GetWorldTranslation(self.entityId)
+    end
     onStep(self,index,dt)
+    if before then
+        local delta=(TransformBus.Event.GetWorldTranslation(self.entityId)-before)/dt
+        Debug.Log(string.format("COURT_STRIDE %d %.4f %.4f",index,math.sqrt(delta.x*delta.x+delta.y*delta.y),delta.z))
+        if delta.z>3 then self.finishedStride=true end
+    end
     if index%128==0 then
         Debug.Log(string.format("COURT_PLAYER_STEP %s %d %.7f %d",self.lane or "pending",index,dt,self.received or 0))
     end

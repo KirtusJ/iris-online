@@ -59,6 +59,15 @@ def check_motion(logs, maneuvers=False, client_fps=None):
             raise ValueError(f"Lua reported an error in {process}")
         for role, lane, t, x, y, z in re.findall(pattern, log):
             traces.setdefault((process, role, lane), []).append(tuple(map(float, (t, x, y, z))))
+    strides = [(int(i), float(speed), float(vertical)) for i, speed, vertical in
+               re.findall(r"COURT_STRIDE (\d+) ([.\d]+) ([-.\d]+)", logs["server"])]
+    if len(strides) < 20 or any(b[0] != a[0]+1 for a,b in zip(strides,strides[1:])):
+        raise ValueError("missing consecutive west run-up steps")
+    first, approach, takeoff = strides[0][1], strides[-2][1], strides[-1][1]
+    if not (7.45 < first < 7.55 and 0.6 < approach-first < 2.1 and
+            1.4 < takeoff-approach < 1.65 and strides[-1][2] > 3):
+        raise ValueError(f"unexpected measured run-up or jump gain: {first}, {approach}, {takeoff}")
+    print(f"West capsule speed: {first:.2f} m/s first step, {approach:.2f} m/s approach, {takeoff:.2f} m/s takeoff.")
     for lane, owner, peer in (("west", "one", "two"), ("east", "two", "one")):
         samples = traces["server", "authority", lane]
         owner_samples = traces[owner, "owner", lane]
@@ -81,10 +90,10 @@ def check_motion(logs, maneuvers=False, client_fps=None):
             if (not maneuvers or lane=="west") and max(abs(row[1] - x0) for row in track) > 0.18:
                 raise ValueError(f"{lane} deviated from the launch line")
         travel = samples[-1][2] + 8
-        lo, hi = (5.4, 7.0) if lane == "west" else (0.6, 1.1)
+        lo, hi = (7.2, 11.5) if lane == "west" else (0.6, 1.1)
         if maneuvers:
-            lo, hi = (2.5, 4.6) if lane == "west" else (0.25, 3.4)
-            if lane == "east" and not 3.0 < x0 - samples[-1][1] < 6.8:
+            lo, hi = (5.0, 8.3) if lane == "west" else (0.25, 4.0)
+            if lane == "east" and not 6.5 < x0 - samples[-1][1] < 11.5:
                 raise ValueError("fresh airborne steer did not change the east player's heading")
         if not lo < travel < hi:
             raise ValueError(f"{lane} displacement {travel:.3f} m outside its court geometry")

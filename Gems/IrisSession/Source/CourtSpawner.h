@@ -13,7 +13,7 @@ namespace IrisSession
     class CourtSpawner final : public Multiplayer::SimplePlayerSpawnerComponent
     {
     public:
-        AZ_COMPONENT(CourtSpawner, "{86D42602-2F41-4089-98E0-D83A22877612}", Multiplayer::SimplePlayerSpawnerComponent);
+        AZ_COMPONENT(IrisSession::CourtSpawner, "{86D42602-2F41-4089-98E0-D83A22877612}", Multiplayer::SimplePlayerSpawnerComponent);
 
         static void Reflect(AZ::ReflectContext* context)
         {

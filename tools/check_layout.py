@@ -119,6 +119,8 @@ def main():
         import hashlib
         component_id = hashlib.md5(b"CourtInputComponent").digest()
         assert component_id in network_player, "CourtInputComponent missing from compiled player"
+        court = (cache / "levels/courtsession/courtsession.spawnable").read_bytes()
+        assert uuid.UUID("86D42602-2F41-4089-98E0-D83A22877612").bytes in court, "CourtSpawner missing from compiled level"
         for product in products:
             assert (cache / product).stat().st_size > 0, product
     print(f"{path.stem}: {len(boxes)} matching meshes and colliders; checked controls, assets and routes")

@@ -51,7 +51,40 @@
           "Entity_[9001]",
           "Entity_[9002]",
           "Entity_[9003]",
-          "Entity_[9004]"
+          "Entity_[9004]",
+          "Entity_[14001]",
+          "Entity_[14002]",
+          "Entity_[14003]",
+          "Entity_[14004]",
+          "Entity_[14005]",
+          "Entity_[14006]",
+          "Entity_[14007]",
+          "Entity_[14008]",
+          "Entity_[14009]",
+          "Entity_[14010]",
+          "Entity_[14011]",
+          "Entity_[14012]",
+          "Entity_[14013]",
+          "Entity_[14014]",
+          "Entity_[14015]",
+          "Entity_[14016]",
+          "Entity_[14017]",
+          "Entity_[14018]",
+          "Entity_[14019]",
+          "Entity_[14020]",
+          "Entity_[14021]",
+          "Entity_[14022]",
+          "Entity_[14023]",
+          "Entity_[14024]",
+          "Entity_[14025]",
+          "Entity_[14026]",
+          "Entity_[14027]",
+          "Entity_[14028]",
+          "Entity_[14029]",
+          "Entity_[14030]",
+          "Entity_[14031]",
+          "Entity_[14032]",
+          "Entity_[14033]"
         ]
       }
     }
@@ -211,9 +244,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -314,9 +347,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{B693479E-1788-53E0-A44B-0D018A60049C}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/slate.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -417,9 +450,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{B693479E-1788-53E0-A44B-0D018A60049C}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/slate.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -520,9 +553,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/violet.azmaterial"
                   }
                 }
               }
@@ -623,9 +656,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/violet.azmaterial"
                   }
                 }
               }
@@ -726,9 +759,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/violet.azmaterial"
                   }
                 }
               }
@@ -829,9 +862,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -932,9 +965,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -1035,9 +1068,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1138,9 +1171,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1241,9 +1274,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1344,9 +1377,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1447,9 +1480,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1550,9 +1583,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -1653,9 +1686,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{B69F0946-0964-55FA-AF51-052F5EFC630B}"
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
                     },
-                    "assetHint": "materials/signal.azmaterial"
+                    "assetHint": "materials/ice.azmaterial"
                   }
                 }
               }
@@ -1756,9 +1789,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -1859,9 +1892,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{B693479E-1788-53E0-A44B-0D018A60049C}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/slate.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -1962,9 +1995,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/cobalt.azmaterial"
                   }
                 }
               }
@@ -2065,9 +2098,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/cobalt.azmaterial"
                   }
                 }
               }
@@ -2168,9 +2201,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/cobalt.azmaterial"
                   }
                 }
               }
@@ -2271,9 +2304,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2374,9 +2407,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -2477,9 +2510,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2580,9 +2613,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2683,9 +2716,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2786,9 +2819,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2889,9 +2922,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -2992,9 +3025,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{632955F3-3AB3-5E82-979A-C4C5194F3300}"
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
                     },
-                    "assetHint": "materials/chalk.azmaterial"
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }
@@ -3095,9 +3128,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{B69F0946-0964-55FA-AF51-052F5EFC630B}"
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
                     },
-                    "assetHint": "materials/signal.azmaterial"
+                    "assetHint": "materials/ice.azmaterial"
                   }
                 }
               }
@@ -3198,9 +3231,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{8FB6B7C1-94AB-575C-8BA3-38547A7346E9}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/ink.azmaterial"
                   }
                 }
               }
@@ -3319,6 +3352,1954 @@
                 "guid": "{51C2207B-5558-5F73-99F7-A04CFF2751AE}"
               },
               "assetHint": "input/walk.inputbindings"
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14001]": {
+      "Id": "Entity_[14001]",
+      "Name": "Midnight sky",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {}
+        },
+        "Component_[2]": {
+          "$type": "AZ::Render::EditorHDRiSkyboxComponent",
+          "Id": 2,
+          "Controller": {
+            "Configuration": {
+              "CubemapAsset": {
+                "assetId": {
+                  "guid": "{B2DA76CD-0E9E-5B2C-A06F-87AE56D49227}",
+                  "subId": 1000
+                },
+                "assetHint": "materials/court_skyboxcm.png.streamingimage"
+              },
+              "Exposure": 0.0
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14002]": {
+      "Id": "Entity_[14002]",
+      "Name": "North wall horizon",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              0,
+              15.989,
+              3.85
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            20,
+            0.035,
+            0.17
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
+                    },
+                    "assetHint": "materials/violet.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14003]": {
+      "Id": "Entity_[14003]",
+      "Name": "North outer lane line",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              5.55,
+              8,
+              0.012
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.14,
+            15.35,
+            0.018
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14004]": {
+      "Id": "Entity_[14004]",
+      "Name": "North inside lane line",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -1.96,
+              10.15,
+              0.012
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.09,
+            11.3,
+            0.018
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
+                    },
+                    "assetHint": "materials/violet.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14005]": {
+      "Id": "Entity_[14005]",
+      "Name": "North baffle lip",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -2.9,
+              6.25,
+              2.113
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.84,
+            1.03,
+            0.035
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14006]": {
+      "Id": "Entity_[14006]",
+      "Name": "North baffle end",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -1.012,
+              6.25,
+              1.07
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.055,
+            1.025,
+            2.08
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
+                    },
+                    "assetHint": "materials/violet.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14007]": {
+      "Id": "Entity_[14007]",
+      "Name": "North plinth crown",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              0,
+              1.707,
+              1.347
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.43,
+            0.046,
+            0.095
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14008]": {
+      "Id": "Entity_[14008]",
+      "Name": "North plinth side",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              1.71,
+              0,
+              0.68
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.05,
+            3.4,
+            1.32
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14009]": {
+      "Id": "Entity_[14009]",
+      "Name": "North stair lip 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              6.935,
+              0.254
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14010]": {
+      "Id": "Entity_[14010]",
+      "Name": "North stair lip 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              6.185,
+              0.494
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14011]": {
+      "Id": "Entity_[14011]",
+      "Name": "North stair lip 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              5.435,
+              0.734
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14012]": {
+      "Id": "Entity_[14012]",
+      "Name": "North stair lip 4",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              4.685,
+              0.974
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14013]": {
+      "Id": "Entity_[14013]",
+      "Name": "North stair lip 5",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              3.935,
+              1.214
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14014]": {
+      "Id": "Entity_[14014]",
+      "Name": "North stair lip 6",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              7.9,
+              3.185,
+              1.454
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14015]": {
+      "Id": "Entity_[14015]",
+      "Name": "North lane interval 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              4.91,
+              4,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14016]": {
+      "Id": "Entity_[14016]",
+      "Name": "North lane interval 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              4.91,
+              8,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14017]": {
+      "Id": "Entity_[14017]",
+      "Name": "North lane interval 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              4.91,
+              12,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14018]": {
+      "Id": "Entity_[14018]",
+      "Name": "South wall horizon",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              0,
+              -15.989,
+              3.85
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            20,
+            0.035,
+            0.17
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14019]": {
+      "Id": "Entity_[14019]",
+      "Name": "South outer lane line",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -5.55,
+              -8,
+              0.012
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.14,
+            15.35,
+            0.018
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14020]": {
+      "Id": "Entity_[14020]",
+      "Name": "South inside lane line",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              1.96,
+              -10.15,
+              0.012
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.09,
+            11.3,
+            0.018
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{FC1C46FA-EC65-5587-B20F-173C2C414AFB}"
+                    },
+                    "assetHint": "materials/violet.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14021]": {
+      "Id": "Entity_[14021]",
+      "Name": "South baffle lip",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              2.9,
+              -6.25,
+              2.113
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.84,
+            1.03,
+            0.035
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14022]": {
+      "Id": "Entity_[14022]",
+      "Name": "South baffle end",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              1.012,
+              -6.25,
+              1.07
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.055,
+            1.025,
+            2.08
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14023]": {
+      "Id": "Entity_[14023]",
+      "Name": "South plinth crown",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              0,
+              -1.707,
+              1.347
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.43,
+            0.046,
+            0.095
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14024]": {
+      "Id": "Entity_[14024]",
+      "Name": "South plinth side",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -1.71,
+              0,
+              0.68
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.05,
+            3.4,
+            1.32
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14025]": {
+      "Id": "Entity_[14025]",
+      "Name": "South stair lip 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -6.935,
+              0.254
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14026]": {
+      "Id": "Entity_[14026]",
+      "Name": "South stair lip 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -6.185,
+              0.494
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14027]": {
+      "Id": "Entity_[14027]",
+      "Name": "South stair lip 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -5.435,
+              0.734
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14028]": {
+      "Id": "Entity_[14028]",
+      "Name": "South stair lip 4",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -4.685,
+              0.974
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14029]": {
+      "Id": "Entity_[14029]",
+      "Name": "South stair lip 5",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -3.935,
+              1.214
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14030]": {
+      "Id": "Entity_[14030]",
+      "Name": "South stair lip 6",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -7.9,
+              -3.185,
+              1.454
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            3.98,
+            0.1,
+            0.025
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14031]": {
+      "Id": "Entity_[14031]",
+      "Name": "South lane interval 1",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -4.91,
+              -4,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14032]": {
+      "Id": "Entity_[14032]",
+      "Name": "South lane interval 2",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -4.91,
+              -8,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[14033]": {
+      "Id": "Entity_[14033]",
+      "Name": "South lane interval 3",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -4.91,
+              -12,
+              0.015
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.1,
+            0.11,
+            0.02
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
             }
           }
         }

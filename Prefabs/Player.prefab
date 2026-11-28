@@ -111,9 +111,9 @@
                 "{}": {
                   "MaterialAsset": {
                     "assetId": {
-                      "guid": "{F224058C-0556-5AD2-B450-A8C9A7276F49}"
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
                     },
-                    "assetHint": "materials/concrete.azmaterial"
+                    "assetHint": "materials/ice.azmaterial"
                   }
                 }
               }

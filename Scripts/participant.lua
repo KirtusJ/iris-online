@@ -1,4 +1,6 @@
 local Participant = { Properties = {} }
+local runSpeed, maxRunSpeed, runAcceleration = 7.5, 10.5, 3.5
+local runningJumpGain, maxCarrySpeed = 1.5, 12
 
 function Participant:OnActivate()
     self.forward, self.back, self.left, self.right = 0, 0, 0, 0
@@ -132,26 +134,41 @@ function Participant:ApplyStep(command, dt)
     state.SetHeading(id,heading)
     state.SetSteering(id,steering)
     local yaw = grounded and command.yaw or heading
-    local scale = 5 / math.max(1,math.sqrt(forward*forward+right*right))
-    local targetX=(right*math.cos(yaw)-forward*math.sin(yaw))*scale
-    local targetY=(forward*math.cos(yaw)+right*math.sin(yaw))*scale
+    local length = math.max(1, math.sqrt(forward*forward + right*right))
+    local dirX = (right*math.cos(yaw)-forward*math.sin(yaw))/length
+    local dirY = (forward*math.cos(yaw)+right*math.sin(yaw))/length
     local x,y,z=v.x,v.y,v.z
+    local before
     if grounded then
-        x,y,z=targetX,targetY,freshJump and 5.6 or 0
+        before = TransformBus.Event.GetWorldTranslation(id)
+        local along = x*dirX + y*dirY
+        local speed = math.max(runSpeed, math.min(maxRunSpeed, along + runAcceleration*dt))
+        if freshJump and along >= runSpeed-0.05 and not brake then
+            speed = math.min(maxCarrySpeed, speed + runningJumpGain)
+        end
+        x,y,z=dirX*speed,dirY*speed,freshJump and 5.6 or 0
     else
         z=z-13*dt
         if brake or steering then
+            local speed = math.max(runSpeed, math.min(maxCarrySpeed, math.sqrt(x*x+y*y)))
+            local targetX,targetY=dirX*speed,dirY*speed
             if brake then targetX,targetY=0,0 end
             local dx,dy=targetX-x,targetY-y
             local distance=math.sqrt(dx*dx+dy*dy)
-            local step=(brake and 18 or 10)*dt
+            local step=(brake and 25 or 15)*dt
             if distance<=step then x,y=targetX,targetY
             else x,y=x+dx*step/distance,y+dy*step/distance end
         end
     end
     local velocity=Vector3(x,y,z)
-    state.SetVelocity(id,velocity)
     NetworkCharacterRequestBus.Event.TryMoveWithVelocity(id,velocity,dt)
+    if before then
+        -- Build launch speed from distance actually gained, including a
+        -- slide along an obstacle. Pushing into a wall cannot bank a boost.
+        local actual = (TransformBus.Event.GetWorldTranslation(id) - before) / dt
+        velocity = Vector3(actual.x, actual.y, z)
+    end
+    state.SetVelocity(id,velocity)
 end
 
 function Participant:OnDeactivate()

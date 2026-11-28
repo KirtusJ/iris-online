@@ -171,10 +171,13 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
+    parser.add_argument("--rejoin-check", action="store_true", help="replace the second connection and check its spawn and the surviving world clock")
     parser.add_argument("--clock-check", action="store_true", help="measure the idle and two-player server against a monotonic clock")
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
     parser.add_argument("--client-fps", nargs=2, type=int, metavar=("ONE", "TWO"), help="set independent FPS limits in the scripted trial after connection")
     args = parser.parse_args()
+    if args.rejoin_check:
+        args.check = True
     if args.stall_check:
         try:
             import psutil
@@ -221,7 +224,7 @@ def main():
 
         else:
             cmd.append("-rhi=null")
-            if args.clock_check or args.motion_check:
+            if args.clock_check or args.motion_check or args.rejoin_check:
                 cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/iris_traceClock=true")
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
         with (folder / "stdout.log").open("wb") as out:
@@ -292,6 +295,22 @@ def main():
             wait("one", lambda s: "CourtSession left proxy" in s, "remote player removal")
             wait("server", lambda s: "CourtSession left authority" in s, "authority removal")
             print("Disconnect propagated to the server and surviving client.", flush=True)
+            if args.rejoin_check:
+                before = clock_rows(read("server"), 2)[-1][0]
+                launch("replacement", "Game", f"cl_serveraddr 127.0.0.1\ncl_serverport {args.port}")
+                wait("replacement", lambda s: "CourtSession sample owner" in s and "CourtSession sample proxy" in s, "replacement spawn samples")
+                wait("one", lambda s: s.count("CourtSession joined proxy") >= 2, "replacement peer")
+                wait("server", lambda s: len([r for r in clock_rows(s, 2) if r[0] > before]) >= 5, "five further seconds with two players")
+                all_ticks = [int(m[1]) for m in CLOCK.finditer(read("server"))]
+                if clock_rows(read("server"), 3) or any(b-a != 128 for a,b in zip(all_ticks, all_ticks[1:])):
+                    raise ValueError("world clock or character registration changed unexpectedly across reconnect")
+                def spawn(name, role):
+                    match = re.search(rf"CourtSession sample {role} \[\d+\] ([-\d.]+) ([-\d.]+)", read(name))
+                    return tuple(map(float, match.groups()))
+                seat = spawn("replacement", "owner")
+                if math.dist(seat, spawn("two", "owner")) > 0.05 or math.dist(seat, spawn("replacement", "proxy")) < 0.5:
+                    raise ValueError("the new owner failed to reclaim the departed player's spawn")
+                print(f"Replacement reclaimed {seat}, observed its peer, and the clock continued through tick {all_ticks[-1]}.", flush=True)
         else:
             print("Close a client or press Ctrl+C here to end the playtest.", flush=True)
             while all(p.poll() is None for p in processes.values()):

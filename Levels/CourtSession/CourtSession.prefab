@@ -3265,7 +3265,7 @@
           "$type": "GenericComponentWrapper",
           "Id": 2,
           "m_template": {
-            "$type": "Multiplayer::SimplePlayerSpawnerComponent",
+            "$type": "IrisSession::CourtSpawner",
             "PlayerSpawnable": {
               "Spawnable": {
                 "assetId": {

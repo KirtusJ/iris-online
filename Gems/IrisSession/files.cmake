@@ -9,6 +9,7 @@ set(FILES
     Source/AutoGen/CourtInputComponent.AutoComponent.xml
     Source/CourtInputController.h
     Source/CourtInputController.cpp
+    Source/CourtSpawner.h
     Source/CourtClock.h
     Source/SessionModule.cpp
 )

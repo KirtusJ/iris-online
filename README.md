@@ -8,7 +8,7 @@ In the extracted Windows package, double-click **Play CourtSession.cmd**. With P
 python tools/session.py --package "path/to/extracted/package"
 ```
 
-Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client.
+Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` with the controls idle to replace the second connection. The returning player takes the vacated spawn point while the original client stays in the court.
 
 ### CourtSession timing
 

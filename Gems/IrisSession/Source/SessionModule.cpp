@@ -3,6 +3,7 @@
 #include <AzCore/Serialization/SerializeContext.h>
 #include <Source/AutoGen/AutoComponentTypes.h>
 #include "CourtClock.h"
+#include "CourtSpawner.h"
 
 namespace IrisSession
 {
@@ -40,6 +41,7 @@ namespace IrisSession
         SessionModule()
         {
             m_descriptors.push_back(SessionSystem::CreateDescriptor());
+            m_descriptors.push_back(CourtSpawner::CreateDescriptor());
             CreateComponentDescriptors(m_descriptors);
         }
         AZ::ComponentTypeList GetRequiredSystemComponents() const override

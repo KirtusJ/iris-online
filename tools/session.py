@@ -32,7 +32,7 @@ def stop(process):
         process.wait(timeout=10)
 
 
-def check_motion(logs):
+def check_motion(logs, maneuvers=False):
     """Compare the final replicated positions and the two distinct collision outcomes."""
     traces = {}
     pattern = r"COURT_MOTION (authority|owner|proxy) (west|east) ([\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"
@@ -46,22 +46,65 @@ def check_motion(logs):
         owner_samples = traces[owner, "owner", lane]
         proxy_samples = traces[peer, "proxy", lane]
         x0 = -2 if lane == "west" else 2
+        start = 10 if lane == "west" else 16
+        idle = [row for row in owner_samples if row[0] < start - 0.15]
+        if not idle or idle[-1][0] < start - 0.5 or max(math.hypot(x-x0,y+8) for _,x,y,_ in idle) > 0.05:
+            raise ValueError(f"{lane} moved before its first scripted input or lacks idle samples")
         for track in (samples, owner_samples, proxy_samples):
             if len(track) < 20 or max(row[3] for row in track) < 1.0:
                 raise ValueError(f"{lane} jump was not visible on all three processes")
-            if max(abs(row[1] - x0) for row in track) > 0.18:
+            if (not maneuvers or lane=="west") and max(abs(row[1] - x0) for row in track) > 0.18:
                 raise ValueError(f"{lane} deviated from the launch line")
         travel = samples[-1][2] + 8
         lo, hi = (5.4, 7.0) if lane == "west" else (0.6, 1.1)
+        if maneuvers:
+            lo, hi = (2.5, 4.6) if lane == "west" else (0.25, 3.4)
+            if lane == "east" and not 3.0 < x0 - samples[-1][1] < 6.8:
+                raise ValueError("fresh airborne steer did not change the east player's heading")
         if not lo < travel < hi:
             raise ValueError(f"{lane} displacement {travel:.3f} m outside its court geometry")
         error = max(math.dist(samples[-1][1:], track[-1][1:]) for track in (owner_samples, proxy_samples))
         if error > 0.15:
             raise ValueError(f"{lane} did not settle on a common position")
         commands = set(re.findall(rf"COURT_COMMAND authority {lane} [\d.]+ (.+)", logs["server"]))
-        if not any(command.startswith("0 0 1 1 1.57") for command in commands):
-            raise ValueError(f"server did not receive the quarter-turn and release for {lane}")
+        final_command = "0 0 1 1 1.57"
+        if maneuvers:
+            final_command = "0 0 1 1 0.00" if lane == "west" else "0 0 1 2 0.00"
+        if not any(command.startswith(final_command) for command in commands):
+            raise ValueError(f"server did not receive the expected final input for {lane}")
         print(f"{lane}: {travel:.3f} m forward, final positions agree within {error:.3f} m")
+
+
+CLOCK = re.compile(r"COURT_CLOCK tick=(\d+) wall_us=(\d+) frames=(\d+) host_frame=(\d+) players=(\d+) max_batch=(\d+) max_frame_us=(\d+)")
+
+
+def clock_rows(log, players):
+    return [tuple(map(int, m.groups())) for m in CLOCK.finditer(log) if int(m[5]) == players]
+
+
+def clock_report(log, players):
+    rows = clock_rows(log, players)
+    # Exclude the first partial second with this player count. Avoid bridging
+    # disjoint intervals at the same population (for example after disconnect).
+    if not rows:
+        raise ValueError(f"no clock measurements at {players} players")
+    start = 0
+    for index in range(1, len(rows) + 1):
+        if index == len(rows) or rows[index][0] - rows[index-1][0] != 128:
+            if index - start >= 7:
+                break
+            start = index
+    window = rows[start:index]
+    if len(window) < 7:
+        raise ValueError(f"too few consecutive physics samples at {players} players")
+    first, last = window[0], window[-1]
+    wall = (last[1] - first[1]) / 1e6
+    hz = (last[0] - first[0]) / wall
+    if abs(hz - 128) > 2.56:
+        raise ValueError(f"{players} players: physics completed {hz:.3f} Hz over {wall:.2f} s")
+    return (f"{players} players: {last[0]-first[0]} completed steps in {wall:.3f} s ({hz:.3f} Hz), "
+            f"{last[2]-first[2]} application frames, {last[3]-first[3]} host frames, "
+            f"largest batch {max(row[5] for row in window[1:])} steps")
 
 
 def main():
@@ -71,7 +114,21 @@ def main():
     parser.add_argument("--logs", type=Path, help="new directory for this run")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
+    parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
+    parser.add_argument("--clock-check", action="store_true", help="measure the idle and two-player server against a monotonic clock")
+    parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
+    parser.add_argument("--client-fps", nargs=2, type=int, metavar=("ONE", "TWO"), help="set independent application FPS limits")
     args = parser.parse_args()
+    if args.stall_check:
+        try:
+            import psutil
+        except ImportError:
+            parser.error("--stall-check requires the psutil package")
+        args.clock_check = True
+    if args.maneuver_check:
+        args.motion_check = True
+    if args.client_fps and any(fps < 1 for fps in args.client_fps):
+        parser.error("client FPS limits must be positive")
     if not 1 <= args.port <= 65535:
         parser.error("port must be between 1 and 65535")
     package = args.package.resolve()
@@ -96,8 +153,13 @@ def main():
                "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
         if kind == "Game":
             cmd.extend(["-rhi=vulkan", "+connect"])
+            if args.client_fps:
+                fps = args.client_fps[0 if name == "one" else 1]
+                cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sys_MaxFPS={fps}")
         else:
             cmd.append("-rhi=null")
+            if args.clock_check or args.motion_check:
+                cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/iris_traceClock=true")
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
         with (folder / "stdout.log").open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=package, stdout=out, stderr=subprocess.STDOUT)
@@ -121,6 +183,8 @@ def main():
     try:
         launch("server", "Server", f"sv_port {args.port}\nsv_portRange 0\nsv_terminateOnPlayerExit false\nLoadLevel levels/courtsession/courtsession.spawnable")
         wait("server", lambda s: any("level load complete:" in line and "courtsession" in line for line in s.lower().splitlines()), "the court to load")
+        if args.clock_check:
+            wait("server", lambda s: len(clock_rows(s, 0)) >= 7, "seven idle clock samples")
         for name in ("one", "two"):
             launch(name, "Game", f"cl_serveraddr 127.0.0.1\ncl_serverport {args.port}")
             wait(name, lambda s: "CourtSession joined owner" in s, "autonomous player")
@@ -132,8 +196,29 @@ def main():
             for name in ("one", "two"):
                 wait(name, lambda s: "COURT_DRIVER_DONE" in s, "owner look-away jump")
             time.sleep(2)
-            check_motion({name: read(name) for name in processes})
-        if args.check or args.motion_check:
+            check_motion({name: read(name) for name in processes}, args.maneuver_check)
+        if args.clock_check:
+            wait("server", lambda s: len(clock_rows(s, 2)) >= 9, "nine two-player clock samples")
+            for players in (0, 2):
+                print(clock_report(read("server"), players), flush=True)
+        if args.stall_check:
+            server = psutil.Process(processes["server"].pid)
+            for pause in (0.09, 0.60):
+                before = clock_rows(read("server"), 2)[-1]
+                server.suspend()
+                try:
+                    time.sleep(pause)
+                finally:
+                    server.resume()
+                wait("server", lambda s: clock_rows(s, 2)[-1][0] >= before[0] + 384, "clock recovery after stall")
+                rows = [row for row in clock_rows(read("server"), 2) if row[0] > before[0]]
+                last = rows[-1]
+                slip = (last[1]-before[1])*1e-6 - (last[0]-before[0])/128
+                batch = max(r[5] for r in rows)
+                print(f"{pause:.2f} s server pause: peak {batch} steps/frame, excess wall time {slip:.3f} s", flush=True)
+                if batch < 6 or (pause < 0.25 and abs(slip) > 0.065) or (pause > 0.25 and slip < 0.15):
+                    raise ValueError("observed clock recovery differs from the configured catch-up limit")
+        if args.check or args.motion_check or args.clock_check:
             wait("two", lambda s: s.count("CourtSession sample") >= 4, "independent transform samples")
             stop(processes["two"])
             wait("one", lambda s: "CourtSession left proxy" in s, "remote player removal")

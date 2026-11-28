@@ -5,6 +5,8 @@ from ctypes import wintypes
 from pathlib import Path
 import re
 import math
+import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -50,6 +52,28 @@ def position_at(track, t):
     raise ValueError("incomplete movement trace")
 
 
+def check_jump(track, name):
+    # The first jump is vertical in an empty spawn lane. Match its ground
+    # crossings in each process's own clock, including delayed proxy playback.
+    i = next((i for i, row in enumerate(track) if row[0] > 2 and row[3] > .20), None)
+    if i is None or i < 1:
+        raise ValueError(f"{name}: missing takeoff")
+    end = next((j for j in range(i+1, len(track)) if track[j][3] < .09), None)
+    if end is None:
+        raise ValueError(f"{name}: missing landing")
+    arc = track[i-1:end+1]
+    z = [row[3] for row in arc]
+    peak = z.index(max(z))
+    gap = max(b[0]-a[0] for a,b in zip(arc, arc[1:]))
+    rise = sum(b-a > .08 for a,b in zip(z[:peak], z[1:peak+1]))
+    fall = sum(a-b > .08 for a,b in zip(z[peak:], z[peak+1:]))
+    if (max(z) < 1.10 or gap > .15 or min(rise,fall) < 2
+            or any(math.hypot(row[1]-arc[0][1], row[2]-arc[0][2]) > .06 for row in arc)):
+        raise ValueError(f"{name}: incomplete vertical jump ({max(z):.3f} m, {gap:.3f} s gap)")
+    print(f"{name} vertical jump: {len(arc)} samples, {max(z):.3f} m apex, "
+          f"{gap*1000:.0f} ms largest sample gap, landed at {z[-1]:.3f} m")
+
+
 def check_motion(logs, maneuvers=False, client_fps=None):
     """Compare the final replicated positions and the two distinct collision outcomes."""
     traces = {}
@@ -72,6 +96,20 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         samples = traces["server", "authority", lane]
         owner_samples = traces[owner, "owner", lane]
         proxy_samples = traces[peer, "proxy", lane]
+        line_pattern = r"COURT_LINE %s %s (\d+) ([-.\d ]+)"
+        authoritative_lines = None
+        for process,role in (("server","authority"),(owner,"owner"),(peer,"proxy")):
+            records = re.findall(line_pattern % (role,lane), logs[process])
+            if [serial for serial,_ in records] != ["1","2"]:
+                raise ValueError(f"{lane} {role}: expected two accepted heavy lines from three presses")
+            lines = [tuple(map(float,coords.split())) for _,coords in records]
+            for near_x,near_y,near_z,x,y,z in lines:
+                if abs(z) > .04 or abs(x-(-2 if lane=="west" else 2)) > .03 or abs(y+7.55) > .08:
+                    raise ValueError(f"{lane} {role}: heavy line missed its surveyed floor position")
+            if authoritative_lines is not None and lines != authoritative_lines:
+                raise ValueError(f"{lane} {role}: heavy line differs from the server")
+            authoritative_lines = lines
+        print(f"{lane} heavy line: owner and peer drew both accepted floor hits at {lines[-1][3:]}")
         x0 = -2 if lane == "west" else 2
         start = 10 if lane == "west" else 16
         idle = [row for row in owner_samples if row[0] < start - 0.15]
@@ -82,9 +120,15 @@ def check_motion(logs, maneuvers=False, client_fps=None):
             if {edge for t,edge in marks if 5.3 <= float(t) <= 7.5} != {"press", "release"}:
                 raise ValueError("second owner did not receive both off-plan control edges")
             early = re.findall(r"COURT_COMMAND owner east ([.\d]+) (.+)", logs[owner])
-            if any(float(t) < start and command.strip() != "0 0 0 0 0.00" for t,command in early):
+            if any(float(t) < start and command.strip() not in ("0 0 0 0 0.00", "0 0 1 0 0.00") for t,command in early):
                 raise ValueError("off-plan input entered the second owner's command stream")
-        for track in (samples, owner_samples, proxy_samples):
+        for role, track in (("authority",samples), ("owner",owner_samples), ("peer",proxy_samples)):
+            check_jump(track, f"{lane} {role}")
+            onset = movement_start(track, x0)
+            moving = [r for r in track if onset-.15 <= r[0] <= onset+1.50]
+            if (len(moving) < 8 or max(r[3] for r in moving) < 1.10
+                    or max(b[0]-a[0] for a,b in zip(moving, moving[1:])) > .15):
+                raise ValueError(f"{lane} {role}: missing part of running jump")
             if len(track) < 20 or max(row[3] for row in track) < 1.0:
                 raise ValueError(f"{lane} jump was not visible on all three processes")
             if (not maneuvers or lane=="west") and max(abs(row[1] - x0) for row in track) > 0.18:
@@ -136,9 +180,9 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         if settled_corrections > 1:
             raise ValueError(f"{lane} kept correcting after landing and releasing all controls")
         commands = set(re.findall(rf"COURT_COMMAND authority {lane} [\d.]+ (.+)", logs["server"]))
-        final_command = "0 0 1 1 1.57"
+        final_command = "0 0 2 1 1.57"
         if maneuvers:
-            final_command = "0 0 1 1 0.00" if lane == "west" else "0 0 1 2 0.00"
+            final_command = "0 0 2 1 0.00" if lane == "west" else "0 0 2 2 0.00"
         if not any(command.startswith(final_command) for command in commands):
             raise ValueError(f"server did not receive the expected final input for {lane}")
         print(f"{lane}: {travel:.3f} m forward, final positions agree within {error:.3f} m")
@@ -226,7 +270,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--port", type=int, default=33450)
-    parser.add_argument("--logs", type=Path, help="new directory for this run")
+    parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
@@ -256,11 +300,23 @@ def main():
     for kind in ("Server", "Game"):
         if not (package / f"{prefix}.{kind}Launcher.exe").exists():
             parser.error(f"missing {kind} launcher under {package}")
-    if args.logs:
-        logs = args.logs.resolve()
-        logs.mkdir(parents=True, exist_ok=False)
+    # CrySystem writes game-thread diagnostics synchronously. Keep the live
+    # user directories on a fixed disk even when archiving a run to USB.
+    fixed = lambda path: ctypes.windll.kernel32.GetDriveTypeW(str(path.anchor)) == 3
+    scratch = Path(tempfile.gettempdir()).resolve()
+    archive = args.logs.resolve() if args.logs else None
+    if archive:
+        archive.mkdir(parents=True, exist_ok=False)
+    if archive and fixed(archive):
+        logs, archive = archive, None
     else:
-        logs = Path(tempfile.mkdtemp(prefix="court-session-"))
+        if not fixed(scratch):
+            scratch = Path(os.environ["LOCALAPPDATA"]).resolve()
+        if not fixed(scratch):
+            parser.error("select a fixed local disk for TEMP or --logs")
+        logs = Path(tempfile.mkdtemp(prefix="court-session-", dir=scratch))
+    if archive:
+        print(f"Evidence destination after exit: {archive}", flush=True)
     print(f"Session logs at {logs}", flush=True)
     processes = {}
 
@@ -392,6 +448,10 @@ def main():
     finally:
         for proc in reversed(processes.values()):
             stop(proc)
+        if archive:
+            shutil.copytree(logs, archive, dirs_exist_ok=True)
+            shutil.rmtree(logs)
+            print(f"Archived session at {archive}", flush=True)
 
 
 if __name__ == "__main__":

@@ -13,6 +13,7 @@
   "gem_names": [
     "Atom",
     "CameraFramework",
+    "DebugDraw",
     "PhysX5",
     "PrimitiveAssets",
     "PrefabBuilder",

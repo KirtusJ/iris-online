@@ -4,6 +4,7 @@
 #include <Source/AutoGen/AutoComponentTypes.h>
 #include "CourtClock.h"
 #include "CourtSpawner.h"
+#include <AzFramework/Physics/Common/PhysicsSceneQueries.h>
 #if AZ_TRAIT_CLIENT
 #include <Atom/Feature/Utils/FrameCaptureBus.h>
 #include <AzCore/Console/IConsole.h>
@@ -11,6 +12,23 @@
 
 namespace IrisSession
 {
+    // The placeholder interacts only with the court's static geometry.
+    AZ::Vector3 CourtLineEnd(const AZ::Vector3& eye, const AZ::Vector3& aim)
+    {
+        auto* scenes = AZ::Interface<AzPhysics::SceneInterface>::Get();
+        const auto scene = scenes ? scenes->GetSceneHandle(AzPhysics::DefaultPhysicsSceneName) : AzPhysics::InvalidSceneHandle;
+        if (scene == AzPhysics::InvalidSceneHandle || !aim.IsFinite() || aim.IsZero())
+        {
+            return eye;
+        }
+        AzPhysics::RayCastRequest ray;
+        ray.m_start = eye;
+        ray.m_direction = aim.GetNormalized();
+        ray.m_distance = 45.0f;
+        ray.m_queryType = AzPhysics::SceneQuery::QueryType::Static;
+        const auto hits = scenes->QueryScene(scene, &ray);
+        return hits ? hits.m_hits.front().m_position : eye + ray.m_direction * ray.m_distance;
+    }
 #if AZ_TRAIT_CLIENT
     void iris_captureCourt([[maybe_unused]] const AZ::ConsoleCommandContainer& arguments)
     {
@@ -29,6 +47,7 @@ namespace IrisSession
             if (auto* behavior = azrtti_cast<AZ::BehaviorContext*>(context))
             {
                 CourtClock::Reflect(*behavior);
+                behavior->Method("CourtLineEnd", &CourtLineEnd);
             }
             if (auto* serialization = azrtti_cast<AZ::SerializeContext*>(context))
             {

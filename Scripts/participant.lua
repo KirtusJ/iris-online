@@ -5,12 +5,15 @@ local runningJumpGain, maxCarrySpeed = 1.5, 12
 function Participant:OnActivate()
     self.forward, self.back, self.left, self.right = 0, 0, 0, 0
     self.steer, self.jump = 0, 0
+    self.fire, self.fireYaw, self.firePitch = 0, 0, 0
+    self.lastFire, self.nextLineTick = 0, 0
     self.yaw, self.pitch, self.steerYaw = 0, 0, 0
     self.brake = false
     self.predictionPhase = 0
     self.held = { forward=0, right=0, yaw=0, steerYaw=0, steer=0, jump=0, brake=false }
     self.listeners = {}
     self.network = CourtInputComponentBusHandler.Connect(self, self.entityId)
+    self.seenLine = CourtInputComponentBase.GetLineSerial(self.entityId)
     self.elapsed = 0
     self.sample = 0
     self.tick = TickBus.Connect(self)
@@ -55,6 +58,13 @@ function Participant:OnTick(dt)
     if self.role == "owner" then
         self:FollowOwner()
     end
+    if self.role ~= "authority" then
+        local serial = CourtInputComponentBase.GetLineSerial(self.entityId)
+        if serial ~= self.seenLine then
+            self.seenLine = serial
+            self:ShowLine(CourtInputComponentBase.GetLineStart(self.entityId), CourtInputComponentBase.GetLineEnd(self.entityId))
+        end
+    end
     if self.sample < 3 and self.elapsed >= 1 + self.sample * 3 then
         local p = TransformBus.Event.GetWorldTranslation(self.entityId)
         Debug.Log(string.format("CourtSession sample %s %s %.2f %.2f %.2f", self.role, tostring(self.entityId), p.x, p.y, p.z))
@@ -85,6 +95,10 @@ function Participant:BindControls()
     self:Bind("MouseY", vertical, nil, vertical)
     self:Bind("Jump", function() self.jump = (self.jump + 1) % 256 end)
     self:Bind("Brake", function() self.brake = true end, function() self.brake = false end)
+    self:Bind("HeavyLine", function()
+        self.fire = (self.fire + 1) % 256
+        self.fireYaw, self.firePitch = self.yaw, self.pitch
+    end)
 end
 
 function Participant:CreateInput(dt)
@@ -94,13 +108,15 @@ function Participant:CreateInput(dt)
     local steps = math.floor(self.predictionPhase / 1000000)
     self.predictionPhase = self.predictionPhase % 1000000
     return CourtInputComponentNetworkInput.CreateFromValues(self.forward-self.back, self.right-self.left,
-        self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32))
+        self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32),
+        self.fire, self.fireYaw, self.firePitch)
 end
 
 local function readCommand(command, held)
     held.forward, held.right = command:GetForward(), command:GetRight()
     held.yaw, held.steerYaw = command:GetYaw(), command:GetSteerYaw()
     held.steer, held.jump, held.brake = command:GetSteerSequence(), command:GetJumpSequence(), command:GetBrake()
+    held.fire, held.fireYaw, held.firePitch = command:GetFireSequence(), command:GetFireYaw(), command:GetFirePitch()
 end
 
 function Participant:ProcessInput(command, _)
@@ -111,8 +127,31 @@ function Participant:ProcessInput(command, _)
     end
 end
 
-function Participant:OnCourtStep(_, dt)
+function Participant:ShowLine(start, finish)
+    local blue = Color(0.34, 0.80, 1.0, 1)
+    DebugDrawRequestBus.Broadcast.DrawLineLocationToLocation(start, finish, blue, 0.22)
+    DebugDrawRequestBus.Broadcast.DrawSphereAtLocation(finish, 0.09, Color(0.85,0.96,1,1), 0.22)
+end
+
+function Participant:OnCourtStep(index, dt)
     self:ApplyStep(self.held, dt)
+    local cmd = self.held
+    if not cmd.fire or cmd.fire == self.lastFire then return end
+    self.lastFire = cmd.fire
+    if index < self.nextLineTick then return end
+    local yaw, pitch = cmd.fireYaw, cmd.firePitch
+    if not (math.abs(yaw) <= math.pi + 0.001 and math.abs(pitch) <= 1.451) then return end
+    local eye = TransformBus.Event.GetWorldTranslation(self.entityId) + Vector3(0,0,1.6)
+    local aim = Vector3(-math.sin(yaw)*math.cos(pitch), math.cos(yaw)*math.cos(pitch), math.sin(pitch))
+    local finish = CourtLineEnd(eye, aim)
+    if (finish-eye):GetLength() < 0.01 then return end
+    -- Bring the near end into the owner's view. Aim and collision start at the eye.
+    local near = eye + Vector3(math.cos(yaw)*0.18, math.sin(yaw)*0.18, -0.16)
+    local state = CourtInputComponentBase
+    state.SetLineStart(self.entityId, near)
+    state.SetLineEnd(self.entityId, finish)
+    state.SetLineSerial(self.entityId, (state.GetLineSerial(self.entityId)+1) % 4294967296)
+    self.nextLineTick = index + 64
 end
 
 function Participant:ApplyStep(command, dt)

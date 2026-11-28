@@ -8,6 +8,12 @@
     <NetworkInput Type="uint8_t" Name="JumpSequence" Init="0" ExposeToScript="true"/>
     <NetworkInput Type="bool" Name="Brake" Init="false" ExposeToScript="true"/>
     <NetworkInput Type="uint8_t" Name="PredictionSteps" Init="0" ExposeToScript="true"/>
+    <NetworkInput Type="uint8_t" Name="FireSequence" Init="0" ExposeToScript="true"/>
+    <NetworkInput Type="float" Name="FireYaw" Init="0.0f" ExposeToScript="true"/>
+    <NetworkInput Type="float" Name="FirePitch" Init="0.0f" ExposeToScript="true"/>
+    <NetworkProperty Type="AZ::Vector3" Name="LineStart" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="false" IsPredictable="false" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Visible origin of the last accepted heavy line"/>
+    <NetworkProperty Type="AZ::Vector3" Name="LineEnd" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="false" IsPredictable="false" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Court intersection of the last accepted heavy line"/>
+    <NetworkProperty Type="uint32_t" Name="LineSerial" Init="0" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="false" IsPredictable="false" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Sequence of accepted heavy lines"/>
     <NetworkProperty Type="AZ::Vector3" Name="SpawnFoot" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Autonomous" IsRewindable="false" IsPredictable="false" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="false" GenerateEventBindings="false" Description="Assigned root position for initial owner activation"/>
     <NetworkProperty Type="AZ::Vector3" Name="Velocity" Init="AZ::Vector3::CreateZero()" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>
     <NetworkProperty Type="float" Name="Heading" Init="0.0f" ReplicateFrom="Authority" ReplicateTo="Client" IsRewindable="true" IsPredictable="true" IsPublic="true" Container="Object" ExposeToEditor="false" ExposeToScript="true" GenerateEventBindings="false" Description="Predicted movement state"/>

@@ -47,6 +47,18 @@ local function action(name, pressed, value)
     planned=false
 end
 
+local function recordLine(self)
+    local state = CourtInputComponentBase
+    local near, hit = state.GetLineStart(self.entityId), state.GetLineEnd(self.entityId)
+    Debug.Log(string.format("COURT_LINE %s %s %d %.3f %.3f %.3f %.3f %.3f %.3f",
+        self.role, self.lane, state.GetLineSerial(self.entityId), near.x,near.y,near.z,hit.x,hit.y,hit.z))
+end
+local showLine = Participant.ShowLine
+function Participant:ShowLine(near, hit)
+    showLine(self, near, hit)
+    recordLine(self)
+end
+
 function Participant:OnTick(dt)
     if self.traceOwner and self.elapsed < 0.35 then capture(self,"tick") end
     tick(self,dt)
@@ -66,6 +78,16 @@ function Participant:OnTick(dt)
         self.pacingReady=true
     end
     self.renderFrames=(self.renderFrames or 0)+1
+    -- Aim at the floor, snapshot a press, then immediately look level.
+    -- The middle press is inside recovery, even when the button is held.
+    local presses = {4.2,4.4,5.15}
+    local press = (self.testPress or 0)+1
+    if presses[press] and self.elapsed >= presses[press] then
+        action("MouseY",true,520)
+        action("HeavyLine",true)
+        action("MouseY",true,-520)
+        self.testPress=press
+    end
     self.renderStart=self.renderStart or self.elapsed
     if self.elapsed-self.renderStart>=1 then
         Debug.Log(string.format("COURT_RENDER %s %d %.4f",self.lane,self.renderFrames,self.elapsed-self.renderStart))
@@ -81,6 +103,13 @@ function Participant:OnTick(dt)
             self.externalRelease=true
             InputEventNotificationBus.Event.OnReleased(InputEventNotificationId("Left"),0)
         end
+    end
+    -- Each peer can observe a full rise and return to the same floor before
+    -- the running jumps encounter their different pieces of court geometry.
+    if not self.verticalJump and self.elapsed>=7.75 then
+        action("Jump",true)
+        action("Jump",false)
+        self.verticalJump=true
     end
     local t=self.elapsed-(self.lane=="west" and 10 or 16)
     local phase=self.motionPhase or 0
@@ -142,6 +171,11 @@ function Participant:OnCourtStep(index,dt)
         before=TransformBus.Event.GetWorldTranslation(self.entityId)
     end
     onStep(self,index,dt)
+    local serial = CourtInputComponentBase.GetLineSerial(self.entityId)
+    if serial ~= (self.testLine or 0) then
+        self.testLine=serial
+        recordLine(self)
+    end
     if before then
         local delta=(TransformBus.Event.GetWorldTranslation(self.entityId)-before)/dt
         Debug.Log(string.format("COURT_STRIDE %d %.4f %.4f",index,math.sqrt(delta.x*delta.x+delta.y*delta.y),delta.z))

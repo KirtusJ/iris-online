@@ -2,6 +2,10 @@
 
 **CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a primitive marker for its peer. The server owns the two characters. The client predicts input using O3DE's local prediction component.
 
+Click the left mouse button to fire the placeholder heavy line. A pale blue streak ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
+
+The session runner keeps live logs on a fixed local disk. When you select a removable or network folder with `--logs`, the runner prints the live folder at startup and archives the complete session to your selected folder after the game processes exit.
+
 In the extracted Windows package, double-click **Play CourtSession.cmd**. With Python 3 installed, you can also launch from a checkout.
 
 ```sh

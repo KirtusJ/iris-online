@@ -7,3 +7,7 @@ The archive also holds the original four practice tools, the preset control and 
 The historical QA scripts refer to the original Windows test layout. For a new playable session, follow the [current project instructions](../../README.md).
 
 Download the [fixtures and measurements](CourtSession-fixtures-and-measurements.zip) and the [original playtest media](https://github.com/KirtusJ/iris-online/releases/download/playtest-archive-2026-11/CourtSession-playtest-media.zip). Each ZIP contains a SHA-256 manifest. The outer ZIP checksums are in [SHA256SUMS](SHA256SUMS).
+
+The [Court Stride and Flight film and practice records](https://github.com/KirtusJ/iris-online/releases/download/playtest-archive-2026-11/CourtSession-handoff-and-practice.zip) show the two player views in stride and in flight. The companion ledger extends the original eight rounds to twelve, with the four additional traces alongside it.
+
+The [two-client motion audit](CourtSession-motion-audit.json) records the coast and maneuver trials, with vertical-jump samples from the server, owner and observer in each lane.

@@ -1,6 +1,12 @@
-# Iris Online
+# ![Iris Online](.github/brand/iris-online.svg)
 
-**CourtSession** runs a dedicated O3DE Multiplayer server and two clients. Each connection gets its own player and sees a full-height marker for the other player. The server owns the two characters. The client predicts input using O3DE's local prediction component.
+A multiplayer first-person movement prototype. Take opposite ends of CourtSession, build speed along the galleries and track the other player through the gates. A dedicated server runs the court at 128 Hz.
+
+[Download CourtSession for Windows x64](https://github.com/KirtusJ/iris-online/releases/tag/playtest-courtsession-2026-11-29) · [Playtest films and measurements](docs/playtests/README.md) · [Design library](#design-library) · [Iris](https://github.com/KirtusJ/iris-fps)
+
+## CourtSession
+
+Each connection controls its own character. The server owns both characters, and each client predicts its player’s movement through O3DE Multiplayer.
 
 Look down while running or jumping to see your own placeholder legs. The hips and knees follow the distance you cover and tuck in flight. Across the court, the other player keeps the outlined silhouette.
 

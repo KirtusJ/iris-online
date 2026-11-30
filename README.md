@@ -96,6 +96,10 @@ python tools/air_scene.py check ../momentum-test/user/log/Game.log
 
 The test sends actions through the engine input bus and samples the PhysX capsule, ground contact and camera direction. It checks a straight jump, a camera turn with forward held, release to coast, steering on a fresh press, airborne braking and movement after landing. The playable build uses the regular controller.
 
+## Playtest archive
+
+The [CourtSession playtest archive](docs/playtests/README.md) contains the original practice baseline, two-client footage, and measurements from both gallery approaches.
+
 ## Design library
 
 Start with [Iris Online Game Philosophy](docs/design/Iris%20Online%20-%20Game%20Philosophy.pdf) for the competitive game, then read [O3DE and Networking](docs/design/Iris%20Online%20-%20O3DE%20and%20Networking.pdf) for the multiplayer implementation. The [design library](docs/design) keeps the volumes together so their relative PDF links resolve in a local checkout. The [findings companion](docs/design/Iris%20-%20Findings%20and%20Worked%20Examples.pdf) holds worked examples and playtest measurements.

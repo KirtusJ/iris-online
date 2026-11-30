@@ -1,0 +1,9 @@
+# CourtSession playtest archive
+
+The November 28 practice baseline follows eight rounds on the back line and in the galleries. Open `practice/Court practice.csv` in the fixtures archive for the 16 original seat records. Each take ID names a compressed movement trace. The reading guide explains the two opening shots, visibility flags and simulated mouse sensitivity.
+
+The archive also holds the original four practice tools, the preset control and sweep inputs, per-take observations, and four render-ready timing trials. The November 29 contact measurements cover the gallery stairs, baffles and central plinth from both spawns. The practice baseline used Iris Online revision `f479262`. The packaged contact pass used `496a7e7`.
+
+The historical QA scripts refer to the original Windows test layout. For a new playable session, follow the [current project instructions](../../README.md).
+
+Download the [fixtures and measurements](CourtSession-fixtures-and-measurements.zip) and the [original playtest media](https://github.com/KirtusJ/iris-online/releases/download/playtest-archive-2026-11/CourtSession-playtest-media.zip). Each ZIP contains a SHA-256 manifest. The outer ZIP checksums are in [SHA256SUMS](SHA256SUMS).

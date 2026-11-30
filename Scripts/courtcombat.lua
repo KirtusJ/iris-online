@@ -9,7 +9,8 @@ function Combat.Trace(shooter,eye,aim)
     if not scene then return end
     local ray=RayCastRequest()
     ray.Start,ray.Direction,ray.Distance,ray.ReportMultipleHits=eye,aim,45,true
-    local hits=scene:QueryScene(ray).HitArray
+    local result=scene:QueryScene(ray)
+    local hits=result.HitArray
     local nearest,worldDistance,plateDistance=45,math.huge,math.huge
     local finish,target,plateWearer,plateName=eye+aim*45
     local contact="clear"

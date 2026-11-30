@@ -414,12 +414,49 @@ def check_strafes(logs):
                   f"horizontal span {sign*(finish[1]-start[1]):.2f} m")
 
 
+def check_duel(logs):
+    traces = [("server", "authority"), ("one", "proxy"), ("two", "owner")]
+    expected = [(1,100,0,0), (1,75,0,0), (1,75,40,2), (1,75,15,2),
+                (1,65,0,2), (1,40,0,2), (1,15,0,2), (1,0,0,2), (2,100,0,0)]
+    for name, role in traces:
+        observed = re.findall(rf"COURT_DUEL_VIEW {role} east (\d+) (\d+) (\d+) (\d+) ", logs[name])
+        states = [tuple(map(int, row)) for row in observed]
+        if states != expected:
+            raise ValueError(f"{name} saw unexpected east life, HP, protection or suit: {states}")
+    shots = re.findall(r"COURT_SHOT [^\n]+ result=(\d+)", logs["server"])
+    if shots != list("013233341"):
+        raise ValueError(f"Unexpected authority contact outcomes: {shots}")
+    if not re.search(r"COURT_SHOT [^\n]+contact=South approach baffle absorbed=0 lost=0", logs["server"]):
+        raise ValueError("The collinear cover shot did not stop on the south baffle")
+    print("Authority, shooter and target agreed on every HP and suit transition through respawn.", flush=True)
+
+
+def check_trade(logs):
+    authority = logs["server"]
+    lethal_ticks = re.findall(r"COURT_SHOT tick=(\d+) [^\n]+ result=4", authority)
+    if len(lethal_ticks) != 2 or lethal_ticks[0] != lethal_ticks[1]:
+        raise ValueError(f"Expected two lethal contacts on one physics tick, saw {lethal_ticks}")
+    if len(re.findall(r"COURT_SHOT tick=", authority)) != 8:
+        raise ValueError("A trigger disappeared or fired again in the next life")
+    for name, log in logs.items():
+        for seat in ("west", "east"):
+            role = "authority" if name=="server" else "owner" if (name=="one")==(seat=="west") else "proxy"
+            states = re.findall(rf"COURT_TRADE_VIEW {role} {seat} (\d+) (\d+) (\d+)", log)
+            slot = "1" if seat=="west" else "2"
+            expected = [("1","100","0")] + [("1",str(hp),slot) for hp in (100,75,50,25,0)] + [("2","100","0")]
+            if states != expected:
+                raise ValueError(f"{name} {seat} trade states: {states}")
+    print(f"Both players were eliminated at tick {lethal_ticks[0]}. Both clients saw each next life.", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--port", type=int, default=33450)
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
+    parser.add_argument("--trade-check", action="store_true", help="verify simultaneous lethal contacts in the trade fixture")
+    parser.add_argument("--duel-check", action="store_true", help="verify both clients in the prepared court combat trial")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
     parser.add_argument("--strafe-check", action="store_true", help="verify two linked airborne turns from both seats")
@@ -547,6 +584,14 @@ def main():
             wait(name, lambda s: "CourtSession joined proxy" in s, "remote participant")
         wait("server", lambda s: s.count("CourtSession joined authority") >= 2, "two authoritative participants")
         print("Both clients own a player and see the other participant.", flush=True)
+        if args.duel_check:
+            for name, seat in (("one", "west"), ("two", "east")):
+                wait(name, lambda s: f"COURT_DUEL_DONE {seat}" in s, f"{seat} duel and respawn")
+            check_duel({name: read(name) for name in processes})
+        if args.trade_check:
+            for name, seat in (("one", "west"), ("two", "east")):
+                wait(name, lambda s: f"COURT_TRADE_DONE {seat}" in s, "two eliminations and both next lives")
+            check_trade({name: read(name) for name in processes})
         if args.strafe_check:
             for name in ("one","two"):
                 wait(name, lambda s: "COURT_STRAFE_DONE" in s, "two linked air strafes")
@@ -578,7 +623,7 @@ def main():
                 print(f"{pause:.2f} s server pause: peak {batch} steps/frame, excess wall time {slip:.3f} s", flush=True)
                 if batch < 6 or (pause < 0.25 and abs(slip) > 0.065) or (pause > 0.25 and slip < 0.15):
                     raise ValueError("observed clock recovery differs from the configured catch-up limit")
-        if args.check or args.motion_check or args.clock_check or args.strafe_check:
+        if args.check or args.motion_check or args.clock_check or args.strafe_check or args.duel_check or args.trade_check:
             wait("two", lambda s: s.count("CourtSession sample") >= 4, "independent transform samples")
 
             def disconnect(departing, survivor):

@@ -1,0 +1,68 @@
+-- Queue each real fourth trigger edge until both are pending, then deliver them
+-- to the unchanged combat handler on the same authority step.
+local productionCombat=Participant.OnCourtCombatStep
+function Participant:OnCourtCombatStep(index)
+    local id,state=self.entityId,CourtInputComponentBase
+    local cmd=self.held
+    if state.GetLife(id)==1 and state.GetLineSerial(id)==3 and cmd.fire~=self.lastFire then
+        local requests=self.racks.tradeRequests or {}
+        self.racks.tradeRequests=requests
+        requests[tostring(id)]=true
+        local count=0
+        for _ in pairs(requests) do count=count+1 end
+        if count==2 and not self.racks.tradeTick then self.racks.tradeTick=index+1 end
+        if index~=self.racks.tradeTick then
+            local pending=cmd.fire
+            cmd.fire=self.lastFire
+            productionCombat(self,index)
+            cmd.fire=pending
+            return
+        end
+    end
+    productionCombat(self,index)
+end
+
+local function tap(name,value)
+    local action=InputEventNotificationId(name)
+    InputEventNotificationBus.Event.OnPressed(action,value or 1)
+    InputEventNotificationBus.Event.OnReleased(action,0)
+end
+local productionTick=Participant.OnTick
+function Participant:OnTick(dt)
+    productionTick(self,dt)
+    if not self.role then return end
+    local st,id=CourtInputComponentBase,self.entityId
+    local p=TransformBus.Event.GetWorldTranslation(id)
+    self.seat=self.seat or (p.x<0 and "west" or "east")
+    local hp,life,rail=st.GetHealth(id),st.GetLife(id),st.GetRailRack(id)
+    local sample=string.format("%d %d %d",life,hp,rail)
+    if sample~=self.tradeSample then
+        Debug.Log("COURT_TRADE_VIEW "..self.role.." "..self.seat.." "..sample)
+        self.tradeSample=sample
+    end
+    if self.role=="proxy" then
+        self.racks.tradePeer={hp=hp,life=life,rail=rail}
+        return
+    end
+    if self.role~="owner" then return end
+    local peer=self.racks.tradePeer
+    if not peer or self.elapsed<(self.nextAction or 1) then return end
+    self.nextAction=self.elapsed+.8
+    if life==2 and peer.life==2 then
+        if not self.finished then
+            assert(hp==100 and rail==0 and peer.hp==100 and peer.rail==0)
+            self.finished=true
+            Debug.Log("COURT_TRADE_DONE "..self.seat)
+        end
+    elseif life==1 and rail==0 and hp>0 then tap("Collect")
+    elseif life==1 and hp>0 and peer.rail~=0 then
+        if not self.aimed then
+            self.aimed=true
+            tap("MouseX",(self.seat=="west" and 1 or -1)*math.pi/2/.0025)
+        end
+        if (self.sent or 0)<4 and st.GetLineSerial(id)==(self.sent or 0) then
+            tap("HeavyLine")
+            self.sent=(self.sent or 0)+1
+        end
+    end
+end

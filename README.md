@@ -10,7 +10,11 @@ Each connection controls its own character. The server owns both characters, and
 
 Look down while running or jumping to see your own placeholder legs. The hips and knees follow the distance you cover and tuck in flight. Across the court, the other player keeps the outlined silhouette.
 
-Each player starts unarmed. Face the railgun rack beside either spawn and press **F** within reach. The server awards the railgun to the first player to claim that rack. Both clients see the empty shelf, and the weapon returns when its owner leaves. Click the left mouse button to fire with unlimited playtest ammunition. A pale-blue streak leaves the twin guides and ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
+Each player starts unarmed. Face the railgun rack beside either spawn and press **F** within reach. The server awards the railgun to the first player to claim that rack. Both clients see the empty shelf, and the weapon returns when its owner leaves. Click the left mouse button to fire with unlimited playtest ammunition. The railgun has a half-second recovery. A held button produces one shot. Both players see the endpoint chosen by the server.
+
+On the duel branch, Iris starts with **100 HP**. The two complete field suits stand outboard of the launch positions, slightly behind the weapon racks. Approach a suit, face it and press **F** to equip it. Each suit supplies **40 protection**. A rail hit deals **25 damage**, spending protection first. A suit stays fitted at zero protection. Watch the HP and suit readout for incoming damage and the short contact message when you shoot.
+
+The server checks the 45 m shot against the current physics scene after both players move. A wall can stop a shot meant for a player. An elimination leaves Iris down for two seconds, then returns her to her assigned spawn with full health and empty hands. Her suit and railgun return to their stations. Two players can trade eliminations if their lethal shots arrive on the same simulation tick. The Windows release linked above is the earlier rack-pickup build.
 
 The local launcher opens both Vulkan clients and waits for each to finish its first render frame. It then admits the west player followed by the east player. The motion trial records the longest owner frame from half a second after activation through the first jump.
 
@@ -25,6 +29,12 @@ python tools/session.py --package "path/to/extracted/package"
 ```
 
 Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the serverâ€™s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
+
+### Verify duel contact
+
+From a checkout, prepare a scratch project with `python tools/air_scene.py prepare ../court-duel --duel`, then build and package it with the Windows package workflow. Run `python tools/session.py --package "path/to/package" --duel-check`. The driver exercises clear air, court geometry, player contact, protection depletion, defeat, respawn and a shot at an opponent behind the south baffle. To test a trade, prepare a second scratch project with `--trade` and run its package with `--trade-check`. The trade driver synchronizes the last two trigger edges.
+
+For a free round, launch the ordinary package. After the session, `python tools/duel_stats.py path/to/server/log/Server.log` summarizes accepted shots, airborne hits, damage and eliminations. Pass `--kind human`, `reactive` or `mixed` when the participants are known. The authority log retains tick, life and horizontal speed for each shot. The summary identifies the two scripted duel fixtures automatically.
 
 ### Running the court
 

@@ -66,6 +66,13 @@ function Participant:FollowOwner(position, dt)
         local state,id=CourtInputComponentBase,self.entityId
         local hp,protection=state.GetHealth(id),state.GetProtection(id)
         local hud=string.format("HP %d   SUIT %s",hp,state.GetSuitRack(id)==0 and "--" or tostring(protection))
+        if self.lastHp and hp<self.lastHp then
+            self.incoming,self.incomingUntil=string.format("HIT  -%d HP",self.lastHp-hp),self.elapsed+.8
+        elseif self.lastProtection and protection<self.lastProtection and state.GetSuitRack(id)~=0 then
+            self.incoming,self.incomingUntil="SUIT ABSORBED HIT",self.elapsed+.8
+        end
+        self.lastHp,self.lastProtection=hp,protection
+        if self.incomingUntil and self.elapsed<self.incomingUntil then hud=hud.."    "..self.incoming end
         if hp==0 then hud=hud.."  /  DOWN"
         elseif not armed and self.racks.InReach(p,self.yaw) then hud=hud.."    F  TAKE RAILGUN"
         elseif state.GetSuitRack(id)==0 and self.racks.SuitInReach(p,self.yaw) then hud=hud.."    F  FIT FIELD SUIT" end
@@ -249,12 +256,14 @@ function Participant:OnCourtCombatStep(index)
         if suitSlot then
             state.SetSuitRack(self.entityId,suitSlot)
             state.SetProtection(self.entityId,40)
+            Debug.Log(string.format("COURT_PICKUP tick=%d id=%s life=%d item=suit rack=%d",index,tostring(self.entityId),cmd.life,suitSlot))
             self:PoseSuit(cmd.yaw,false)
         elseif state.GetRailRack(self.entityId) == 0 then
             local slot = self.racks.InReach(p, cmd.yaw)
             if slot then
                 self.racks.SetClaim(self.entityId, slot)
                 state.SetRailRack(self.entityId, slot)
+                Debug.Log(string.format("COURT_PICKUP tick=%d id=%s life=%d item=rail rack=%d",index,tostring(self.entityId),cmd.life,slot))
                 self.lastFire = cmd.fire
             end
         end
@@ -273,10 +282,13 @@ function Participant:OnCourtCombatStep(index)
     if target then absorbed,lost,dead=self.combat.Damage(target,index) end
     local result=dead and 4 or lost>0 and 3 or absorbed>0 and 2 or contact~="clear" and 1 or 0
     state.SetShotResult(self.entityId,result)
-    Debug.Log(string.format("COURT_SHOT tick=%d id=%s life=%d shot=%d target=%s target_life=%d contact=%s absorbed=%d lost=%d hp=%d protection=%d result=%d",
+    local velocity=state.GetVelocity(self.entityId)
+    local speed=math.sqrt(velocity.x*velocity.x+velocity.y*velocity.y)
+    local grounded=CharacterGameplayRequestBus.Event.IsOnGround(self.entityId) and velocity.z<=0
+    Debug.Log(string.format("COURT_SHOT tick=%d id=%s life=%d shot=%d target=%s target_life=%d contact=%s absorbed=%d lost=%d hp=%d protection=%d speed=%.2f airborne=%d result=%d",
         index,tostring(self.entityId),state.GetLife(self.entityId),serial,target and tostring(target.entityId) or "-",
         target and state.GetLife(target.entityId) or 0,contact,absorbed,lost,target and state.GetHealth(target.entityId) or 0,
-        target and state.GetProtection(target.entityId) or 0,result))
+        target and state.GetProtection(target.entityId) or 0,speed,grounded and 0 or 1,result))
     local near = lineMuzzle(eye, yaw, pitch)
     state.SetLineStart(self.entityId, near)
     state.SetLineEnd(self.entityId, finish)

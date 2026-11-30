@@ -106,6 +106,17 @@ def main():
         shelf = equipment[side + " rack shelf"]
         assert one(shelf, " TransformComponent")["Transform Data"]["Translate"] == [x, -7.08, 0.8]
         assert one(equipment[side + " display heavy line breech"], " TransformComponent")["Parent Entity"] == equipment[side + " railgun display"]["Id"]
+    for side, x in (("West", -4.5), ("East", 4.5)):
+        suit = equipment[side + " field suit"]
+        assert one(suit, " TransformComponent")["Transform Data"]["Translate"] == [x, -9, 0.02]
+        source_reference(one(suit, "ScriptEditorComponent")["ScriptAsset"], "scripts/courtsuit.lua", 1)
+        descendants = [suit]
+        for node in descendants:
+            descendants.extend(e for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == node["Id"])
+        regions = {e["Name"] for e in descendants for c in components(e) if c["$type"] == "EditorColliderComponent"
+                   and c["ColliderConfiguration"]["InSceneQueries"] and not c["ColliderConfiguration"]["Simulated"]}
+        assert regions == {"Helmet", "Cuirass", "Waist"} | {f"{limb} {part}" for limb in ("Left", "Right")
+                         for part in ("upper arm", "lower arm", "suit thigh", "suit shin", "suit boot")}
     assert [e["Id"] for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == camera] == [mount]
     for part in ("Heavy line breech", "Heavy line inner runner", "Heavy line outer runner", "Armored forearm"):
         item = equipment[part]
@@ -198,7 +209,8 @@ def main():
                 built = db.execute("SELECT ProductName, SubID FROM Products WHERE ProductName LIKE '%box_1x1%'").fetchall()
                 raise ValueError(f"Prefab cube {model} missing from build. Related products: {built}")
         assert any((ROOT / "Cache" / name).is_file() and name.startswith(args.cache + "/") for name, in matches), matches
-        products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac"])
+        products.extend(["levels/courtsession/courtsession.spawnable", "prefabs/player.network.spawnable", "scripts/participant.luac",
+                         "scripts/courtcombat.luac", "scripts/courtsuit.luac", "objects/irisbody/fieldshell.gltf.azmodel"])
         products.append("scripts/irisbody.luac")
         for part in ("torso", "thigh", "shin", "boot"):
             stem = f"objects/irisbody/{part}block"

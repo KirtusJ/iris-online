@@ -1,0 +1,42 @@
+-- Contact priority independent of PhysX hit order, including suit plates inside
+-- the locomotion capsule. The paired scene fixture verifies the actual shapes.
+local combat=dofile("Scripts/courtcombat.lua")
+local shooter={entityId="west"}
+local target={entityId="east"}
+local hp,shield=100,40
+CourtInputComponentBase={
+    GetHealth=function() return hp end, SetHealth=function(_,v) hp=v end,
+    GetProtection=function() return shield end, SetProtection=function(_,v) shield=v end,
+}
+GameEntityContextRequestBus={Broadcast={GetEntityName=function(id) return id end}}
+local suit={wearer=target}
+shooter.racks={players={west=shooter,east=target},suitRegions={Helmet=suit,Rack={},Sleeve={wearer=shooter}}}
+local hits={}
+local scene={QueryScene=function(_,ray)
+    assert(ray.ReportMultipleHits and ray.Distance==45)
+    return {HitArray=hits}
+end}
+GetPhysicsSystem=function() return {GetSceneHandle=function() return 1 end,GetScene=function() return scene end} end
+RayCastRequest=function() return {} end
+local function trace(expected,expectedTarget,expectedContact,...)
+    hits={}
+    for _,hit in ipairs({...}) do
+        table.insert(hits,{EntityId=hit[1],Distance=hit[2],Position=hit[2]})
+    end
+    local tip,victim,region=combat.Trace(shooter,0,1)
+    assert(tip==expected and victim==expectedTarget and region==expectedContact)
+end
+trace(45,nil,"clear",{"Sleeve",1},{"west",.2},{"Rack",4})
+trace(9,target,"Helmet",{"Helmet",9.2},{"east",9},{"wall",10})
+trace(9,target,"capsule",{"wall",9.1},{"east",9},{"Helmet",9.2})
+trace(8,nil,"wall",{"east",9},{"wall",8},{"Helmet",9.2})
+trace(9,nil,"wall",{"east",9},{"wall",9})
+trace(9,nil,"wall",{"wall",9},{"east",9})
+local absorbed,lost,down=combat.Damage(target,3)
+assert(absorbed==25 and lost==0 and hp==100 and shield==15 and not down)
+absorbed,lost,down=combat.Damage(target,4)
+assert(absorbed==15 and lost==10 and hp==90 and shield==0 and not down)
+hp=15
+absorbed,lost,down=combat.Damage(target,5)
+assert(absorbed==0 and lost==15 and hp==0 and down and target.downTick==5 and suit.wearer==target)
+print("Cover precedence, worn regions, protection depletion and lethal contact passed")

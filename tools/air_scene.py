@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, strafes=False):
+def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False):
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"choose a new directory for the test project: {destination}")
@@ -22,12 +22,19 @@ def prepare(destination, session=False, maneuvers=False, strafes=False):
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
-    if session or maneuvers or strafes:
+    if session or maneuvers or strafes or duel or trade:
         script = destination / "Scripts/participant.lua"
         content = script.read_text().rstrip()
         if not content.endswith("return Participant"):
             raise ValueError("expected the session participant")
-        driver = (ROOT / "tools" / ("court_strafes.test" if strafes else "session_motion.test")).read_text()
+        fixture = "session_motion.test"
+        if duel:
+            fixture = "court_duel.test"
+        elif trade:
+            fixture = "court_trade.test"
+        elif strafes:
+            fixture = "court_strafes.test"
+        driver = (ROOT / "tools" / fixture).read_text()
         if maneuvers:
             driver = "Participant.testManeuvers = true\n" + driver
         script.write_text(content.removesuffix("return Participant") + driver + "\nreturn Participant\n")
@@ -101,12 +108,14 @@ if __name__ == "__main__":
     prep = commands.add_parser("prepare")
     prep.add_argument("destination", type=Path)
     trial = prep.add_mutually_exclusive_group()
+    trial.add_argument("--trade", action="store_true", help="prepare the simultaneous elimination trial")
+    trial.add_argument("--duel", action="store_true", help="prepare the two-client combat contact trial")
     trial.add_argument("--session", action="store_true")
     trial.add_argument("--maneuvers", action="store_true", help="prepare the two-player brake and steer trial")
     trial.add_argument("--strafes", action="store_true", help="prepare the two-player linked air-strafe trial")
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.strafes)
+        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade)
     else:
         check(args.log)

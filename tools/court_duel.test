@@ -1,0 +1,89 @@
+-- This repeatable fixture observes both seats to advance cases. Aim directions
+-- are fixed before the run. Logs from this driver belong to mechanics checks.
+local liveTick=Participant.OnTick
+local function action(name,down,value)
+    local bus=InputEventNotificationBus.Event
+    if down then bus.OnPressed(InputEventNotificationId(name),value or 1)
+    else bus.OnReleased(InputEventNotificationId(name),0) end
+end
+local function tap(name,value) action(name,true,value); action(name,false) end
+function Participant:OnTick(dt)
+    liveTick(self,dt)
+    if not self.role then return end
+    local st,id=CourtInputComponentBase,self.entityId
+    local p=TransformBus.Event.GetWorldTranslation(id)
+    self.seat=self.seat or (p.x<0 and "west" or "east")
+    local hp,armor,slot,life=st.GetHealth(id),st.GetProtection(id),st.GetSuitRack(id),st.GetLife(id)
+    local observation=string.format("%d %d %d %d %d",life,hp,armor,slot,st.GetRailRack(id))
+    if observation~=self.observation then
+        Debug.Log(string.format("COURT_DUEL_VIEW %s %s %s %.2f %.2f",self.role,self.seat,observation,p.x,p.y))
+        self.observation=observation
+    end
+    if self.role=="authority" then
+        -- Arrange a collinear cover test after both clients have had time to
+        -- observe the real respawn. The ordinary firing action resolves it.
+        if life==2 and self.seat=="east" and not self.racks.testCoverTick then
+            self.racks.testCoverTick=self.elapsed
+        end
+        if self.racks.testCoverTick and self.elapsed>self.racks.testCoverTick+2 and not self.coverPlaced then
+            local point=Vector3(2.9,self.seat=="west" and -8 or -4.4,.02)
+            CharacterControllerRequestBus.Event.SetBasePosition(id,point)
+            TransformBus.Event.SetWorldTranslation(id,point)
+            self.coverPlaced=true
+            Debug.Log("COURT_DUEL_BAFFLE "..self.seat)
+        end
+        return
+    end
+    self.racks.testPeerViews=self.racks.testPeerViews or {}
+    if self.role=="proxy" then
+        self.racks.testPeerViews[self.seat]={hp=hp,slot=slot,life=life,x=p.x,y=p.y}
+        return
+    end
+    if self.role~="owner" then return end
+    if self.seat=="east" then
+        if hp==75 and slot==0 and not self.eastWalk then
+            self.eastWalk=true
+            action("Right",true)
+        elseif self.eastWalk and not self.turned and p.x>=3.35 then
+            action("Right",false)
+            tap("MouseX",math.rad(133)/.0025)
+            self.turned=true
+        elseif self.turned and life==1 and slot==0 and hp>0 and self.elapsed>(self.trySuit or 0) then
+            tap("Collect")
+            self.trySuit=self.elapsed+.3
+        end
+        if life==2 and not self.respawnSeen and math.abs(p.x-2)<.10 and math.abs(p.y+8)<.10 then
+            assert(hp==100 and armor==0 and slot==0)
+            self.respawnSeen=true
+            Debug.Log("COURT_DUEL_DONE east")
+        end
+        return
+    end
+    local peer=self.racks.testPeerViews.east
+    if not peer or self.elapsed<(self.nextAction or 1) then return end
+    self.nextAction=self.elapsed+.85
+    if st.GetRailRack(id)==0 then tap("Collect");return end
+    if not self.case then
+        self.case=1
+        tap("MouseY",-1.4/.0025)
+        tap("HeavyLine")
+    elseif self.case==1 then
+        self.case=2
+        tap("MouseY",2.6/.0025)
+        tap("HeavyLine")
+    elseif self.case==2 then
+        self.case=3
+        tap("MouseY",-1.2/.0025)
+        tap("MouseX",math.pi/2/.0025)
+        tap("HeavyLine")
+    elseif self.case==3 and peer.slot~=0 and peer.hp>0 then
+        tap("HeavyLine")
+    elseif peer.life==2 and math.abs(p.x-2.9)<.12 and math.abs(peer.x-2.9)<.12 and math.abs(peer.y+4.4)<.12 and not self.coverFired then
+        self.coverFired=true
+        tap("MouseX",-math.pi/2/.0025)
+        tap("HeavyLine")
+    elseif self.coverFired and peer.hp==100 and st.GetShotResult(id)==1 and not self.finished then
+        self.finished=true
+        Debug.Log("COURT_DUEL_DONE west")
+    end
+end

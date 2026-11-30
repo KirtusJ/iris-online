@@ -42,10 +42,17 @@ function Suit:Pose(player,p,yaw,isOwner,body)
         self.hideUpper=isOwner
     end
     if not player then
+        self.lastPosition,self.lastYaw=nil,nil
         TransformBus.Event.SetWorldTM(self.entityId,self.rest)
     else
-        TransformBus.Event.SetWorldTranslation(self.entityId,p)
-        TransformBus.Event.SetWorldRotationQuaternion(self.entityId,Quaternion.CreateRotationZ(yaw))
+        if not self.lastPosition or p.x~=self.lastPosition.x or p.y~=self.lastPosition.y or p.z~=self.lastPosition.z then
+            TransformBus.Event.SetWorldTranslation(self.entityId,p)
+            self.lastPosition=p
+        end
+        if yaw~=self.lastYaw then
+            TransformBus.Event.SetWorldRotationQuaternion(self.entityId,Quaternion.CreateRotationZ(yaw))
+            self.lastYaw=yaw
+        end
     end
     if body or self.posedLegs then
         for i,side in ipairs({"Left","Right"}) do
@@ -55,7 +62,7 @@ function Suit:Pose(player,p,yaw,isOwner,body)
                 TransformBus.Event.SetLocalRotationQuaternion(self.joints[side.." "..pair[1]],angle)
             end
         end
-        self.posedLegs=body~=nil
+        self.posedLegs=not not body
     end
 end
 

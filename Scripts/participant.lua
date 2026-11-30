@@ -24,6 +24,7 @@ function Participant:OnActivate()
     self.fire, self.fireYaw, self.firePitch = 0, 0, 0
     self.lastFire, self.nextLineTick = 0, 0
     self.racks = require("Scripts.courtracks")
+    self.combat = require("Scripts.courtcombat")
     self.collect, self.lastCollect = 0, 0
     self.yaw, self.pitch, self.steerYaw = 0, 0, 0
     self.brake = false
@@ -44,6 +45,8 @@ function Participant:OnActivate()
         if eye then Debug.Log(string.format("COURT_FIRST eye %.6f %.6f %.6f",eye.x,eye.y,eye.z)) end
     elseif NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then
         local p = TransformBus.Event.GetWorldTranslation(self.entityId)
+        self.spawn=p
+        self.racks.players[tostring(self.entityId)]=self
         Debug.Log(string.format("COURT_FIRST authority %.6f %.6f %.6f",p.x,p.y,p.z))
     end
 end
@@ -60,9 +63,14 @@ function Participant:FollowOwner(position, dt)
         self.rackView = self.rackView or self.racks.NewView(camera)
         if self.rackView then self.racks.UpdateView(self.rackView) end
         local armed = CourtInputComponentBase.GetRailRack(self.entityId) ~= 0
-        if not armed and self.racks.InReach(p, self.yaw) then
-            DebugDrawRequestBus.Broadcast.DrawTextOnScreen("F  TAKE RAILGUN", Color(0.84,0.91,1,1), 0)
-        end
+        local state,id=CourtInputComponentBase,self.entityId
+        local hp,protection=state.GetHealth(id),state.GetProtection(id)
+        local hud=string.format("HP %d   SUIT %s",hp,state.GetSuitRack(id)==0 and "--" or tostring(protection))
+        if hp==0 then hud=hud.."  /  DOWN"
+        elseif not armed and self.racks.InReach(p,self.yaw) then hud=hud.."    F  TAKE RAILGUN"
+        elseif state.GetSuitRack(id)==0 and self.racks.SuitInReach(p,self.yaw) then hud=hud.."    F  FIT FIELD SUIT" end
+        if self.feedbackUntil and self.elapsed<self.feedbackUntil then hud=hud.."    "..self.feedback end
+        DebugDrawRequestBus.Broadcast.DrawTextOnScreen(hud,Color(.84,.91,1,1),0)
         if dt and self.grip then
             if not self.equipment then
                 local children = TransformBus.Event.GetChildren(camera)
@@ -110,8 +118,14 @@ function Participant:OnTick(dt)
             self.racks.SetClaim(self.entityId, slot)
             self.observedRack = slot
         end
-        local serial = CourtInputComponentBase.GetLineSerial(self.entityId)
+        local state,id=CourtInputComponentBase,self.entityId
+        self:PoseSuit(self.role=="owner" and self.yaw or state.GetSuitHeading(id)*math.pi/128,self.role=="owner")
+        local serial = state.GetLineSerial(id)
         if serial ~= self.seenLine then
+            if self.role=="owner" then
+                self.feedback=({"CLEAR","COVER","SUIT HIT","HEALTH HIT","OPPONENT DOWN"})[state.GetShotResult(id)+1]
+                self.feedbackUntil=self.elapsed+.65
+            end
             self.seenLine = serial
             self:ShowLine(CourtInputComponentBase.GetLineStart(self.entityId), CourtInputComponentBase.GetLineEnd(self.entityId))
         end
@@ -176,6 +190,7 @@ function Participant:ProcessInput(command, _)
     readCommand(command, self.held)
     if NetBindComponent.IsNetEntityRoleAutonomous(self.entityId) and
         not NetBindComponent.IsNetEntityRoleAuthority(self.entityId) then
+        if self.held.life~=CourtInputComponentBase.GetLife(self.entityId) or CourtInputComponentBase.GetHealth(self.entityId)==0 then return end
         for _ = 1, command:GetPredictionSteps() do self:ApplyStep(self.held, 1/128) end
     end
 end
@@ -192,17 +207,51 @@ function Participant:ShowLine(start, finish)
 end
 
 function Participant:OnCourtStep(index, dt)
-    self:ApplyStep(self.held, dt)
+    local state,id=CourtInputComponentBase,self.entityId
+    if self.downTick then
+        if index-self.downTick>=256 then self.combat.Respawn(self) end
+        return
+    end
+    local cmd=self.held
+    if cmd.life~=state.GetLife(id) then return end
+    if self.inputLife~=cmd.life then
+        self.lastFire,self.lastCollect,self.inputLife=cmd.fire,cmd.collect,cmd.life
+        state.SetLastJump(id,cmd.jump)
+        state.SetLastSteer(id,cmd.steer)
+    end
+    self:ApplyStep(cmd,dt)
+    if state.GetSuitRack(id)~=0 then
+        local angle=math.floor(cmd.yaw*128/math.pi+.5)%256
+        state.SetSuitHeading(id,angle)
+        self:PoseSuit(angle*math.pi/128,false)
+    end
+end
+
+function Participant:PoseSuit(yaw,owner)
+    local slot=CourtInputComponentBase.GetSuitRack(self.entityId)
+    if self.suitSlot~=slot then
+        self.racks.ReleaseSuit(self)
+        self.suitSlot=slot
+    end
+    local suit=self.racks.suits[slot]
+    if suit then suit:Pose(self,TransformBus.Event.GetWorldTranslation(self.entityId),yaw,owner,owner and self.body) end
 end
 
 function Participant:OnCourtCombatStep(index)
     local cmd = self.held
     if cmd.life ~= CourtInputComponentBase.GetLife(self.entityId) then return end
+    if self.downTick and self.downTick~=index then return end
     local state = CourtInputComponentBase
-    if cmd.collect and cmd.collect ~= self.lastCollect then
+    if not self.downTick and cmd.collect and cmd.collect ~= self.lastCollect then
         self.lastCollect = cmd.collect
-        if state.GetRailRack(self.entityId) == 0 then
-            local slot = self.racks.InReach(TransformBus.Event.GetWorldTranslation(self.entityId), cmd.yaw)
+        local p=TransformBus.Event.GetWorldTranslation(self.entityId)
+        local suitSlot=state.GetSuitRack(self.entityId)==0 and self.racks.SuitInReach(p,cmd.yaw)
+        if suitSlot then
+            state.SetSuitRack(self.entityId,suitSlot)
+            state.SetProtection(self.entityId,40)
+            self:PoseSuit(cmd.yaw,false)
+        elseif state.GetRailRack(self.entityId) == 0 then
+            local slot = self.racks.InReach(p, cmd.yaw)
             if slot then
                 self.racks.SetClaim(self.entityId, slot)
                 state.SetRailRack(self.entityId, slot)
@@ -217,12 +266,21 @@ function Participant:OnCourtCombatStep(index)
     if not (math.abs(yaw) <= math.pi + 0.001 and math.abs(pitch) <= 1.451) then return end
     local eye = TransformBus.Event.GetWorldTranslation(self.entityId) + Vector3(0,0,1.6)
     local aim = Vector3(-math.sin(yaw)*math.cos(pitch), math.cos(yaw)*math.cos(pitch), math.sin(pitch))
-    local finish = CourtLineEnd(eye, aim)
-    if (finish-eye):GetLength() < 0.01 then return end
+    local finish,target,contact=self.combat.Trace(self,eye,aim)
+    if not finish then return end
+    local serial=(state.GetLineSerial(self.entityId)+1) % 4294967296
+    local absorbed,lost,dead=0,0,false
+    if target then absorbed,lost,dead=self.combat.Damage(target,index) end
+    local result=dead and 4 or lost>0 and 3 or absorbed>0 and 2 or contact~="clear" and 1 or 0
+    state.SetShotResult(self.entityId,result)
+    Debug.Log(string.format("COURT_SHOT tick=%d id=%s life=%d shot=%d target=%s target_life=%d contact=%s absorbed=%d lost=%d hp=%d protection=%d result=%d",
+        index,tostring(self.entityId),state.GetLife(self.entityId),serial,target and tostring(target.entityId) or "-",
+        target and state.GetLife(target.entityId) or 0,contact,absorbed,lost,target and state.GetHealth(target.entityId) or 0,
+        target and state.GetProtection(target.entityId) or 0,result))
     local near = lineMuzzle(eye, yaw, pitch)
     state.SetLineStart(self.entityId, near)
     state.SetLineEnd(self.entityId, finish)
-    state.SetLineSerial(self.entityId, (state.GetLineSerial(self.entityId)+1) % 4294967296)
+    state.SetLineSerial(self.entityId,serial)
     self.nextLineTick = index + 64
 end
 
@@ -306,6 +364,8 @@ function Participant:ApplyStep(command, dt)
 end
 
 function Participant:OnDeactivate()
+    self.racks.ReleaseSuit(self)
+    self.racks.players[tostring(self.entityId)]=nil
     self.racks.SetClaim(self.entityId, 0)
     if self.body then self.body:Release() end
     if self.equipment then

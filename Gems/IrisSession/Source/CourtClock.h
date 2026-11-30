@@ -20,6 +20,7 @@ namespace IrisSession
         static constexpr AZ::EBusAddressPolicy AddressPolicy = AZ::EBusAddressPolicy::ByIdAndOrdered;
         static constexpr AZ::EBusHandlerPolicy HandlerPolicy = AZ::EBusHandlerPolicy::Single;
         virtual void OnCourtStep(AZ::u64 tick, float seconds) = 0;
+        virtual void OnCourtCombatStep(AZ::u64 tick) = 0;
     };
 
     using CourtStepBus = AZ::EBus<CourtStepEvents>;
@@ -27,8 +28,9 @@ namespace IrisSession
     class CourtStepHandler final : public CourtStepBus::Handler, public AZ::BehaviorEBusHandler
     {
     public:
-        AZ_EBUS_BEHAVIOR_BINDER(CourtStepHandler, "{469AAFA5-5576-4505-AFFD-5C3E41FD29D8}", AZ::SystemAllocator, OnCourtStep);
+        AZ_EBUS_BEHAVIOR_BINDER(CourtStepHandler, "{469AAFA5-5576-4505-AFFD-5C3E41FD29D8}", AZ::SystemAllocator, OnCourtStep, OnCourtCombatStep);
         void OnCourtStep(AZ::u64 tick, float seconds) override { Call(FN_OnCourtStep, tick, seconds); }
+        void OnCourtCombatStep(AZ::u64 tick) override { Call(FN_OnCourtCombatStep, tick); }
     };
 
     AZ_CVAR(bool, iris_traceClock, false, nullptr, AZ::ConsoleFunctorFlags::DontReplicate,
@@ -104,6 +106,7 @@ namespace IrisSession
                 }
                 m_badStep = false;
                 CourtStepBus::Broadcast(&CourtStepEvents::OnCourtStep, m_completed + 1, dt);
+                CourtStepBus::Broadcast(&CourtStepEvents::OnCourtCombatStep, m_completed + 1);
             }};
 
         AzPhysics::SceneEvents::OnSceneSimulationFinishHandler m_finish{

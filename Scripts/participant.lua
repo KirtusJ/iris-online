@@ -161,7 +161,7 @@ function Participant:CreateInput(dt)
     self.predictionPhase = self.predictionPhase % 1000000
     return CourtInputComponentNetworkInput.CreateFromValues(self.forward-self.back, self.right-self.left,
         self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32),
-        self.fire, self.fireYaw, self.firePitch, self.collect)
+        self.fire, self.fireYaw, self.firePitch, self.collect, CourtInputComponentBase.GetLife(self.entityId))
 end
 
 local function readCommand(command, held)
@@ -169,7 +169,7 @@ local function readCommand(command, held)
     held.yaw, held.steerYaw = command:GetYaw(), command:GetSteerYaw()
     held.steer, held.jump, held.brake = command:GetSteerSequence(), command:GetJumpSequence(), command:GetBrake()
     held.fire, held.fireYaw, held.firePitch = command:GetFireSequence(), command:GetFireYaw(), command:GetFirePitch()
-    held.collect = command:GetCollectSequence()
+    held.collect, held.life = command:GetCollectSequence(), command:GetInputLife()
 end
 
 function Participant:ProcessInput(command, _)
@@ -193,7 +193,11 @@ end
 
 function Participant:OnCourtStep(index, dt)
     self:ApplyStep(self.held, dt)
+end
+
+function Participant:OnCourtCombatStep(index)
     local cmd = self.held
+    if cmd.life ~= CourtInputComponentBase.GetLife(self.entityId) then return end
     local state = CourtInputComponentBase
     if cmd.collect and cmd.collect ~= self.lastCollect then
         self.lastCollect = cmd.collect

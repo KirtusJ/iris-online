@@ -13,6 +13,13 @@ function Participant:OnTick(dt)
     local st,id=CourtInputComponentBase,self.entityId
     local p=TransformBus.Event.GetWorldTranslation(id)
     self.seat=self.seat or (p.x<0 and "west" or "east")
+    local serial=st.GetLineSerial(id)
+    if serial>0 and self.lastShotSample~=serial then
+        local tip=st.GetLineEnd(id)
+        Debug.Log(string.format("COURT_DUEL_LINE %s %s %d %d %.3f %.3f %.3f",self.role,self.seat,
+            serial,st.GetShotResult(id),tip.x,tip.y,tip.z))
+        self.lastShotSample=serial
+    end
     local hp,armor,slot,life=st.GetHealth(id),st.GetProtection(id),st.GetSuitRack(id),st.GetLife(id)
     local observation=string.format("%d %d %d %d %d",life,hp,armor,slot,st.GetRailRack(id))
     if observation~=self.observation then

@@ -50,6 +50,10 @@ def main():
     args = parser.parse_args()
     avatar, = read(ROOT / "Prefabs/Player.prefab")["Entities"].values()
     capsule = one(avatar, "EditorCharacterControllerComponent")["ShapeConfig"]["Capsule"]
+    group = one(avatar, "EditorCharacterControllerComponent")["Configuration"]["CollisionGroupId"]["GroupId"]
+    config = read(ROOT / "Registry/iris_collision.setreg")["Amazon"]["Gems"]["PhysX5"]["PhysXSystemConfiguration"]["CollisionConfig"]
+    movement, = (preset for preset in config["Groups"]["GroupPresets"] if preset.get("Id", {}).get("GroupId") == group)
+    assert movement["Group"]["Mask"] & 1 and not (movement["Group"]["Mask"] & 2)
     peer = one(avatar, "EditorMeshComponent")["Controller"]["Configuration"]["ModelAsset"]
     source_reference(peer, "objects/courtpeer.gltf", 275130420)
     marker = read(ROOT / "Objects/courtpeer.gltf")

@@ -27,9 +27,10 @@ function Suit:OnTick()
             TransformBus.Event.SetOnParentChangedBehavior(id,0)
             upper=not string.find(name,"suit",1,true)
         elseif upper then self.upperMeshes[#self.upperMeshes+1]=id end
-        for _,part in ipairs(TransformBus.Event.GetChildren(id)) do visit(part,upper) end
+        local parts=TransformBus.Event.GetChildren(id)
+        for i=1,#parts do visit(parts[i],upper) end
     end
-    for _,id in ipairs(children) do visit(id,false) end
+    for i=1,#children do visit(children[i],false) end
     self.racks.suits[self.slot]=self
     self.setup:Disconnect()
     self.setup=nil

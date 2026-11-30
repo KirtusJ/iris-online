@@ -426,6 +426,16 @@ def check_duel(logs):
     shots = re.findall(r"COURT_SHOT [^\n]+ result=(\d+)", logs["server"])
     if shots != list("013233341"):
         raise ValueError(f"Unexpected authority contact outcomes: {shots}")
+    reference = None
+    for name, role in (("server", "authority"), ("one", "owner"), ("two", "proxy")):
+        rows = re.findall(rf"COURT_DUEL_LINE {role} west (\d+) (\d+) ([-.\d]+) ([-.\d]+) ([-.\d]+)", logs[name])
+        if [row[1] for row in rows] != shots or [int(row[0]) for row in rows] != list(range(1, len(shots)+1)):
+            raise ValueError(f"{name} shot sequence and outcomes: {rows}")
+        endpoints = [tuple(map(float, row[2:])) for row in rows]
+        if reference is None:
+            reference = endpoints
+        elif any(math.dist(a, b) > .01 for a, b in zip(reference, endpoints)):
+            raise ValueError(f"{name} reported a shot endpoint more than one centimetre from authority")
     if not re.search(r"COURT_SHOT [^\n]+contact=South approach baffle absorbed=0 lost=0", logs["server"]):
         raise ValueError("The collinear cover shot did not stop on the south baffle")
     print("Authority, shooter and target agreed on every HP and suit transition through respawn.", flush=True)

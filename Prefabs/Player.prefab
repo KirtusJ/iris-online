@@ -42,7 +42,10 @@
           "$type": "{F361E19D-34C7-4E70-BF1B-909F48305702} EditorCharacterControllerComponent",
           "Id": 2,
           "Configuration": {
-            "StepHeight": 0.31
+            "StepHeight": 0.31,
+            "CollisionGroupId": {
+              "GroupId": "{8B9242AB-4112-4D01-BD1A-E8BF0CCC805F}"
+            }
           },
           "ShapeConfig": {
             "ShapeType": 2,

@@ -187,5 +187,18 @@
         }
       }
     }
-  ]
+  ],
+  "captured_round": {
+    "session": "online-strafes-1796034078",
+    "requested_client_fps": [
+      60,
+      60
+    ],
+    "input_type": "scripted owner action bus",
+    "authority_relaunches": 2,
+    "east_owner_path_p95_m": 1.004,
+    "east_owner_path_peak_m": 1.015,
+    "path_limit_m": 1.0,
+    "passed": false
+  }
 }

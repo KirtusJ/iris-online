@@ -1,0 +1,95 @@
+-- Exercise the production fixed-step update, including a rewind across the
+-- landing edge. The two-client fixture separately exercises the real capsule.
+local participant = dofile("Scripts/participant.lua")
+participant.entityId = 1
+local dt = 1/128
+local vector = {}
+function Vector3(x,y,z) return setmetatable({x=x,y=y,z=z},vector) end
+vector.__sub = function(a,b) return Vector3(a.x-b.x,a.y-b.y,a.z-b.z) end
+vector.__div = function(a,b) return Vector3(a.x/b,a.y/b,a.z/b) end
+local pos,grounded,wall
+local state = {}
+CourtInputComponentBase = {}
+for _,name in ipairs({"Velocity","LastSteer","LastJump","Heading","Steering","JumpBufferTicks","LandingTicks"}) do
+    CourtInputComponentBase["Get"..name] = function() return state[name] end
+    CourtInputComponentBase["Set"..name] = function(_,value) state[name]=value end
+end
+TransformBus = {Event={GetWorldTranslation=function() return pos end}}
+CharacterGameplayRequestBus = {Event={IsOnGround=function() return grounded end}}
+NetworkCharacterRequestBus = {Event={TryMoveWithVelocity=function(_,v,step)
+    pos = Vector3(pos.x+v.x*step,pos.y+(wall and 0 or v.y*step),pos.z+v.z*step)
+end}}
+local function reset()
+    pos,grounded,wall=Vector3(0,0,0),false,false
+    state = {Velocity=Vector3(0,10,-3),LastSteer=0,LastJump=255,Heading=0,
+             Steering=false,JumpBufferTicks=0,LandingTicks=0}
+    return {forward=0,right=0,yaw=0,steerYaw=0,steer=0,jump=0,brake=false}
+end
+local function step(c,n)
+    for _=1,n do participant:ApplyStep(c,dt) end
+end
+local cmd = reset()
+-- A replay can start from the moving ground state with both the jump edge
+-- and the following side key in its first command.
+grounded=true
+state.Velocity=Vector3(0,9,0)
+cmd.right,cmd.steer=1,1
+step(cmd,1)
+assert(state.Velocity.z==5.6 and math.abs(state.Velocity.x)<1e-7 and math.abs(state.Velocity.y-9)<1e-7)
+cmd=reset()
+step(cmd,10)
+local rewind,foot = {},pos
+for key,value in pairs(state) do rewind[key]=value end
+local function crossing()
+    grounded=true
+    step(cmd,1)
+    assert(state.Velocity.z==5.6 and math.abs(state.Velocity.y-10)<1e-7 and state.JumpBufferTicks==0)
+    grounded=false
+    step(cmd,4)
+    return pos
+end
+local endPosition = crossing()
+state,pos = rewind,foot
+local replay = crossing()
+assert(replay.x==endPosition.x and replay.y==endPosition.y and replay.z==endPosition.z)
+cmd=reset()
+step(cmd,15)
+grounded=true
+step(cmd,1)
+assert(state.Velocity.z==0 and state.JumpBufferTicks==0)
+-- Late tap inside the landing grace carries momentum through free look.
+cmd.jump,cmd.yaw=1,math.pi
+step(cmd,1)
+assert(state.Velocity.z==5.6 and math.abs(state.Velocity.y-10)<1e-7)
+grounded=false
+step(cmd,120)
+grounded=true
+step(cmd,20)
+assert(state.Velocity.y==0 and state.Velocity.z==0)
+cmd=reset()
+wall=true
+step(cmd,3)
+assert(state.Velocity.y==0)
+grounded=true
+step(cmd,1)
+assert(state.Velocity.y==0 and state.Velocity.z==5.6)
+-- Start at the top straight-launch speed. Side input fills the available
+-- lateral component. A rotating wish direction can keep building speed.
+local function sweep(degrees,entry)
+    local input=reset()
+    state.Velocity=Vector3(0,entry,4)
+    input.right,input.steer=1,1
+    local peak=entry
+    for _=1,80 do
+        input.yaw=input.yaw-math.rad(degrees)*dt
+        step(input,1)
+        local v=state.Velocity
+        peak=math.max(peak,math.sqrt(v.x*v.x+v.y*v.y))
+    end
+    return peak
+end
+assert(sweep(40,12)>sweep(0,12)+.25)
+assert(sweep(40,12)>sweep(-40,12)+.25)
+assert(sweep(40,12)>sweep(70,12)+.5)
+assert(math.abs(sweep(40,14)-14.4)<.001)
+print("Jump window, rewind replay, landing grace, blocked carry, air strafes and speed cap passed")

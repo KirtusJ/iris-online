@@ -255,7 +255,9 @@ function Participant:ApplyStep(command, dt)
         local along = x*dirX + y*dirY
         local carry = math.sqrt(x*x+y*y)
         local speed = math.max(runSpeed, math.min(maxRunSpeed, along + runAcceleration*dt))
-        if landing>0 and carry>=runSpeed-.05 and along>=-.15*carry and not brake then
+        -- A correction can replay the jump edge together with the next side
+        -- input. A running takeoff inherits the actual approach in either case.
+        if (landing>0 or jumping) and carry>=runSpeed-.05 and along>=-.15*carry and not brake then
             speed = math.min(strafeLimit, carry)
             if jumping and along>=.85*carry then
                 speed = math.max(speed,math.min(maxCarrySpeed,carry+runningJumpGain))

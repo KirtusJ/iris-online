@@ -13,3 +13,5 @@ The [Court Stride and Flight film and practice records](https://github.com/Kirtu
 The [two-client motion audit](CourtSession-motion-audit.json) records the coast and maneuver trials, with vertical-jump samples from the server, owner and observer in each lane.
 
 The [equipment stride comparison](CourtSession-equipment-stride.json) measures how closely each camera's railgun follows its owner's legs on the gallery approach at two frame rates.
+
+In the south portal trial, both players linked two turns while the other seat watched. The earlier build received both players’ second presses during descent and dropped both. With buffered input, the server carried all four second presses into takeoff across two rounds with the frame-rate limits exchanged. Each owner and observer saw both arcs. The largest owner path difference was 0.915 m after aligning the first takeoff in time, compared with 0.358 m on the remote observer. This is a local network trial with scripted controls. [Per-seat measurements](CourtSession-linked-jumps.json)

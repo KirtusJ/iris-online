@@ -329,6 +329,91 @@ def check_survivor_position(server_log, replacement_log):
     print(f"Replacement observed the moving trial's survivor at {observer} ({math.dist(authority, observer):.3f} m from authority).")
 
 
+def check_strafes(logs):
+    """Compare both landings and both apexes on all three copies of each actor."""
+    for lane, owner, observer, sign in (("west","one","two",1), ("east","two","one",-1)):
+        pattern = lane + r" (\d+) ([-.\d]+) ([-.\d]+)"
+        inputs = re.findall("COURT_LINK_INPUT " + pattern,logs["server"])
+        launches = re.findall("COURT_LINK_TAKEOFF " + pattern,logs["server"])
+        if len(inputs)!=2 or len(launches)!=2:
+            raise ValueError(f"{lane}: expected two authoritative presses and two launches")
+        delay = int(launches[1][0])-int(inputs[1][0])
+        if not (1<=delay<=14 and float(inputs[1][2])<0):
+            raise ValueError(f"{lane}: second press was not buffered through touchdown ({delay} ticks)")
+        print(f"{lane}: server buffered the second press for {delay*1000/128:.2f} ms, "
+              f"relaunched at {math.hypot(*map(float,launches[1][1:])):.2f} m/s")
+        press = re.search(r"COURT_BUFFER_PRESS " + lane + r" ([-.\d]+) ([-.\d]+)", logs[owner])
+        if not press or not .025 < float(press[1]) < .54 or float(press[2]) >= 0:
+            raise ValueError(f"{lane} did not press the second jump while descending")
+        pacing = re.search(r"COURT_STRAFE_FRAMES " + lane + r" (\d+) ([.\d]+) ([.\d]+)",logs[owner])
+        if not pacing or float(pacing[2])<=0 or float(pacing[3])>.16:
+            raise ValueError(f"{lane} missed frames during the linked jumps")
+        print(f"{lane}: {int(pacing[1])/float(pacing[2]):.1f} rendered FPS, "
+              f"longest frame {float(pacing[3])*1000:.1f} ms")
+        reference = None
+        server_path = None
+        for process,role in (("server","authority"),(owner,"owner"),(observer,"proxy")):
+            marker = f"COURT_STRAFE {role} {lane} "
+            rows = [tuple(map(float,line.split(marker,1)[1].split()))
+                    for line in logs[process].splitlines() if marker in line]
+            arcs = []
+            flight = []
+            for row in rows:
+                if row[3] > .24:
+                    flight.append(row)
+                elif flight:
+                    arcs.append(flight)
+                    flight = []
+            if len(arcs) != 2:
+                raise ValueError(f"{process}/{lane} saw {len(arcs)} complete jumps")
+            landmarks = []
+            for index,arc in enumerate(arcs):
+                peak = max(arc,key=lambda row:row[3])
+                duration = arc[-1][0]-arc[0][0]
+                if (len(arc)<8 or not .62<duration<.93 or not 1.05<peak[3]<1.45
+                        or max(b[0]-a[0] for a,b in zip(arc,arc[1:]))>.16):
+                    raise ValueError(f"{process}/{lane} incomplete arc {index+1}, duration {duration:.3f}, apex {peak[3]:.3f}")
+                landmarks.extend((peak[1:4],arc[-1][1:4]))
+            first, second = arcs
+            start_time = next(a[0]+(.24-a[3])*(b[0]-a[0])/(b[3]-a[3])
+                              for a,b in zip(rows,rows[1:]) if a[3]<=.24<b[3])
+            path = [position_at(rows,start_time+i*.05) for i in range(34)]
+            if role=="authority":
+                coast = [row for row in first if .55<=row[0]-start_time<=.75]
+                if len(coast)<3:
+                    raise ValueError(f"{lane} has too few authoritative coast samples")
+                gain = math.hypot(*coast[-1][4:6])-math.hypot(*map(float,launches[0][1:]))
+                turn = math.degrees(max(row[7] for row in coast)-min(row[7] for row in coast))
+                drift = max(math.dist(row[4:6],coast[-1][4:6]) for row in coast)
+                if gain<.35 or turn<8 or drift>.25:
+                    raise ValueError(f"{lane}: gain {gain:.2f} m/s, free look {turn:.1f} deg, velocity drift {drift:.2f} m/s")
+                print(f"{lane}: air-strafe gain {gain:.2f} m/s, coast view sweep {turn:.1f} deg, velocity drift {drift:.3f} m/s")
+            if not .03 < second[0][0]-first[-1][0] < .28:
+                raise ValueError(f"{process}/{lane} missed the landing link")
+            start, finish = first[0],second[-1]
+            if sign*(finish[1]-start[1]) < 10:
+                raise ValueError(f"{process}/{lane} lost the cross-court line")
+            # Compare the horizontal direction through the first bend with its
+            # approach, using rendered positions independently of replicated velocity.
+            early = position_at(first,first[0][0]+.14)
+            late = position_at(first,first[-1][0]-.14)
+            if (first[-1][2]-late[1])/.14 - (early[1]-start[2])/.14 < 1.5:
+                raise ValueError(f"{process}/{lane} did not turn north during the first flight")
+            if reference:
+                error = max(math.dist(a,b) for a,b in zip(landmarks,reference))
+                if error>.95:
+                    raise ValueError(f"{process}/{lane} disagrees with server landmarks by {error:.2f} m")
+                errors = sorted(math.dist(a,b) for a,b in zip(path,server_path))
+                print(f"{lane} {role}: aligned path p95 {errors[-2]:.3f} m, peak {errors[-1]:.3f} m")
+                if errors[-1]>1.0:
+                    raise ValueError(f"{process}/{lane} exceeded 1 m of aligned trajectory disagreement")
+            else:
+                reference = landmarks
+                server_path = path
+            print(f"{lane} {role}: apexes {max(a[3] for a in first):.2f}/{max(a[3] for a in second):.2f} m, "
+                  f"horizontal span {sign*(finish[1]-start[1]):.2f} m")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
@@ -337,6 +422,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
+    parser.add_argument("--strafe-check", action="store_true", help="verify two linked airborne turns from both seats")
     parser.add_argument("--rejoin-check", action="store_true", help="replace the second connection and check its spawn and the surviving world clock")
     parser.add_argument("--clock-check", action="store_true", help="measure the idle and two-player server against a monotonic clock")
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
@@ -352,8 +438,10 @@ def main():
         args.clock_check = True
     if args.maneuver_check:
         args.motion_check = True
-    if args.client_fps and not args.motion_check:
-        parser.error("--client-fps applies to the scripted motion or maneuver check")
+    if args.strafe_check and (args.motion_check or args.rejoin_check):
+        parser.error("the linked-strafe fixture runs separately from the coast and rejoin fixtures")
+    if args.client_fps and not (args.motion_check or args.strafe_check):
+        parser.error("--client-fps applies to the scripted motion, maneuver or strafe check")
     if args.client_fps and any(fps < 1 for fps in args.client_fps):
         parser.error("client FPS limits must be positive")
     if not 1 <= args.port <= 65535:
@@ -389,7 +477,7 @@ def main():
         folder = logs / name
         folder.mkdir()
         cfg = folder / "launch.cfg"
-        if kind == "Game" and args.motion_check:
+        if kind == "Game" and (args.motion_check or args.strafe_check):
             pace = folder / "court-pacing.cfg"
             if args.client_fps:
                 fps = args.client_fps[0 if name == "one" else 1]
@@ -459,6 +547,11 @@ def main():
             wait(name, lambda s: "CourtSession joined proxy" in s, "remote participant")
         wait("server", lambda s: s.count("CourtSession joined authority") >= 2, "two authoritative participants")
         print("Both clients own a player and see the other participant.", flush=True)
+        if args.strafe_check:
+            for name in ("one","two"):
+                wait(name, lambda s: "COURT_STRAFE_DONE" in s, "two linked air strafes")
+            time.sleep(.5)
+            check_strafes({name: read(name) for name in processes})
         if args.motion_check:
             for name in ("one", "two"):
                 wait(name, lambda s: "COURT_DRIVER_DONE" in s, "owner look-away jump")
@@ -485,7 +578,7 @@ def main():
                 print(f"{pause:.2f} s server pause: peak {batch} steps/frame, excess wall time {slip:.3f} s", flush=True)
                 if batch < 6 or (pause < 0.25 and abs(slip) > 0.065) or (pause > 0.25 and slip < 0.15):
                     raise ValueError("observed clock recovery differs from the configured catch-up limit")
-        if args.check or args.motion_check or args.clock_check:
+        if args.check or args.motion_check or args.clock_check or args.strafe_check:
             wait("two", lambda s: s.count("CourtSession sample") >= 4, "independent transform samples")
 
             def disconnect(departing, survivor):

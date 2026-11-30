@@ -1,0 +1,191 @@
+{
+  "native_package": {
+    "repo": "iris-online",
+    "revision": "fd7d74455dee5e5ccf02b812e7a14dcb08684f71",
+    "run": 46394294861,
+    "artifact": 15367982335,
+    "sha256": "sha256:a7dbca4bf68f32e974224cdeeb84c1ff2c07f68e6f7e01e31bcc68cfd748c292",
+    "bytes": 561378710
+  },
+  "movement_source": "f436f7e0e047335781c534705ff7729936863dbd",
+  "baseline": {
+    "revision": "55c8d71",
+    "session": "court-before-links-1796033040",
+    "presses_and_takeoffs": {
+      "west": {
+        "presses": 2,
+        "takeoffs": 1
+      },
+      "east": {
+        "presses": 2,
+        "takeoffs": 1
+      }
+    }
+  },
+  "sessions": [
+    {
+      "session": "online-strafes-1796033924",
+      "clock": "2 players: 1024 completed steps in 7.984 s (128.249 Hz), 250 application frames, 250 host frames, largest batch 6 steps",
+      "players": {
+        "west": {
+          "input_type": "scripted owner action bus",
+          "render_fps": 62.4,
+          "longest_frame_ms": 18.9,
+          "buffer_ticks": 11,
+          "takeoff_speeds_m_s": [
+            9.437,
+            9.976
+          ],
+          "first_air_gain_m_s": 0.54,
+          "coast_view_degrees": 24.9,
+          "coast_horizontal_velocity_change_m_s": 0.0,
+          "authority": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 15.49
+          },
+          "owner": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 15.66,
+            "path_p95_m": 0.607,
+            "path_max_m": 0.618
+          },
+          "proxy": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 15.51,
+            "path_p95_m": 0.201,
+            "path_max_m": 0.213
+          }
+        },
+        "east": {
+          "input_type": "scripted owner action bus",
+          "render_fps": 25.0,
+          "longest_frame_ms": 40.0,
+          "buffer_ticks": 8,
+          "takeoff_speeds_m_s": [
+            9.52,
+            10.963
+          ],
+          "first_air_gain_m_s": 1.44,
+          "coast_view_degrees": 30.4,
+          "coast_horizontal_velocity_change_m_s": 0.0,
+          "authority": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 16.44
+          },
+          "owner": {
+            "apexes_m": [
+              1.23,
+              1.22
+            ],
+            "east_west_span_m": 16.48,
+            "path_p95_m": 0.5,
+            "path_max_m": 0.526
+          },
+          "proxy": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 16.7,
+            "path_p95_m": 0.259,
+            "path_max_m": 0.289
+          }
+        }
+      }
+    },
+    {
+      "session": "online-strafes-1796033958",
+      "clock": "2 players: 1024 completed steps in 7.986 s (128.228 Hz), 248 application frames, 248 host frames, largest batch 6 steps",
+      "players": {
+        "west": {
+          "input_type": "scripted owner action bus",
+          "render_fps": 25.0,
+          "longest_frame_ms": 40.1,
+          "buffer_ticks": 2,
+          "takeoff_speeds_m_s": [
+            9.629,
+            10.569
+          ],
+          "first_air_gain_m_s": 0.94,
+          "coast_view_degrees": 30.4,
+          "coast_horizontal_velocity_change_m_s": 0.0,
+          "authority": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 16.23
+          },
+          "owner": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 16.33,
+            "path_p95_m": 0.799,
+            "path_max_m": 0.915
+          },
+          "proxy": {
+            "apexes_m": [
+              1.23,
+              1.22
+            ],
+            "east_west_span_m": 16.37,
+            "path_p95_m": 0.226,
+            "path_max_m": 0.228
+          }
+        },
+        "east": {
+          "input_type": "scripted owner action bus",
+          "render_fps": 62.5,
+          "longest_frame_ms": 16.1,
+          "buffer_ticks": 6,
+          "takeoff_speeds_m_s": [
+            9.465,
+            10.197
+          ],
+          "first_air_gain_m_s": 0.73,
+          "coast_view_degrees": 24.9,
+          "coast_horizontal_velocity_change_m_s": 0.0,
+          "authority": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 15.28
+          },
+          "owner": {
+            "apexes_m": [
+              1.23,
+              1.23
+            ],
+            "east_west_span_m": 15.63,
+            "path_p95_m": 0.77,
+            "path_max_m": 0.806
+          },
+          "proxy": {
+            "apexes_m": [
+              1.23,
+              1.22
+            ],
+            "east_west_span_m": 15.21,
+            "path_p95_m": 0.352,
+            "path_max_m": 0.358
+          }
+        }
+      }
+    }
+  ]
+}

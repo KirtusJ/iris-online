@@ -1,0 +1,140 @@
+-- Move from each assigned seat into the clear strip behind the south portal.
+-- Both seats drive ordinary owner input. The server and proxies only observe.
+local tick = Participant.OnTick
+local fixed = Participant.OnCourtStep
+function Participant:OnCourtStep(index,dt)
+    local state = CourtInputComponentBase
+    local previous = state.GetVelocity(self.entityId)
+    local pressed = self.held.jump ~= state.GetLastJump(self.entityId)
+    fixed(self,index,dt)
+    if not self.lane then return end
+    local v = state.GetVelocity(self.entityId)
+    local p = TransformBus.Event.GetWorldTranslation(self.entityId)
+    if pressed then
+        Debug.Log(string.format("COURT_LINK_INPUT %s %d %.4f %.4f",self.lane,index,p.z,previous.z))
+    end
+    if v.z>5.5 and previous.z<=0 then
+        Debug.Log(string.format("COURT_LINK_TAKEOFF %s %d %.4f %.4f",self.lane,index,v.x,v.y))
+    end
+end
+local bind = Participant.Bind
+local driving = false
+function Participant:Bind(name,press,release,hold)
+    local function guard(callback)
+        if callback then return function(...)
+            if driving then return callback(...) end
+        end end
+    end
+    bind(self,name,guard(press),guard(release),guard(hold))
+end
+local function action(name, down, amount)
+    local bus, id = InputEventNotificationBus.Event, InputEventNotificationId(name)
+    driving=true
+    if down then bus.OnPressed(id,amount or 1) else bus.OnReleased(id,0) end
+    driving=false
+end
+local function tapJump()
+    action("Jump",true)
+    action("Jump",false)
+end
+local function look(degrees)
+    action("MouseX",true,-math.rad(degrees)/.0025)
+end
+function Participant:OnTick(dt)
+    tick(self,dt)
+    if not self.role then return end
+    local p = TransformBus.Event.GetWorldTranslation(self.entityId)
+    local v = CourtInputComponentBase.GetVelocity(self.entityId)
+    self.lane = self.lane or (p.x<0 and "west" or "east")
+    if self.elapsed >= (self.sampleAt or 0) then
+        Debug.Log(string.format("COURT_STRAFE %s %s %.4f %.4f %.4f %.4f %.4f %.4f %.4f %.4f",
+            self.role,self.lane,self.elapsed,p.x,p.y,p.z,v.x,v.y,v.z,self.held.yaw))
+        self.sampleAt = self.elapsed+.024
+    end
+    if self.role~="owner" then return end
+    if self.elapsed>1.5 and not self.paced then
+        ConsoleRequestBus.Broadcast.ExecuteConsoleCommand("exec @user@/court-pacing.cfg")
+        self.paced=true
+    end
+    local west = self.lane=="west"
+    local sign = west and 1 or -1
+    local outward,turn = west and "Left" or "Right",west and "Right" or "Left"
+    local phase = self.routePhase or 0
+    if phase>=3 and phase<=10 then
+        self.traceSeconds=(self.traceSeconds or 0)+dt
+        self.traceFrames=(self.traceFrames or 0)+1
+        self.traceLongest=math.max(self.traceLongest or 0,dt)
+    end
+    if not west and phase==0 and self.paced and not self.watching then
+        look(156)
+        self.watching=true
+    end
+    if phase==0 and self.elapsed>= (west and 4 or 13) then
+        look(-math.deg(self.yaw))
+        action(outward,true)
+        self.routePhase=1
+    elseif phase==1 and -sign*p.x >= 8.3 then
+        action(outward,false)
+        action("Back",true)
+        self.routePhase=2
+    elseif phase==2 and p.y <= -14 then
+        action("Back",false)
+        look(-sign*110)
+        action("Forward",true)
+        self.routeAt,self.routePhase=self.elapsed,3
+    elseif phase==3 and self.elapsed-self.routeAt>=.13 then
+        tapJump()
+        self.routePhase=4
+    elseif phase==4 and p.z>.20 then
+        action("Forward",false)
+        action(outward,true)
+        self.swept,self.routePhase=0,5
+    elseif phase==5 then
+        local delta=math.min(65*dt,32-self.swept)
+        look(sign*delta)
+        self.swept=self.swept+delta
+        if self.swept>=32 then
+            action(outward,false)
+            self.swept,self.routePhase=0,6
+        end
+    elseif phase==6 then
+        local delta=math.min(190*dt,31-self.swept)
+        look(sign*delta)
+        self.swept=self.swept+delta
+        if v.z<0 and p.z<.53 then
+            Debug.Log(string.format("COURT_BUFFER_PRESS %s %.3f %.3f",self.lane,p.z,v.z))
+            tapJump()
+            self.routePhase=7
+        end
+    elseif phase==7 and v.z>1 and p.z>.18 then
+        action(turn,true)
+        self.swept,self.routePhase=0,8
+    elseif phase==8 then
+        local delta=math.min(80*dt,28-self.swept)
+        look(-sign*delta)
+        self.swept=self.swept+delta
+        if self.swept>=28 then
+            action(turn,false)
+            self.routeAt,self.routePhase=self.elapsed,9
+        end
+    elseif phase==9 and self.elapsed-self.routeAt>.10 then
+        action("Brake",true)
+        self.routePhase=10
+    elseif phase==10 and v.z<=0 and p.z<.07 then
+        action("Brake",false)
+        self.routeAt,self.routePhase=self.elapsed,11
+    elseif phase==11 and self.elapsed-self.routeAt>.5 then
+        Debug.Log(string.format("COURT_STRAFE_FRAMES %s %d %.4f %.4f",
+            self.lane,self.traceFrames,self.traceSeconds,self.traceLongest))
+        Debug.Log("COURT_STRAFE_DONE "..self.lane)
+        self.routePhase=12
+        if west then
+            look(-math.deg(self.yaw))
+            action("Forward",true)
+        end
+    elseif phase==12 and west and p.y >= -8.5 then
+        action("Forward",false)
+        look(120)
+        self.routePhase=13
+    end
+end

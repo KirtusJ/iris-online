@@ -44,3 +44,4 @@ jobs:
           lua5.4 tools/controller.test
           lua5.4 tools/court_body.test
           lua5.4 tools/court_racks.test
+          lua5.4 tools/linked_jumps.test

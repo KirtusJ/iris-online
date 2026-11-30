@@ -28,6 +28,8 @@ Click a client window to control its character with WASD, mouse, Space and Left 
 
 ### Running the court
 
+The linked-jump branch adds a moving turn. After takeoff, release W, press D and sweep the mouse right. A and a leftward sweep mirror it. Release the side key to coast and aim freely. A quick tap of Space as you touch down carries the line into a second jump. The straight launch tops out at 12 m/s. Active air strafing can reach 14.4 m/s. The download above is the earlier rack-pickup build.
+
 WASD starts at **7.5 m/s**. Hold a direction on open ground to build speed at **3.5 m/sÂ²** up to **10.5 m/s**. Press Space on a moving stride to add **1.5 m/s**, up to **12 m/s**. Look around or release the keys in flight to carry that velocity. A fresh direction steers the trajectory. Hold Left Shift to brake. A blocked ground step contributes only the distance the capsule actually covered.
 
 Read the two ends by the broad gate silhouettes. The north gate is violet and the south gate is cobalt. The end walls are a lighter blue-grey than the side walls and baffles. Both stand out against the black floor and distant skyline. Pale lips mark the baffles, central plinth and steps. The floor rails and interval bars show distance changing underfoot. The other player has a narrow crown, a pale shoulder band and a pale outer edge. When the player occupies less than 6% of the view height, the slate centre narrows to give the pale rim more room. Both meshes have the same outer shape, so solid cover hides the parts behind it. Run `iris_captureCourt` in a client console to save the current rendered frame as `court.png` in that client's session directory.
@@ -51,8 +53,10 @@ Prepare each test project in a new directory, then build and package it with the
 ```sh
 python tools/air_scene.py prepare ../court-coast --session
 python tools/air_scene.py prepare ../court-maneuvers --maneuvers
+python tools/air_scene.py prepare ../court-strafes --strafes
 python tools/session.py --package "path/to/coast-package" --motion-check --client-fps 60 24
 python tools/session.py --package "path/to/maneuver-package" --maneuver-check --client-fps 24 60
+python tools/session.py --package "path/to/strafe-package" --strafe-check --client-fps 60 24
 ```
 
 In the coast trial both players turn 90 degrees and release forward in flight. The west lane is open and the east lane ends at the south baffle. In the second trial the west player brakes and the east player presses a new steering direction in the air. The checks report achieved client frame rates, authoritative jump height, input and character-step counts, corrections, and the final separation across server, owner and observer. For the moving-path comparison, each recording is aligned at 25 cm of travel and sampled every 50 ms for 1.5 seconds. This measures trajectory disagreement independently of delivery latency.

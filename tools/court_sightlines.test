@@ -1,0 +1,21 @@
+-- Authority-only practice instrumentation. Trace the other live player's eye
+-- to this player's torso. The result only goes to the server log.
+local advanceCombat=Participant.OnCourtCombatStep
+function Participant:OnCourtCombatStep(index)
+    advanceCombat(self,index)
+    if index%16~=0 or not self.spawn or CourtInputComponentBase.GetHealth(self.entityId)==0 then return end
+    for _,peer in pairs(self.racks.players) do
+        if peer~=self and CourtInputComponentBase.GetHealth(peer.entityId)>0 then
+            local eye=TransformBus.Event.GetWorldTranslation(peer.entityId)+Vector3(0,0,1.6)
+            local p=TransformBus.Event.GetWorldTranslation(self.entityId)
+            local direction=p+Vector3(0,0,1.05)-eye
+            if direction:GetLength()<.01 then return end
+            local finish,target,contact=peer.combat.Trace(peer,eye,direction:GetNormalized())
+            if finish then
+                Debug.Log(string.format("COURT_SIGHT tick=%d seat=%s life=%d x=%.2f y=%.2f first=%s",index,
+                    self.spawn.x<0 and "west" or "east",CourtInputComponentBase.GetLife(self.entityId),
+                    p.x,p.y,target==self and "player" or contact))
+            end
+        end
+    end
+end

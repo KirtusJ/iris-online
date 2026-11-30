@@ -34,6 +34,8 @@ Click a client window to control its character with WASD, mouse, Space and Left 
 
 Prepare a scratch project with `python tools/air_scene.py prepare ../court-mixed --practice --manual-seat east`. Package it and launch with `python tools/session.py --package "path/to/package" --practice-round`. Focus the EAST window. You control its movement, aim, pickups and trigger for the 45-second round. West takes its own actions. Choose `--manual-seat west` to exchange roles. The authority log identifies these as mixed-control sessions even when the manual seat is idle.
 
+Add `--cover-seat west` to let the west opponent break off after its own health or suit HUD reports a hit. It tries to round the south baffle, waits briefly behind it, then returns to the bay to fire again. You can follow it around the end or take a different angle. With two reactive seats, select either one for this behavior. For measurements, add `--observe-cover` when preparing and run `python tools/cover_stats.py path/to/session` after the round. The server records the first surface on the line from the opposing eye to the player's torso. [Baffle playtests](docs/playtests/duels/baffle-practice.md)
+
 ### Verify duel contact
 
 From a checkout, prepare a scratch project with `python tools/air_scene.py prepare ../court-duel --duel`, then build and package it with the Windows package workflow. Run `python tools/session.py --package "path/to/package" --duel-check`. The driver exercises clear air, court geometry, player contact, protection depletion, defeat, respawn and a shot at an opponent behind the south baffle. To test a trade, prepare a second scratch project with `--trade` and run its package with `--trade-check`. The trade driver synchronizes the last two trigger edges.

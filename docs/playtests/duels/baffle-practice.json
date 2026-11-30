@@ -1,0 +1,673 @@
+{
+  "build": "d8367fa767d4e40af741210b2233bb2320ae1192",
+  "controls": "Two independent reactive controllers on a 128 Hz loopback authority with two local Vulkan clients. Each plays 45 s. HUD cues and half-metre self-position only. Fixed bay bearings with jitter; no physical mouse.",
+  "window": "Sightlines cover both living participants every 16 authority ticks, restricted to the inclusive interval between the first and last accepted shots of each round. Pocket samples use target feet within x=[3.25,4.5], y=[-5.75,-4.75]. Decision times use owner elapsed seconds. Combat totals include all accepted shots.",
+  "runs": {
+    "71309-off": {
+      "session": "cover-71309-off-1796042145",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        1260,
+        6900
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 52,
+            "hits": 6,
+            "world_contacts": 46,
+            "clear_misses": 0,
+            "airborne_shots": 9,
+            "airborne_hits": 1,
+            "protection_spent": 0,
+            "health_dealt": 100,
+            "health_lost": 100,
+            "eliminations": 1,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 337
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        },
+        "east": {
+          "combat": {
+            "shots": 53,
+            "hits": 4,
+            "world_contacts": 49,
+            "clear_misses": 0,
+            "airborne_shots": 6,
+            "airborne_hits": 1,
+            "protection_spent": 40,
+            "health_dealt": 100,
+            "health_lost": 100,
+            "eliminations": 1,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 337
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        }
+      },
+      "log_sha256": {
+        "server": "f8c6b1776a21ed295e7985b8a135b55d612d65c86e98a7277bcf0f25744ae7b5",
+        "west": "58cd1cc6cd43413edbee35df860ce5a88e14fc6b647a33f0927d628fafab5cbf",
+        "east": "942544e5c4dadf878b2a449db27466a6e7d2cfdfd475822fd4f10f1977bf5c7d"
+      }
+    },
+    "71309-west": {
+      "session": "cover-71309-west-1796042216",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        1209,
+        6953
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 38,
+            "hits": 3,
+            "world_contacts": 35,
+            "clear_misses": 0,
+            "airborne_shots": 6,
+            "airborne_hits": 0,
+            "protection_spent": 0,
+            "health_dealt": 35,
+            "health_lost": 175,
+            "eliminations": 0,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 283,
+            "South approach baffle": 60
+          },
+          "pocket_first_contacts": {
+            "South approach baffle": 30
+          },
+          "decisions": [
+            {
+              "life": "1",
+              "t": "10.771",
+              "x": "-3.5",
+              "y": "-8.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "13.400",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "14.503",
+              "x": "4.0",
+              "y": "-5.5",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "15.748",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "20.766",
+              "x": "-2.0",
+              "y": "-8.0",
+              "state": "leave"
+            },
+            {
+              "life": "2",
+              "t": "23.732",
+              "x": "-2.0",
+              "y": "-8.0",
+              "state": "leave"
+            },
+            {
+              "life": "2",
+              "t": "25.043",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "2",
+              "t": "26.147",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            },
+            {
+              "life": "2",
+              "t": "27.537",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "2",
+              "t": "39.098",
+              "x": "-2.5",
+              "y": "-7.5",
+              "state": "leave"
+            },
+            {
+              "life": "2",
+              "t": "40.465",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "shelter"
+            },
+            {
+              "life": "2",
+              "t": "41.585",
+              "x": "4.0",
+              "y": "-5.5",
+              "state": "return"
+            },
+            {
+              "life": "2",
+              "t": "42.642",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            }
+          ]
+        },
+        "east": {
+          "combat": {
+            "shots": 56,
+            "hits": 7,
+            "world_contacts": 49,
+            "clear_misses": 0,
+            "airborne_shots": 7,
+            "airborne_hits": 0,
+            "protection_spent": 40,
+            "health_dealt": 175,
+            "health_lost": 35,
+            "eliminations": 1,
+            "deaths": 0
+          },
+          "first_contacts": {
+            "player": 283,
+            "South approach baffle": 60
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        }
+      },
+      "log_sha256": {
+        "server": "77ed93fff48d1a7b0ac54ebba166a57f036fbdca9821148b5d41315fa2f21811",
+        "west": "23ded4fc5fd0652091a770bc6c91c8d1884b3c7e7a4701c7d6cdf29c1e5456ef",
+        "east": "051dbd01184d660c5475d653f48c8e5aa81de787e6dc1141005c6a4182de39fb"
+      }
+    },
+    "71309-east": {
+      "session": "cover-71309-east-1796042281",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        1196,
+        6995
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 51,
+            "hits": 3,
+            "world_contacts": 48,
+            "clear_misses": 0,
+            "airborne_shots": 9,
+            "airborne_hits": 1,
+            "protection_spent": 40,
+            "health_dealt": 35,
+            "health_lost": 160,
+            "eliminations": 0,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 321,
+            "South approach baffle": 26
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        },
+        "east": {
+          "combat": {
+            "shots": 45,
+            "hits": 8,
+            "world_contacts": 37,
+            "clear_misses": 0,
+            "airborne_shots": 4,
+            "airborne_hits": 1,
+            "protection_spent": 40,
+            "health_dealt": 160,
+            "health_lost": 35,
+            "eliminations": 1,
+            "deaths": 0
+          },
+          "first_contacts": {
+            "player": 321,
+            "South approach baffle": 26
+          },
+          "pocket_first_contacts": {
+            "South approach baffle": 20
+          },
+          "decisions": [
+            {
+              "life": "1",
+              "t": "29.045",
+              "x": "3.5",
+              "y": "-7.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "31.302",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "32.405",
+              "x": "4.0",
+              "y": "-5.5",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "33.570",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "42.539",
+              "x": "3.5",
+              "y": "-7.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "44.100",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "45.210",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "46.437",
+              "x": "0.0",
+              "y": "-8.5",
+              "state": "reengage"
+            }
+          ]
+        }
+      },
+      "log_sha256": {
+        "server": "7478f8500fe22920426f7a5cff6b5908e9d9f09f737eaf63a5f8f9c2e88c74a6",
+        "west": "d323142f1144d5303bc86b1864a2c1b9302845b18babbe52bb0923d8b2177385",
+        "east": "439222d9498a62fd11ca9648e7793b48ad3b1c407b09492f8a867e558d15aa90"
+      }
+    },
+    "17317-east": {
+      "session": "cover-17317-east-1796042358",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        1230,
+        6918
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 50,
+            "hits": 3,
+            "world_contacts": 47,
+            "clear_misses": 0,
+            "airborne_shots": 3,
+            "airborne_hits": 0,
+            "protection_spent": 80,
+            "health_dealt": 75,
+            "health_lost": 185,
+            "eliminations": 0,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 312,
+            "South approach baffle": 28
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        },
+        "east": {
+          "combat": {
+            "shots": 45,
+            "hits": 11,
+            "world_contacts": 34,
+            "clear_misses": 0,
+            "airborne_shots": 4,
+            "airborne_hits": 0,
+            "protection_spent": 0,
+            "health_dealt": 185,
+            "health_lost": 75,
+            "eliminations": 1,
+            "deaths": 0
+          },
+          "first_contacts": {
+            "player": 313,
+            "South approach baffle": 27
+          },
+          "pocket_first_contacts": {
+            "South approach baffle": 21
+          },
+          "decisions": [
+            {
+              "life": "1",
+              "t": "33.750",
+              "x": "3.5",
+              "y": "-8.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "35.446",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "36.574",
+              "x": "4.0",
+              "y": "-5.5",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "37.628",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "40.824",
+              "x": "2.5",
+              "y": "-7.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "42.299",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "43.406",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "44.603",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            }
+          ]
+        }
+      },
+      "log_sha256": {
+        "server": "d9c3ae2abbb319e9d534e86f3b612704093dbe04e55fdfbe79c8c41fb3969f0e",
+        "west": "ca3b883c318c93975844c01beb90863b8ce25f5e350ed1bd202ebad530982a01",
+        "east": "72f2200d26b7ea861bb4231b055a7c656100cf89fec29cb1399c08a35363428b"
+      }
+    },
+    "17317-west": {
+      "session": "cover-17317-west-1796050750",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        918,
+        6598
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 37,
+            "hits": 7,
+            "world_contacts": 30,
+            "clear_misses": 0,
+            "airborne_shots": 1,
+            "airborne_hits": 0,
+            "protection_spent": 40,
+            "health_dealt": 175,
+            "health_lost": 60,
+            "eliminations": 1,
+            "deaths": 0
+          },
+          "first_contacts": {
+            "player": 253,
+            "South approach baffle": 84,
+            "South portal east": 2
+          },
+          "pocket_first_contacts": {
+            "South approach baffle": 43
+          },
+          "decisions": [
+            {
+              "life": "1",
+              "t": "6.472",
+              "x": "-2.5",
+              "y": "-8.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "7.813",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "8.919",
+              "x": "3.5",
+              "y": "-5.5",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "9.861",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "15.420",
+              "x": "-3.0",
+              "y": "-8.0",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "16.871",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "17.975",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "18.887",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "25.448",
+              "x": "-2.5",
+              "y": "-8.0",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "26.702",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "27.808",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            },
+            {
+              "life": "1",
+              "t": "28.846",
+              "x": "0.0",
+              "y": "-8.0",
+              "state": "reengage"
+            },
+            {
+              "life": "1",
+              "t": "45.210",
+              "x": "-3.0",
+              "y": "-8.5",
+              "state": "leave"
+            },
+            {
+              "life": "1",
+              "t": "46.570",
+              "x": "3.5",
+              "y": "-5.0",
+              "state": "shelter"
+            },
+            {
+              "life": "1",
+              "t": "47.674",
+              "x": "4.0",
+              "y": "-5.0",
+              "state": "return"
+            }
+          ]
+        },
+        "east": {
+          "combat": {
+            "shots": 50,
+            "hits": 4,
+            "world_contacts": 46,
+            "clear_misses": 0,
+            "airborne_shots": 4,
+            "airborne_hits": 0,
+            "protection_spent": 0,
+            "health_dealt": 60,
+            "health_lost": 175,
+            "eliminations": 0,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 253,
+            "South approach baffle": 84,
+            "South portal east": 2
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        }
+      },
+      "log_sha256": {
+        "server": "3d8e0ffb5db1b069bd77ed73f08d947e0982c81eb8a1ecb611e702000a937fbe",
+        "west": "5ae5cb652bfa0ab9965ee931efb070e75052ee27e748ecf5ef3843db8f72e7fb",
+        "east": "2c33f2becbfcb605e9b28b9426cd066b9ddff60eaea65a90f5a7754246c46507"
+      }
+    },
+    "17317-off": {
+      "session": "cover-17317-off-1796050808",
+      "kind": "reactive",
+      "rules": null,
+      "shot_ticks": [
+        913,
+        6560
+      ],
+      "seats": {
+        "west": {
+          "combat": {
+            "shots": 50,
+            "hits": 1,
+            "world_contacts": 49,
+            "clear_misses": 0,
+            "airborne_shots": 3,
+            "airborne_hits": 0,
+            "protection_spent": 40,
+            "health_dealt": 25,
+            "health_lost": 125,
+            "eliminations": 0,
+            "deaths": 1
+          },
+          "first_contacts": {
+            "player": 337
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        },
+        "east": {
+          "combat": {
+            "shots": 52,
+            "hits": 7,
+            "world_contacts": 45,
+            "clear_misses": 0,
+            "airborne_shots": 3,
+            "airborne_hits": 0,
+            "protection_spent": 0,
+            "health_dealt": 125,
+            "health_lost": 25,
+            "eliminations": 1,
+            "deaths": 0
+          },
+          "first_contacts": {
+            "player": 337
+          },
+          "pocket_first_contacts": {},
+          "decisions": []
+        }
+      },
+      "log_sha256": {
+        "server": "75ef10bbf709711806414b39382ae3cb26d354f6d82df177f9386f3f9b69c613",
+        "west": "e7a799f86bdeafad0c79b3647e803e7c404234707566a5bde61cbdfcc2c5a16f",
+        "east": "5c41d5a5dee4a9088cd269c1243538637abb458c65af8e455b1f90fcaa4f973a"
+      }
+    }
+  }
+}

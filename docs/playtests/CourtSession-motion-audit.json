@@ -1,0 +1,122 @@
+{
+  "verifier_revision": "029bc9d0c92e92574f8e78117c50bc6b34023ccc",
+  "windows_package_revision": "496a7e7d6e8fad3de8504d3661c90b483d3696f6",
+  "package_sha256": "3b1f7939017cd729e424e73a5176c41b016e6aa4fdb0bcc7725a3935edd580aa",
+  "method": "Dedicated local server and two Windows Vulkan clients. A copy of the package loaded the instrumented participant from tools/session_motion.test. Scripted inputs drove the physics scene. Each run passed the full motion checker and disconnect check.",
+  "trials": {
+    "coast": {
+      "take": "coast-1796022018",
+      "client_fps_requested": [
+        60,
+        24
+      ],
+      "players": {
+        "west": {
+          "vertical_jump": {
+            "authority": {
+              "samples": 14,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 72,
+              "landing_m": 0.061
+            },
+            "owner": {
+              "samples": 15,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 64,
+              "landing_m": 0.017
+            },
+            "proxy": {
+              "samples": 13,
+              "apex_m": 1.231,
+              "largest_sample_gap_ms": 80,
+              "landing_m": -0.0
+            }
+          },
+          "forward_displacement_m": 12.419,
+          "final_pose_agreement_m": 0.0
+        },
+        "east": {
+          "vertical_jump": {
+            "authority": {
+              "samples": 15,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 81,
+              "landing_m": -0.0
+            },
+            "owner": {
+              "samples": 12,
+              "apex_m": 1.225,
+              "largest_sample_gap_ms": 80,
+              "landing_m": -0.0
+            },
+            "proxy": {
+              "samples": 15,
+              "apex_m": 1.226,
+              "largest_sample_gap_ms": 64,
+              "landing_m": -0.0
+            }
+          },
+          "forward_displacement_m": 0.83,
+          "final_pose_agreement_m": 0.095
+        }
+      }
+    },
+    "maneuver": {
+      "take": "maneuver-1796022902",
+      "client_fps_requested": [
+        24,
+        60
+      ],
+      "players": {
+        "west": {
+          "vertical_jump": {
+            "authority": {
+              "samples": 15,
+              "apex_m": 1.231,
+              "largest_sample_gap_ms": 74,
+              "landing_m": -0.0
+            },
+            "owner": {
+              "samples": 12,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 80,
+              "landing_m": -0.0
+            },
+            "proxy": {
+              "samples": 15,
+              "apex_m": 1.228,
+              "largest_sample_gap_ms": 64,
+              "landing_m": 0.052
+            }
+          },
+          "forward_displacement_m": 7.037,
+          "final_pose_agreement_m": 0.0
+        },
+        "east": {
+          "vertical_jump": {
+            "authority": {
+              "samples": 14,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 71,
+              "landing_m": -0.0
+            },
+            "owner": {
+              "samples": 15,
+              "apex_m": 1.233,
+              "largest_sample_gap_ms": 64,
+              "landing_m": 0.017
+            },
+            "proxy": {
+              "samples": 12,
+              "apex_m": 1.23,
+              "largest_sample_gap_ms": 81,
+              "landing_m": -0.0
+            }
+          },
+          "forward_displacement_m": 1.632,
+          "final_pose_agreement_m": 0.0
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,10 @@ local Participant = { Properties = {} }
 local runSpeed, maxRunSpeed, runAcceleration = 7.5, 10.5, 3.5
 local runningJumpGain, maxCarrySpeed = 1.5, 12
 
+-- Keep camera-relative equipment inside the capsule at contact. Scaling every
+-- offset about the eye preserves its projected outline, including bob and kick.
+local equipmentScale = 0.27
+
 -- Camera-local tip midway between the two rails in CourtSession.
 local function lineMuzzle(eye, yaw, pitch)
     local c, s = math.cos(yaw), math.sin(yaw)
@@ -9,7 +13,7 @@ local function lineMuzzle(eye, yaw, pitch)
     local right = Vector3(c, s, 0)
     local forward = Vector3(-s*cp, c*cp, sp)
     local up = Vector3(s*sp, -c*sp, cp)
-    return eye + right*0.220 + forward*0.917 - up*0.125
+    return eye + (right*0.220 + forward*0.917 - up*0.125)*equipmentScale
 end
 
 function Participant:OnActivate()
@@ -53,9 +57,15 @@ function Participant:FollowOwner(position, dt)
             if not self.equipment then
                 local children = TransformBus.Event.GetChildren(camera)
                 self.equipment = children[1]
+                if self.equipment then
+                    self.equipmentCamera = camera
+                    self.originalNear = CameraRequestBus.Event.GetNearClipDistance(camera)
+                    CameraRequestBus.Event.SetNearClipDistance(camera, self.originalNear*equipmentScale)
+                    TransformBus.Event.SetLocalUniformScale(self.equipment, equipmentScale)
+                end
             end
             if self.equipment then
-                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(p, grounded, dt))
+                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(p, grounded, dt)*equipmentScale)
             end
         end
         if position then return TransformBus.Event.GetWorldTranslation(camera) end
@@ -240,7 +250,11 @@ end
 
 function Participant:OnDeactivate()
     if self.body then self.body:Release() end
-    if self.equipment then TransformBus.Event.SetLocalTranslation(self.equipment, Vector3(0,0,0)) end
+    if self.equipment then
+        TransformBus.Event.SetLocalTranslation(self.equipment, Vector3(0,0,0))
+        TransformBus.Event.SetLocalUniformScale(self.equipment, 1)
+        CameraRequestBus.Event.SetNearClipDistance(self.equipmentCamera, self.originalNear)
+    end
     if self.clock then self.clock:Disconnect() end
     self.tick:Disconnect()
     self.network:Disconnect()

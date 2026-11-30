@@ -2,7 +2,7 @@
 
 A multiplayer first-person movement prototype. Take opposite ends of CourtSession, build speed along the galleries and track the other player through the gates. A dedicated server runs the court at 128 Hz.
 
-[Download CourtSession for Windows x64](https://github.com/KirtusJ/iris-online/releases/tag/playtest-courtsession-2026-11-29) · [Playtest films and measurements](docs/playtests/README.md) · [Design library](#design-library) · [Iris](https://github.com/KirtusJ/iris-fps)
+[Download CourtSession for Windows x64](https://github.com/KirtusJ/iris-online/releases/tag/playtest-courtsession-2026-11-30) · [Playtest films and measurements](docs/playtests/README.md) · [Design library](#design-library) · [Iris](https://github.com/KirtusJ/iris-fps)
 
 ## CourtSession
 

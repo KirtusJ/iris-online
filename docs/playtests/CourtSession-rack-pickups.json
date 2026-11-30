@@ -1,0 +1,33 @@
+{
+  "build": "55c8d717dfdb492945f00e14db1df54d62dc2003",
+  "windows_package_run": 46379733082,
+  "session": "racks-live-1796029010",
+  "client_frame_limits_hz": [
+    60,
+    24
+  ],
+  "tested": [
+    "West and east spawned unarmed, collected separate railguns and saw both displays empty.",
+    "Disconnect restocked the departing player's rack. Each replacement started unarmed at its own vacated spawn on the first recorded sample.",
+    "The authority, owner and observer recorded a full vertical jump for each lane."
+  ],
+  "authority_apex_m": {
+    "west": 1.228,
+    "east": 1.233
+  },
+  "largest_jump_sample_gap_ms": 80,
+  "contention": {
+    "session": "contest-live-1796028995",
+    "result": "East approached the occupied west rack, remained unarmed, then crossed back and claimed the east rack."
+  },
+  "opening_frame_ms": {
+    "session": "racks-live-1796029010",
+    "west": 118.14,
+    "east": 46.856
+  },
+  "earlier_failed_trial": {
+    "session": "racks-live-1796028352",
+    "west_opening_frame_ms": 280.881,
+    "cause": "Undetermined."
+  }
+}

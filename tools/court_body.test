@@ -1,5 +1,7 @@
 -- Feed four predicted moves in one render frame, then three frames with no position change.
 local Body = dofile("Scripts/irisbody.lua")
+local grip = dofile("Scripts/railpose.lua").new()
+function Vector3(x,y,z) return {x=x, y=y, z=z} end
 local vector = {__sub=function(a,b) return {x=a.x-b.x, y=a.y-b.y} end}
 local function point(y) return setmetatable({x=0, y=y, z=0}, vector) end
 local function ignore() end
@@ -13,7 +15,9 @@ for frame=1,120 do
     if frame%4 == 0 then y = y + 4*dt*10.5 end
     local before = body.stride
     body:Step(point(y), 0, true, dt)
+    local offset = grip:Step(body, true, dt)
     if frame>30 then
+        assert(math.abs(offset.x - 0.006*math.sin(body.stride)*body.swing)<1e-7, "Equipment lost the body's stride")
         assert(body.swing>0.98, "A batch of predicted moves interrupted the grounded stride")
         local advance = (body.stride-before)%(2*math.pi)
         assert(advance>0 and advance<0.26, "Stride cadence jumped between render frames")
@@ -21,6 +25,9 @@ for frame=1,120 do
 end
 for _=1,45 do body:Step(point(y),0,true,dt) end
 assert(body.swing<0.01, "Stationary feet kept cycling")
+assert(math.abs(grip:Step(body,true,dt).x)<0.00006, "A blocked stride kept moving the equipment")
+grip:Fire()
+assert(grip:Step(nil,false,dt).y<0, "Recoil must work before the body rig is ready")
 for _=1,30 do body:Step(point(y),0,false,dt) end
 assert(body.tuck>0.99 and body.swing<0.01)
 body:Step(point(y+8),0,true,dt)

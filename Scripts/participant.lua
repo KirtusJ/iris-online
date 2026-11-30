@@ -65,7 +65,7 @@ function Participant:FollowOwner(position, dt)
                 end
             end
             if self.equipment then
-                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(p, grounded, dt)*equipmentScale)
+                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(self.body, grounded, dt)*equipmentScale)
             end
         end
         if position then return TransformBus.Event.GetWorldTranslation(camera) end

@@ -1,0 +1,45 @@
+{
+  "method": "Two Windows Vulkan clients and a dedicated server on the packaged CourtSession layout. During the normal maneuver trial, the test sampled the actual camera-local equipment position after each presentation update while the character was grounded and its stride weight exceeded 0.50. Expected lateral offset uses the measured leg phase and weight. Millimetres are in camera-local game space.",
+  "runtime_revision": "496a7e7d6e8fad3de8504d3661c90b483d3696f6",
+  "client_fps_requested": {
+    "west": 60,
+    "east": 24
+  },
+  "runs": {
+    "before": {
+      "take": "before-court-1796025154",
+      "players": {
+        "west": {
+          "samples": 38,
+          "lateral_span_mm": 1.3237,
+          "stride_rms_error_mm": 0.833,
+          "stride_peak_error_mm": 1.4248
+        },
+        "east": {
+          "samples": 9,
+          "lateral_span_mm": 2.6882,
+          "stride_rms_error_mm": 1.1613,
+          "stride_peak_error_mm": 1.9956
+        }
+      }
+    },
+    "after": {
+      "take": "after-court-1796025273",
+      "players": {
+        "west": {
+          "samples": 38,
+          "lateral_span_mm": 3.0637,
+          "stride_rms_error_mm": 0.0,
+          "stride_peak_error_mm": 0.0
+        },
+        "east": {
+          "samples": 9,
+          "lateral_span_mm": 2.9657,
+          "stride_rms_error_mm": 0.0,
+          "stride_peak_error_mm": 0.0
+        }
+      }
+    }
+  },
+  "observation": "An earlier control run stopped when the east client recorded a 295 ms frame before the first jump. It is excluded from the stride comparison. Its cause is undetermined."
+}

@@ -1,6 +1,8 @@
 local Participant = { Properties = {} }
 local runSpeed, maxRunSpeed, runAcceleration = 7.5, 10.5, 3.5
 local runningJumpGain, maxCarrySpeed = 1.5, 12
+local strafeLimit, sideComponentLimit = 14.4, 3.6
+local jumpWindowTicks = 15
 
 -- Keep camera-relative equipment inside the capsule at contact. Scaling every
 -- offset about the eye preserves its projected outline, including bob and kick.
@@ -231,6 +233,9 @@ function Participant:ApplyStep(command, dt)
     state.SetLastSteer(id,command.steer)
     state.SetLastJump(id,command.jump)
     local grounded = CharacterGameplayRequestBus.Event.IsOnGround(id) and v.z <= 0
+    local buffer = freshJump and jumpWindowTicks or state.GetJumpBufferTicks(id)
+    local landing = state.GetLandingTicks(id)
+    if grounded and v.z < 0 then landing = jumpWindowTicks end
     local steering = state.GetSteering(id)
     local heading = state.GetHeading(id)
     if freshSteer then heading=command.steerYaw; steering=true end
@@ -238,24 +243,44 @@ function Participant:ApplyStep(command, dt)
     if grounded or brake or (forward==0 and right==0) then steering=false end
     state.SetHeading(id,heading)
     state.SetSteering(id,steering)
-    local yaw = grounded and command.yaw or heading
+    local sideStrafe = not grounded and steering and forward == 0 and right ~= 0
+    local yaw = (grounded or sideStrafe) and command.yaw or heading
     local length = math.max(1, math.sqrt(forward*forward + right*right))
     local dirX = (right*math.cos(yaw)-forward*math.sin(yaw))/length
     local dirY = (forward*math.cos(yaw)+right*math.sin(yaw))/length
     local x,y,z=v.x,v.y,v.z
-    local before
+    local before = TransformBus.Event.GetWorldTranslation(id)
     if grounded then
-        before = TransformBus.Event.GetWorldTranslation(id)
+        local jumping = buffer > 0
         local along = x*dirX + y*dirY
+        local carry = math.sqrt(x*x+y*y)
         local speed = math.max(runSpeed, math.min(maxRunSpeed, along + runAcceleration*dt))
-        if freshJump and along >= runSpeed-0.05 and not brake then
-            speed = math.min(maxCarrySpeed, speed + runningJumpGain)
+        if landing>0 and carry>=runSpeed-.05 and along>=-.15*carry and not brake then
+            speed = math.min(strafeLimit, carry)
+            if jumping and along>=.85*carry then
+                speed = math.max(speed,math.min(maxCarrySpeed,carry+runningJumpGain))
+            end
+            x,y = x*speed/carry,y*speed/carry
+        else
+            landing = 0
+            if jumping and along>=runSpeed-.05 and not brake then
+                speed = math.min(maxCarrySpeed,speed+runningJumpGain)
+            end
+            x,y = dirX*speed,dirY*speed
         end
-        x,y,z=dirX*speed,dirY*speed,freshJump and 5.6 or 0
+        z = jumping and 5.6 or 0
+        if jumping then buffer,landing = 0,0 end
     else
+        landing = 0
         z=z-13*dt
-        if brake or steering then
-            local speed = math.max(runSpeed, math.min(maxCarrySpeed, math.sqrt(x*x+y*y)))
+        if sideStrafe then
+            local component = x*dirX+y*dirY
+            local impulse = math.max(0, math.min(15*dt,sideComponentLimit-component))
+            x,y = x+dirX*impulse,y+dirY*impulse
+            local speed = math.sqrt(x*x+y*y)
+            if speed>strafeLimit then x,y=x*strafeLimit/speed,y*strafeLimit/speed end
+        elseif brake or steering then
+            local speed = math.max(runSpeed, math.min(strafeLimit, math.sqrt(x*x+y*y)))
             local targetX,targetY=dirX*speed,dirY*speed
             if brake then targetX,targetY=0,0 end
             local dx,dy=targetX-x,targetY-y
@@ -267,13 +292,11 @@ function Participant:ApplyStep(command, dt)
     end
     local velocity=Vector3(x,y,z)
     NetworkCharacterRequestBus.Event.TryMoveWithVelocity(id,velocity,dt)
-    if before then
-        -- Build launch speed from distance actually gained, including a
-        -- slide along an obstacle. Pushing into a wall cannot bank a boost.
-        local actual = (TransformBus.Event.GetWorldTranslation(id) - before) / dt
-        velocity = Vector3(actual.x, actual.y, z)
-    end
-    state.SetVelocity(id,velocity)
+    -- Carry the displacement PhysX allowed, including slides past a baffle.
+    local actual = (TransformBus.Event.GetWorldTranslation(id) - before) / dt
+    state.SetVelocity(id,Vector3(actual.x,actual.y,z))
+    state.SetJumpBufferTicks(id,math.max(0,buffer-1))
+    state.SetLandingTicks(id,math.max(0,landing-1))
 end
 
 function Participant:OnDeactivate()

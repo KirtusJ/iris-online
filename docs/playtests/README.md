@@ -1,6 +1,6 @@
 # CourtSession playtest archive
 
-The [first duel playtest](duel-testing.md) defines how health, full-suit protection and free-play outcomes will be measured.
+The paired duel tests cover full-suit protection, cover, trades and respawn. Four reactive rounds include every accepted shot and both players’ outcomes. [Duel measurements](duel-testing.md) · [Practice data](duels/practice.json)
 
 The November 28 practice baseline follows eight rounds on the back line and in the galleries. Open `practice/Court practice.csv` in the fixtures archive for the 16 original seat records. Each take ID names a compressed movement trace. The reading guide explains the two opening shots, visibility flags and simulated mouse sensitivity.
 

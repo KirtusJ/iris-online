@@ -1,0 +1,92 @@
+{
+  "build": {
+    "repo": "iris-online",
+    "revision": "d8367fa767d4e40af741210b2233bb2320ae1192",
+    "run": 46407933809,
+    "artifact": 15373802850,
+    "sha256": "sha256:0f6b1b0c88a44e444bb01a778281860c287771582b21ae11d5edafcca4ad162e",
+    "bytes": 561324550
+  },
+  "scope": "Scripted contact and same-step trade fixtures, dedicated authority and two local Vulkan clients.",
+  "contact": {
+    "run": "authored-duel-1796038174",
+    "logs_sha256": {
+      "server": "283c8393edfe6d1e46f3de0e0d0d63862c189990da17f0422c17499575f462c1",
+      "one": "cb322a63f53675e755425029f6cc052c811e3c833379514f80c1599f81da3061",
+      "two": "602548ac685b99203532b4c4f2c70f0b72f19de5169e056956e1ed77c3eb98db"
+    },
+    "accepted_shots": [
+      "tick=956 id=[2814658945740] life=1 shot=1 target=- target_life=0 contact=clear absorbed=0 lost=0 hp=0 protection=0 speed=0.00 airborne=0 result=0",
+      "tick=1067 id=[2814658945740] life=1 shot=2 target=- target_life=0 contact=Court floor absorbed=0 lost=0 hp=0 protection=0 speed=0.00 airborne=0 result=1",
+      "tick=1172 id=[2814658945740] life=1 shot=3 target=[2818953913036] target_life=1 contact=capsule absorbed=0 lost=25 hp=75 protection=0 speed=0.00 airborne=0 result=3",
+      "tick=1285 id=[2814658945740] life=1 shot=4 target=[2818953913036] target_life=1 contact=Helmet absorbed=25 lost=0 hp=75 protection=15 speed=0.00 airborne=0 result=2",
+      "tick=1393 id=[2814658945740] life=1 shot=5 target=[2818953913036] target_life=1 contact=Helmet absorbed=15 lost=10 hp=65 protection=0 speed=0.00 airborne=0 result=3",
+      "tick=1506 id=[2814658945740] life=1 shot=6 target=[2818953913036] target_life=1 contact=Helmet absorbed=0 lost=25 hp=40 protection=0 speed=0.00 airborne=0 result=3",
+      "tick=1614 id=[2814658945740] life=1 shot=7 target=[2818953913036] target_life=1 contact=Helmet absorbed=0 lost=25 hp=15 protection=0 speed=0.00 airborne=0 result=3",
+      "tick=1723 id=[2814658945740] life=1 shot=8 target=[2818953913036] target_life=1 contact=Helmet absorbed=0 lost=15 hp=0 protection=0 speed=0.00 airborne=0 result=4",
+      "tick=2274 id=[2814658945740] life=1 shot=9 target=- target_life=0 contact=South approach baffle absorbed=0 lost=0 hp=0 protection=0 speed=0.00 airborne=0 result=1"
+    ],
+    "observed_east_states": [
+      "1 100 0 0 0 2.00 -8.00",
+      "1 75 0 0 0 2.00 -8.00",
+      "1 75 40 2 0 3.98 -8.00",
+      "1 75 15 2 0 3.98 -8.00",
+      "1 65 0 2 0 3.98 -8.00",
+      "1 40 0 2 0 3.98 -8.00",
+      "1 15 0 2 0 3.98 -8.00",
+      "1 0 0 2 0 3.98 -8.00",
+      "2 100 0 0 0 2.00 -8.00"
+    ],
+    "state_columns": [
+      "life",
+      "hp",
+      "protection",
+      "suit station",
+      "rail station",
+      "x",
+      "y"
+    ],
+    "endpoint_max_distance_m_at_log_precision": 0
+  },
+  "trade": {
+    "run": "authored-trade-1796038201",
+    "logs_sha256": {
+      "server": "cc1073ab967d0519dad705f8aad1dbb4da8dad282406185e917099fb63d04b53",
+      "one": "c5f17190fa931a3532a1a3e3745294da444530918c645f5b0890184ae8ca927c",
+      "two": "e92e1f5f15bf193b367c6b6064e0f85c5831c9df5928324326a240006205bff4"
+    },
+    "lethal_ticks": [
+      1313,
+      1313
+    ]
+  },
+  "movement_regression": {
+    "run": "authored-strafes-1796038353",
+    "authority_takeoff_m_s": {
+      "west": 10.53,
+      "east": 10.33
+    },
+    "observed_air_strafe_gain_m_s": 1.06,
+    "worst_aligned_owner_position_difference_m": 0.703
+  },
+  "uninstrumented_preview": {
+    "run": "preview-contact-d8367fa-1796038397",
+    "replaced_seats": [
+      "east",
+      "west"
+    ],
+    "first_owner_positions_m": [
+      [
+        2,
+        -8,
+        0.1
+      ],
+      [
+        -2,
+        -8,
+        0.1
+      ]
+    ],
+    "build_revision": "d8367fa767d4e40af741210b2233bb2320ae1192"
+  }
+}

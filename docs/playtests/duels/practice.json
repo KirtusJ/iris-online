@@ -1,0 +1,188 @@
+{
+  "engine": "O3DE 26.10 / Windows / Vulkan clients / dedicated 128 Hz server",
+  "input": "Independent Lua action controllers; yaw and pitch 0.0025 radians per input unit. No physical mouse DPI.",
+  "navigation": "Initial navigation used time estimates. Revised and authored runs use the same half-metre self-position readout shown in the client. Aiming uses chosen bay bearings. No opponent position, pixel targeting or prescribed outcomes.",
+  "interpretation": "Accepted shots only. World contacts include misses ending on the far wall. Each life is scoped to its seat and run. These are local two-client practice measurements.",
+  "runs": [
+    {
+      "run": "contact-practice-1796037727",
+      "shots": "initial-navigation.jsonl",
+      "seeds": {
+        "west": 26449,
+        "east": 87519
+      },
+      "seconds_per_seat": 45,
+      "collision_filter": "applied in the instrumented session",
+      "hashes": {
+        "server": "d4833d1ffab6a7c603130574bfbbb777a60ae7e22cccf6a20faf2120ddaeab62",
+        "west": "a61032bed2e210861f21eb55b0ab8110a1876f5b12dbfc690b9ec9a4dcd2c2f2",
+        "east": "4db11721bee85383c5762e039bd20c22ccd127df0992cd1bc4b0126898afad30"
+      },
+      "session_kind": "reactive",
+      "accepted_shots": 110,
+      "players": {
+        "west": {
+          "shots": 57,
+          "hits": 0,
+          "world_contacts": 57,
+          "clear_misses": 0,
+          "airborne_shots": 20,
+          "airborne_hits": 0,
+          "protection_spent": 0,
+          "health_dealt": 0,
+          "health_lost": 0,
+          "eliminations": 0,
+          "deaths": 0
+        },
+        "east": {
+          "shots": 53,
+          "hits": 0,
+          "world_contacts": 53,
+          "clear_misses": 0,
+          "airborne_shots": 16,
+          "airborne_hits": 0,
+          "protection_spent": 0,
+          "health_dealt": 0,
+          "health_lost": 0,
+          "eliminations": 0,
+          "deaths": 0
+        }
+      }
+    },
+    {
+      "run": "contact-practice-1796037860",
+      "shots": "revised-navigation.jsonl",
+      "seeds": {
+        "west": 26449,
+        "east": 87519
+      },
+      "seconds_per_seat": 45,
+      "collision_filter": "applied in the instrumented session",
+      "hashes": {
+        "server": "6218d8f600759cc76338d4cba73b582a22690516de051438cfd47cfe26bbfcae",
+        "west": "628f9275a1d6b389c95268bfe2da0f4665e4db45024ce645aa0e7f5242171ad8",
+        "east": "97e35acb20843b92fa65ae268083686cc5864b70360e22e45092466f71aeb135"
+      },
+      "session_kind": "reactive",
+      "accepted_shots": 100,
+      "players": {
+        "west": {
+          "shots": 54,
+          "hits": 11,
+          "world_contacts": 43,
+          "clear_misses": 0,
+          "airborne_shots": 3,
+          "airborne_hits": 0,
+          "protection_spent": 40,
+          "health_dealt": 275,
+          "health_lost": 100,
+          "eliminations": 2,
+          "deaths": 1
+        },
+        "east": {
+          "shots": 46,
+          "hits": 6,
+          "world_contacts": 40,
+          "clear_misses": 0,
+          "airborne_shots": 5,
+          "airborne_hits": 0,
+          "protection_spent": 0,
+          "health_dealt": 100,
+          "health_lost": 275,
+          "eliminations": 1,
+          "deaths": 2
+        }
+      }
+    },
+    {
+      "run": "authored-practice-1796038223",
+      "shots": "authored-practice-1.jsonl",
+      "seeds": {
+        "west": 26449,
+        "east": 87519
+      },
+      "seconds_per_seat": 45,
+      "collision_filter": "authored player prefab",
+      "hashes": {
+        "server": "574436067caf90abfb4e8efdbdd0e7b9792ee64e8af566fbf9353ca0d19dec6e",
+        "west": "522512b7aa40e42e1b345be6a25cae7f0eab15bd28dd38cc371e820528e1521c",
+        "east": "a5a05208e6891940336e6f909ff177ef3c50ef986978788c184a37b5b9002b78"
+      },
+      "session_kind": "reactive",
+      "accepted_shots": 97,
+      "players": {
+        "west": {
+          "shots": 51,
+          "hits": 12,
+          "world_contacts": 39,
+          "clear_misses": 0,
+          "airborne_shots": 5,
+          "airborne_hits": 0,
+          "protection_spent": 65,
+          "health_dealt": 260,
+          "health_lost": 100,
+          "eliminations": 2,
+          "deaths": 1
+        },
+        "east": {
+          "shots": 46,
+          "hits": 7,
+          "world_contacts": 39,
+          "clear_misses": 0,
+          "airborne_shots": 5,
+          "airborne_hits": 0,
+          "protection_spent": 40,
+          "health_dealt": 100,
+          "health_lost": 260,
+          "eliminations": 1,
+          "deaths": 2
+        }
+      }
+    },
+    {
+      "run": "authored-practice-1796038285",
+      "shots": "authored-practice-2.jsonl",
+      "seeds": {
+        "west": 47236,
+        "east": 108306
+      },
+      "seconds_per_seat": 45,
+      "collision_filter": "authored player prefab",
+      "hashes": {
+        "server": "93f30976e344d87c0db6dde1a6dd1f6d3a6bb3c871ac77545ac8a23948f68fb8",
+        "west": "2e891751b109668cf9aef0bea5efa91ce34a2ba8b927e84b72c9c1a94576d54c",
+        "east": "5b4cb35165bdd58097dafe7317fd80f708b6afa32c9908159bfa08810ad6ed6e"
+      },
+      "session_kind": "reactive",
+      "accepted_shots": 104,
+      "players": {
+        "west": {
+          "shots": 56,
+          "hits": 7,
+          "world_contacts": 49,
+          "clear_misses": 0,
+          "airborne_shots": 6,
+          "airborne_hits": 0,
+          "protection_spent": 40,
+          "health_dealt": 175,
+          "health_lost": 125,
+          "eliminations": 1,
+          "deaths": 1
+        },
+        "east": {
+          "shots": 48,
+          "hits": 7,
+          "world_contacts": 41,
+          "clear_misses": 0,
+          "airborne_shots": 4,
+          "airborne_hits": 0,
+          "protection_spent": 0,
+          "health_dealt": 125,
+          "health_lost": 175,
+          "eliminations": 1,
+          "deaths": 1
+        }
+      }
+    }
+  ]
+}

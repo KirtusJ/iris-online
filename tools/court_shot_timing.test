@@ -35,7 +35,7 @@ local practiceTick=Participant.OnTick
 function Participant:OnTick(dt)
     practiceTick(self,dt)
     local a=self.practice
-    if self.role~="owner" or not a then return end
+    if self.role~="owner" or not a or a.seat==Participant.manualSeat then return end
     if not a.timingAnnounced then
         local assignment=a.seat==Participant.landingSeat and "landing" or "immediate"
         Debug.Log(string.format("COURT_TIMING_RULE seat=%s rule=%s seed=%d",a.seat,assignment,Participant.practiceSeed))

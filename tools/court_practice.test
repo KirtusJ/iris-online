@@ -83,7 +83,7 @@ end
 function Participant:OnTick(dt)
     tick(self,dt)
     if self.role=="authority" and not self.practiceRecorded then
-        Debug.Log("COURT_REACTIVE_PRACTICE")
+        Debug.Log(Participant.manualSeat and "COURT_MIXED_PRACTICE manual="..Participant.manualSeat or "COURT_REACTIVE_PRACTICE")
         self.practiceRecorded=true
     end
     if self.role~="owner" then return end
@@ -93,14 +93,24 @@ function Participant:OnTick(dt)
         local seed=((Participant.practiceSeed or 17317)+(west and 9131 or 70201))%2147483646+1
         self.practice={seat=west and "west" or "east",bearing=west and -math.pi/2 or math.pi/2,
             seed=seed,opens=self.elapsed+3,ends=self.elapsed+48}
-        Debug.Log(string.format("COURT_PRACTICE_START %s seed=%d seconds=45",self.practice.seat,seed))
+        if self.practice.seat==Participant.manualSeat then
+            Debug.Log("COURT_MANUAL_START "..self.practice.seat.." seconds=45")
+        else
+            Debug.Log(string.format("COURT_PRACTICE_START %s seed=%d seconds=45",self.practice.seat,seed))
+        end
     end
     local a=self.practice
-    -- A practice-only position readout gives a controller or human the same
-    -- half-metre bay markings for navigation, including after a missed landing.
+    -- Both seats see the same half-metre bay markings.
     local p=TransformBus.Event.GetWorldTranslation(id)
     a.markX,a.markY=math.floor(p.x*2+.5)/2,math.floor(p.y*2+.5)/2
     DebugDrawRequestBus.Broadcast.DrawTextOnScreen(string.format("\nBAY POSITION  %.1f  %.1f",a.markX,a.markY),Color(.7,.8,.9,1),0)
+    if a.seat==Participant.manualSeat then
+        if not a.done and self.elapsed>=a.ends then
+            a.done=true
+            Debug.Log("COURT_PRACTICE_DONE "..a.seat)
+        end
+        return
+    end
     if self.elapsed<a.opens or a.done then return end
     if self.elapsed>=a.ends then
         stop(a)

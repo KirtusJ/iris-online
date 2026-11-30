@@ -30,6 +30,10 @@ python tools/session.py --package "path/to/extracted/package"
 
 Click a client window to control its character with WASD, mouse, Space and Left Shift. Use `--check` to verify that both players join and that a departing player disappears from the other client. Use `--rejoin-check` to replace the east owner, then the west owner, while the dedicated server keeps running. Each new owner receives the assigned spawn before entity activation. The check compares its first root and camera positions to the serverâ€™s spawn in all three dimensions, within 1 mm. Combine `--motion-check --rejoin-check` in the scripted coast build to sample the capsule as well and verify that the new client sees the surviving player where they finished moving.
 
+### Play a practice opponent
+
+Prepare a scratch project with `python tools/air_scene.py prepare ../court-mixed --practice --manual-seat east`. Package it and launch with `python tools/session.py --package "path/to/package" --practice-round`. Focus the EAST window. You control its movement, aim, pickups and trigger for the 45-second round. West takes its own actions. Choose `--manual-seat west` to exchange roles. The authority log identifies these as mixed-control sessions even when the manual seat is idle.
+
 ### Verify duel contact
 
 From a checkout, prepare a scratch project with `python tools/air_scene.py prepare ../court-duel --duel`, then build and package it with the Windows package workflow. Run `python tools/session.py --package "path/to/package" --duel-check`. The driver exercises clear air, court geometry, player contact, protection depletion, defeat, respawn and a shot at an opponent behind the south baffle. To test a trade, prepare a second scratch project with `--trade` and run its package with `--trade-check`. The trade driver synchronizes the last two trigger edges.

@@ -15,10 +15,13 @@ def summarize(log, kind):
     players = defaultdict(tally)
     fixture = False
     reactive = False
+    mixed = False
     count = 0
     for line in log:
         if "COURT_REACTIVE_PRACTICE" in line:
             reactive = True
+        if "COURT_MIXED_PRACTICE " in line:
+            mixed = True
         if "CourtSession joined authority " in line:
             players[line.partition("CourtSession joined authority ")[2].strip()]
         if any(marker in line for marker in ("COURT_TRADE_VIEW", "COURT_DUEL_VIEW", "COURT_STRAFE", "COURT_MOTION")):
@@ -51,7 +54,10 @@ def summarize(log, kind):
         raise ValueError("The log includes a scripted fixture")
     if reactive and kind not in ("unclassified", "reactive"):
         raise ValueError("The log includes reactive practice controllers")
-    return {"session_kind": "fixture" if fixture else "reactive" if reactive else kind, "accepted_shots": count, "players": dict(players)}
+    if mixed and kind not in ("unclassified", "mixed"):
+        raise ValueError("The log includes a manual seat and a reactive controller")
+    recorded_kind = "fixture" if fixture else "mixed" if mixed else "reactive" if reactive else kind
+    return {"session_kind": recorded_kind, "accepted_shots": count, "players": dict(players)}
 
 
 if __name__ == "__main__":

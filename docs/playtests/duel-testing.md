@@ -19,6 +19,8 @@ Before each series, record starting health, protection, absorption rule, railgun
 
 ## CourtSession measurements
 
+The optional manual seat was checked in two local 45-second sessions. With east left idle, west fired 54 accepted shots. With west left idle, east fired 55. The manual seat fired zero shots through two deaths and two respawns in each round. Both logs identified the manual side. These checks exercise input ownership. A match with someone actively playing belongs in its own record.
+
 The Windows duel build uses server-tick contact with the current PhysX scene. In the paired contact test, a bare hit reduced health from 100 to 75. The east player fitted the full suit while staying on the floor. The next hit spent 25 protection. The following hit spent the remaining 15 and took 10 health. The suit stayed fitted through depletion. After elimination the player returned to the assigned spawn at 100 HP, with both pickups available again. A final shot through the line between the two players stopped on the south baffle. Each client reproduced all nine reported endpoints at the logged millimetre precision.
 
 In the trade fixture both players submitted their own fourth shot. The fixture held the two remaining trigger edges until both were available and delivered them on one physics tick. Both players were eliminated on tick 1313. Both clients observed zero health, followed by 100 health and their railgun back on its rack on the next life. [Contact and trade records](duels/physics.json) · [Windows build](https://github.com/KirtusJ/iris-online/actions/runs/46407933809)

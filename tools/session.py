@@ -598,7 +598,7 @@ def main():
         if args.practice_round:
             for name, seat in (("one", "west"), ("two", "east")):
                 wait(name, lambda s: f"COURT_PRACTICE_DONE {seat}" in s, "the end of independent play")
-            print("Both practice controllers finished the round.", flush=True)
+            print("Both practice seats finished the round.", flush=True)
         if args.duel_check:
             for name, seat in (("one", "west"), ("two", "east")):
                 wait(name, lambda s: f"COURT_DUEL_DONE {seat}" in s, f"{seat} duel and respawn")

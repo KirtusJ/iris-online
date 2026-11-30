@@ -1,0 +1,516 @@
+{
+  "build": "d8367fa767d4e40af741210b2233bb2320ae1192",
+  "tick_hz": 128,
+  "seconds_per_seat_per_round": 45,
+  "rig": "Dedicated 128 Hz authority with two local Vulkan clients. One independent practice controller per seat. No physical mouse.",
+  "eligibility": "Own client sensed flight or issued jump input during the previous 120 ms when the next shot became due.",
+  "first_within_16_ticks": "Eligible accepted shots that were the first accepted grounded shot since landing and fired within 125 ms on the server.",
+  "totals": {
+    "immediate": {
+      "opportunities": 402,
+      "accepted": 401,
+      "hits": 78,
+      "health_dealt": 1610,
+      "eliminations": 14,
+      "airborne_shots": 36,
+      "airborne_hits": 2,
+      "eligible": 38,
+      "eligible_accepted": 38,
+      "eligible_hits": 2,
+      "eligible_airborne": 36,
+      "eligible_cancelled": 0,
+      "eligible_unaccepted": 0,
+      "first_within_16_ticks": 2,
+      "eligible_wait_ms_median": 0.0,
+      "eligible_wait_ms_max": 0.0,
+      "eligible_ground_age_ticks_median": 4.5
+    },
+    "landing": {
+      "opportunities": 380,
+      "accepted": 375,
+      "hits": 62,
+      "health_dealt": 1235,
+      "eliminations": 11,
+      "airborne_shots": 2,
+      "airborne_hits": 0,
+      "eligible": 27,
+      "eligible_accepted": 24,
+      "eligible_hits": 5,
+      "eligible_airborne": 1,
+      "eligible_cancelled": 2,
+      "eligible_unaccepted": 1,
+      "first_within_16_ticks": 23,
+      "eligible_wait_ms_median": 427.9,
+      "eligible_wait_ms_max": 940.8,
+      "eligible_ground_age_ticks_median": 9
+    }
+  },
+  "matched_seats": [
+    {
+      "seed": 17317,
+      "seat": "east",
+      "landing_hits": 8,
+      "immediate_hits": 10,
+      "landing_minus_immediate_hits": -2
+    },
+    {
+      "seed": 17317,
+      "seat": "west",
+      "landing_hits": 4,
+      "immediate_hits": 11,
+      "landing_minus_immediate_hits": -7
+    },
+    {
+      "seed": 38104,
+      "seat": "east",
+      "landing_hits": 14,
+      "immediate_hits": 12,
+      "landing_minus_immediate_hits": 2
+    },
+    {
+      "seed": 38104,
+      "seat": "west",
+      "landing_hits": 5,
+      "immediate_hits": 13,
+      "landing_minus_immediate_hits": -8
+    },
+    {
+      "seed": 54289,
+      "seat": "east",
+      "landing_hits": 10,
+      "immediate_hits": 6,
+      "landing_minus_immediate_hits": 4
+    },
+    {
+      "seed": 54289,
+      "seat": "west",
+      "landing_hits": 10,
+      "immediate_hits": 8,
+      "landing_minus_immediate_hits": 2
+    },
+    {
+      "seed": 69743,
+      "seat": "east",
+      "landing_hits": 4,
+      "immediate_hits": 6,
+      "landing_minus_immediate_hits": -2
+    },
+    {
+      "seed": 69743,
+      "seat": "west",
+      "landing_hits": 7,
+      "immediate_hits": 12,
+      "landing_minus_immediate_hits": -5
+    }
+  ],
+  "runs": [
+    {
+      "round": 1,
+      "seed": 17317,
+      "landing_seat": "west",
+      "session": "authored-practice-1796038810",
+      "sha256": {
+        "server": "f8aafab083c8f05d5e0dcedad9f8201b016f113a95664471cbeb1c1f494908fe",
+        "west": "bba76f5c9c9460e482dbb071a854ad9bd104eeef330627720b9c17d5be4bfba5",
+        "east": "0aead9afe42dc8e1d3c18e71e9c452c1bf8fc3fafd18cbf561a496dce0bc647a"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 49,
+          "accepted": 49,
+          "hits": 4,
+          "health_dealt": 100,
+          "eliminations": 1,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 3,
+          "eligible_accepted": 3,
+          "eligible_hits": 0,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 3,
+          "eligible_wait_ms_median": 301.8,
+          "eligible_wait_ms_max": 611.0,
+          "eligible_ground_age_ticks_median": 11
+        },
+        "east": {
+          "opportunities": 52,
+          "accepted": 52,
+          "hits": 10,
+          "health_dealt": 200,
+          "eliminations": 2,
+          "airborne_shots": 2,
+          "airborne_hits": 0,
+          "eligible": 2,
+          "eligible_accepted": 2,
+          "eligible_hits": 0,
+          "eligible_airborne": 2,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        }
+      }
+    },
+    {
+      "round": 2,
+      "seed": 17317,
+      "landing_seat": "east",
+      "session": "authored-practice-1796038870",
+      "sha256": {
+        "server": "90ff2446be314de6849b340dbdd3b92bdbf2c6bc29210b92375ca212975ea1f7",
+        "west": "a36462fa377c8603f1725deb212b4e551592ed0f06628edb8b4e5e36b23aa6d0",
+        "east": "6274cf9c3e7f8a87c936d6a452a63521a572a24d2d8d3947d2d895409bf87a9c"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 51,
+          "accepted": 51,
+          "hits": 11,
+          "health_dealt": 275,
+          "eliminations": 2,
+          "airborne_shots": 5,
+          "airborne_hits": 0,
+          "eligible": 5,
+          "eligible_accepted": 5,
+          "eligible_hits": 0,
+          "eligible_airborne": 5,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        },
+        "east": {
+          "opportunities": 47,
+          "accepted": 46,
+          "hits": 8,
+          "health_dealt": 150,
+          "eliminations": 1,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 3,
+          "eligible_accepted": 2,
+          "eligible_hits": 0,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 1,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 2,
+          "eligible_wait_ms_median": 684.3499999999999,
+          "eligible_wait_ms_max": 940.8,
+          "eligible_ground_age_ticks_median": 12.5
+        }
+      }
+    },
+    {
+      "round": 3,
+      "seed": 38104,
+      "landing_seat": "east",
+      "session": "authored-practice-1796038930",
+      "sha256": {
+        "server": "369f3ea33075e47ca5b9a6eb0d0dd28ddf124008dbf1f6d6c7ad58f33e0e472c",
+        "west": "23ed14855f02ccc3b90713ea632d999f68d993be67c82dc11c863ccc152730ab",
+        "east": "d635b6f3c2b0021b267b9f3d7d081a1a1c486592131d1551aa76f8265f7f1e9f"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 48,
+          "accepted": 48,
+          "hits": 13,
+          "health_dealt": 275,
+          "eliminations": 2,
+          "airborne_shots": 3,
+          "airborne_hits": 1,
+          "eligible": 3,
+          "eligible_accepted": 3,
+          "eligible_hits": 1,
+          "eligible_airborne": 3,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        },
+        "east": {
+          "opportunities": 49,
+          "accepted": 49,
+          "hits": 14,
+          "health_dealt": 210,
+          "eliminations": 2,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 1,
+          "eligible_accepted": 1,
+          "eligible_hits": 1,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 1,
+          "eligible_wait_ms_median": 333.6,
+          "eligible_wait_ms_max": 333.6,
+          "eligible_ground_age_ticks_median": 8
+        }
+      }
+    },
+    {
+      "round": 4,
+      "seed": 38104,
+      "landing_seat": "west",
+      "session": "authored-practice-1796038992",
+      "sha256": {
+        "server": "3a1cf7d39f3d2eabc191f0463e602f6d1b482d6194a7a44e87d3d28d708c3d15",
+        "west": "c1fc7e64010805c5358600c6d798df5cd89224d8d140453a00bb5b459f3b010c",
+        "east": "e37f89b02195cb13a8fda7cd55732c2f23a64c2847504741a68fead67f9c41e7"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 46,
+          "accepted": 45,
+          "hits": 5,
+          "health_dealt": 125,
+          "eliminations": 1,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 4,
+          "eligible_accepted": 4,
+          "eligible_hits": 1,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 4,
+          "eligible_wait_ms_median": 453.85,
+          "eligible_wait_ms_max": 875.0,
+          "eligible_ground_age_ticks_median": 6.0
+        },
+        "east": {
+          "opportunities": 52,
+          "accepted": 52,
+          "hits": 12,
+          "health_dealt": 200,
+          "eliminations": 2,
+          "airborne_shots": 3,
+          "airborne_hits": 0,
+          "eligible": 3,
+          "eligible_accepted": 3,
+          "eligible_hits": 0,
+          "eligible_airborne": 3,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        }
+      }
+    },
+    {
+      "round": 5,
+      "seed": 54289,
+      "landing_seat": "east",
+      "session": "authored-practice-1796039054",
+      "sha256": {
+        "server": "a3d6eb149c934153ff6e5240ed6c0e2bf91266e5f0361c94c58e13bb2bec3842",
+        "west": "c05e18c0ceb564f3313b914aeecf7e6bff3e7cb44bb8ede90bc36743def3ced2",
+        "east": "a76bfe075187e218f94e12fadb49fa10a6adddef35c2478d16ab185b9418336f"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 49,
+          "accepted": 49,
+          "hits": 8,
+          "health_dealt": 200,
+          "eliminations": 2,
+          "airborne_shots": 7,
+          "airborne_hits": 1,
+          "eligible": 7,
+          "eligible_accepted": 7,
+          "eligible_hits": 1,
+          "eligible_airborne": 7,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        },
+        "east": {
+          "opportunities": 47,
+          "accepted": 45,
+          "hits": 10,
+          "health_dealt": 200,
+          "eliminations": 2,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 2,
+          "eligible_accepted": 1,
+          "eligible_hits": 0,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 1,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 1,
+          "eligible_wait_ms_median": 308.6,
+          "eligible_wait_ms_max": 308.6,
+          "eligible_ground_age_ticks_median": 5
+        }
+      }
+    },
+    {
+      "round": 6,
+      "seed": 54289,
+      "landing_seat": "west",
+      "session": "authored-practice-1796039115",
+      "sha256": {
+        "server": "4bd12006aaa98660463703d5458c772f8dbef562f81204c8dd0bbd8786b5889c",
+        "west": "331efec34f3bb9bd9f2356ab27336e3f848352105c3aa3487c57d2134f1ee45d",
+        "east": "4a0ebc828eabff16d1281e753fc2cf92f66a627fe1c32cf8c9b094be086a9c0f"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 51,
+          "accepted": 51,
+          "hits": 10,
+          "health_dealt": 225,
+          "eliminations": 2,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 2,
+          "eligible_accepted": 2,
+          "eligible_hits": 1,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 2,
+          "eligible_wait_ms_median": 540.15,
+          "eligible_wait_ms_max": 734.4,
+          "eligible_ground_age_ticks_median": 8.5
+        },
+        "east": {
+          "opportunities": 47,
+          "accepted": 47,
+          "hits": 6,
+          "health_dealt": 100,
+          "eliminations": 1,
+          "airborne_shots": 3,
+          "airborne_hits": 0,
+          "eligible": 3,
+          "eligible_accepted": 3,
+          "eligible_hits": 0,
+          "eligible_airborne": 3,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        }
+      }
+    },
+    {
+      "round": 7,
+      "seed": 69743,
+      "landing_seat": "west",
+      "session": "authored-practice-1796039176",
+      "sha256": {
+        "server": "391e5ee99f76dff1eced67e418a6a41192cbf32e3b6088437b32ef2661b5791d",
+        "west": "eacb99dbb68a605ac5b37ea2ddf6b39fbe1c4f5ad16378390a89f352a177aef0",
+        "east": "31772185d587095f97ea1ddf0a27f492e012dd23a91ffcc1aec9e18b95e91e46"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 47,
+          "accepted": 47,
+          "hits": 7,
+          "health_dealt": 125,
+          "eliminations": 1,
+          "airborne_shots": 0,
+          "airborne_hits": 0,
+          "eligible": 7,
+          "eligible_accepted": 7,
+          "eligible_hits": 1,
+          "eligible_airborne": 0,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 7,
+          "eligible_wait_ms_median": 477.5,
+          "eligible_wait_ms_max": 628.4,
+          "eligible_ground_age_ticks_median": 10
+        },
+        "east": {
+          "opportunities": 51,
+          "accepted": 50,
+          "hits": 6,
+          "health_dealt": 110,
+          "eliminations": 1,
+          "airborne_shots": 4,
+          "airborne_hits": 0,
+          "eligible": 6,
+          "eligible_accepted": 6,
+          "eligible_hits": 0,
+          "eligible_airborne": 4,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 2,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": 4.5
+        }
+      }
+    },
+    {
+      "round": 8,
+      "seed": 69743,
+      "landing_seat": "east",
+      "session": "authored-practice-1796039237",
+      "sha256": {
+        "server": "64b2a11dd46ff9d5a725c36664f289be7c19ce1c3cbfc722850de82b7203b04d",
+        "west": "7d8bd8f2b30c05b6cddeba4c90a126331eee196fba0f772eb0ac14748dc4e18f",
+        "east": "e54aca2bd3ee0e0502e890bf4e8fd6b88b49b5a6edfaa39338c1b44a682e82d7"
+      },
+      "seats": {
+        "west": {
+          "opportunities": 52,
+          "accepted": 52,
+          "hits": 12,
+          "health_dealt": 250,
+          "eliminations": 2,
+          "airborne_shots": 9,
+          "airborne_hits": 0,
+          "eligible": 9,
+          "eligible_accepted": 9,
+          "eligible_hits": 0,
+          "eligible_airborne": 9,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 0,
+          "first_within_16_ticks": 0,
+          "eligible_wait_ms_median": 0.0,
+          "eligible_wait_ms_max": 0.0,
+          "eligible_ground_age_ticks_median": null
+        },
+        "east": {
+          "opportunities": 44,
+          "accepted": 43,
+          "hits": 4,
+          "health_dealt": 100,
+          "eliminations": 1,
+          "airborne_shots": 2,
+          "airborne_hits": 0,
+          "eligible": 5,
+          "eligible_accepted": 4,
+          "eligible_hits": 1,
+          "eligible_airborne": 1,
+          "eligible_cancelled": 0,
+          "eligible_unaccepted": 1,
+          "first_within_16_ticks": 3,
+          "eligible_wait_ms_median": 704.2,
+          "eligible_wait_ms_max": 890.6,
+          "eligible_ground_age_ticks_median": 10
+        }
+      }
+    }
+  ]
+}

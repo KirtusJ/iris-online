@@ -38,6 +38,8 @@ For a free round, launch the ordinary package. After the session, `python tools/
 
 For an independent practice round, prepare a scratch project with `--practice --seed 17317`, package it and run `tools/session.py` with `--practice-round`. Each seat gets 45 seconds and a separate random stream. It can read its own HUD, including a half-metre bay-position readout, and choose when to seek a suit, move, jump, brake or fire. Each chooses bearings across the bay. Neither receives opponent coordinates or steers its aim toward a detected target. The summary identifies these reactive sessions and the two scripted duel fixtures automatically.
 
+To compare shot timing, add `--landing-seat west` or `--landing-seat east` when preparing a practice project. The named seat holds a due shot while airborne and releases it on its first grounded input sample. Use the same seed for the return round and swap the landing seat. After each round, run `python tools/shot_timing.py path/to/session west` (or `east`) to join both owners’ trigger decisions to the server’s accepted shots. [Timing experiment](docs/playtests/duels/landing-timing.md)
+
 ### Running the court
 
 The linked-jump branch adds a moving turn. After takeoff, release W, press D and sweep the mouse right. A and a leftward sweep mirror it. Release the side key to coast and aim freely. A quick tap of Space as you touch down carries the line into a second jump. The straight launch tops out at 12 m/s. Active air strafing can reach 14.4 m/s. The download above is the earlier rack-pickup build.

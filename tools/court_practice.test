@@ -29,6 +29,11 @@ local function startLife(self,a,life)
     look(self,0,0)
     Debug.Log(string.format("COURT_PRACTICE_LIFE %s life=%d seek_suit=%s",a.seat,life,tostring(a.wantSuit)))
 end
+function Participant:PracticeShot(a,t)
+    tap("HeavyLine")
+    a.nextShot=t+.53+.57*roll(a)
+end
+
 local function fight(self,a)
     local t=self.elapsed
     if a.braking and t>=a.releaseBrake then
@@ -61,6 +66,7 @@ local function fight(self,a)
         end
         if a.tryHop and a.walk and math.abs(across)<1 then
             tap("Jump")
+            a.lastJumpInput=t
             a.tryHop=false
         end
         if not a.side and not a.walk then
@@ -70,8 +76,7 @@ local function fight(self,a)
         a.nextAction=t+.09
     end
     if t>=a.nextShot then
-        tap("HeavyLine")
-        a.nextShot=t+.53+.57*roll(a)
+        self:PracticeShot(a,t)
     end
 end
 

@@ -1,0 +1,81 @@
+-- Appended only to a practice build selected with --landing-seat.
+local function onFloor(id)
+    return CharacterGameplayRequestBus.Event.IsOnGround(id) and CourtInputComponentBase.GetVelocity(id).z<=0
+end
+
+function Participant:PracticeShot(a,t)
+    local phase="ground"
+    if not onFloor(self.entityId) then phase="air"
+    elseif a.lastJumpInput and t-a.lastJumpInput<.12 then phase="launch" end
+    if not a.opportunity then
+        a.opportunityCount=(a.opportunityCount or 0)+1
+        a.opportunity={time=t,phase=phase,life=a.life}
+        Debug.Log(string.format("COURT_SHOT_DUE seat=%s life=%d opportunity=%d phase=%s",
+            a.seat,a.life,a.opportunityCount,phase))
+    end
+    if a.seat==Participant.landingSeat and phase~="ground" then return end
+    InputEventNotificationBus.Event.OnPressed(InputEventNotificationId("HeavyLine"),1)
+    InputEventNotificationBus.Event.OnReleased(InputEventNotificationId("HeavyLine"),0)
+    Debug.Log(string.format("COURT_SHOT_PRESS seat=%s life=%d opportunity=%d sequence=%d wait_ms=%.1f",
+        a.seat,a.life,a.opportunityCount,self.fire,(t-a.opportunity.time)*1000))
+    if t>a.opportunity.time then
+        a.lastDelayMs=math.floor((t-a.opportunity.time)*1000+.5)
+        a.lastRelease=t
+        a.releaseLife=a.life
+    end
+    a.opportunity=nil
+    -- Firing draws from its own stream so a held shot cannot consume the
+    -- random draw used to choose the next movement or camera bearing.
+    local seed=a.shotSeed or ((Participant.practiceSeed or 17317)+(a.seat=="west" and 43187 or 9133))
+    a.shotSeed=(seed%2147483646+1)*16807%2147483647
+    a.nextShot=t+.53+.57*a.shotSeed/2147483647
+end
+
+local practiceTick=Participant.OnTick
+function Participant:OnTick(dt)
+    practiceTick(self,dt)
+    local a=self.practice
+    if self.role~="owner" or not a then return end
+    if not a.timingAnnounced then
+        local assignment=a.seat==Participant.landingSeat and "landing" or "immediate"
+        Debug.Log(string.format("COURT_TIMING_RULE seat=%s rule=%s seed=%d",a.seat,assignment,Participant.practiceSeed))
+        a.timingAnnounced=true
+    end
+    local pending=a.opportunity
+    if pending and (a.done or CourtInputComponentBase.GetHealth(self.entityId)==0 or a.life~=pending.life) then
+        Debug.Log(string.format("COURT_SHOT_CANCEL seat=%s life=%d opportunity=%d",a.seat,pending.life,a.opportunityCount))
+        a.opportunity=nil
+    end
+    if not a.done then
+        local contact=onFloor(self.entityId) and "GROUND" or "AIR"
+        local rule=a.seat==Participant.landingSeat and "LANDING" or "IMMEDIATE"
+        local cue=contact.."  /  "..rule
+        if a.opportunity then cue=cue.."  /  HOLD"
+        elseif a.lastRelease and self.elapsed-a.lastRelease<.65 and a.releaseLife==a.life then
+            cue=cue..string.format("  /  FIRED +%d ms",a.lastDelayMs)
+        end
+        DebugDrawRequestBus.Broadcast.DrawTextOnScreen("\n\n"..cue,Color(.7,.8,.9,1),0)
+    end
+end
+
+local combatStep=Participant.OnCourtCombatStep
+function Participant:OnCourtCombatStep(index)
+    local state,id=CourtInputComponentBase,self.entityId
+    local life=state.GetLife(id)
+    local ground=onFloor(id)
+    if life~=self.timingLife then
+        self.timingLife,self.previousGround,self.landingTick,self.reportedLanding=life,nil,nil,nil
+    end
+    if ground and self.previousGround==false then self.landingTick=index end
+    self.previousGround=ground
+    local prior=state.GetLineSerial(id)
+    combatStep(self,index)
+    local serial=state.GetLineSerial(id)
+    if serial~=prior then
+        local age=ground and self.landingTick and index-self.landingTick or -1
+        local first=age>=0 and self.landingTick~=self.reportedLanding
+        if first then self.reportedLanding=self.landingTick end
+        Debug.Log(string.format("COURT_SHOT_CLOCK id=%s life=%d shot=%d sequence=%d since_landing=%d first=%d",
+            tostring(id),life,serial,self.held.fire,age,first and 1 or 0))
+    end
+end

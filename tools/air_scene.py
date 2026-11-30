@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317):
+def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317, landing_seat=None):
+    if landing_seat and (not practice or landing_seat not in ("west", "east")):
+        raise ValueError("Choose --practice and a west or east landing seat")
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"choose a new directory for the test project: {destination}")
@@ -39,6 +41,9 @@ def prepare(destination, session=False, maneuvers=False, strafes=False, duel=Fal
         driver = (ROOT / "tools" / fixture).read_text()
         if practice:
             driver = f"Participant.practiceSeed = {seed}\n" + driver
+            if landing_seat:
+                timing = (ROOT / "tools/court_shot_timing.test").read_text()
+                driver += f'\nParticipant.landingSeat = "{landing_seat}"\n' + timing
         if maneuvers:
             driver = "Participant.testManeuvers = true\n" + driver
         script.write_text(content.removesuffix("return Participant") + driver + "\nreturn Participant\n")
@@ -112,6 +117,7 @@ if __name__ == "__main__":
     prep = commands.add_parser("prepare")
     prep.add_argument("destination", type=Path)
     trial = prep.add_mutually_exclusive_group()
+    prep.add_argument("--landing-seat", choices=("west", "east"), help="defer this practice seat's airborne shots until landing")
     prep.add_argument("--seed", type=int, default=17317, help="random stream for the reactive practice controllers")
     trial.add_argument("--practice", action="store_true", help="prepare an independent two-seat practice round")
     trial.add_argument("--trade", action="store_true", help="prepare the simultaneous elimination trial")
@@ -122,6 +128,6 @@ if __name__ == "__main__":
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed)
+        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed, args.landing_seat)
     else:
         check(args.log)

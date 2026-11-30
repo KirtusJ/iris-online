@@ -75,15 +75,64 @@ def check_jump(track, name):
           f"{gap*1000:.0f} ms largest sample gap, landed at {z[-1]:.3f} m")
 
 
+def check_track(track, x0, label, floor_landing):
+    """Require observed motion, not just a jump maximum and a matching endpoint."""
+    if len(track) < 20 or any(not all(map(math.isfinite, row)) for row in track):
+        raise ValueError(f"{label}: missing or non-finite motion samples")
+    if any(b[0] <= a[0] for a, b in zip(track, track[1:])):
+        raise ValueError(f"{label}: motion sample times must increase")
+    try:
+        onset = movement_start(track, x0)
+        position_at(track, onset + 2.0)
+    except ValueError as error:
+        raise ValueError(f"{label}: {error}") from error
+    # Each participant has its own elapsed clock. Align by observed travel,
+    # rather than assuming the owner's scripted time applies to its peers.
+    idle = [r for r in track if r[0] < onset and math.hypot(r[1]-x0, r[2]+8) <= 0.05]
+    if not idle:
+        raise ValueError(f"{label}: no observed spawn before movement")
+    baseline = idle[-1]
+    active = [r for r in track if baseline[0] <= r[0] <= onset + 1.5]
+    if any(b[0]-a[0] > 0.25 for a, b in zip(track, track[1:])
+           if a[0] < onset + 2.0 and b[0] > baseline[0]):
+        raise ValueError(f"{label}: gap in active motion samples")
+    # Even the short east coast trial moves at least 0.6 m. Require an
+    # actual intermediate observation, not an interpolated spawn/end teleport.
+    end_radius = math.hypot(track[-1][1]-x0, track[-1][2]+8)
+    if not any(0.10 < math.hypot(r[1]-x0, r[2]+8) < end_radius-0.10 for r in active):
+        raise ValueError(f"{label}: no observed intermediate horizontal travel")
+    # Relative rise is necessary: a permanently elevated marker is not a jump.
+    if max(r[3] for r in active) < 1.0 or sum(r[3]-baseline[3] >= 0.65 for r in active) < 2:
+        raise ValueError(f"{label}: no observed jump above spawn during movement")
+    tail = [r for r in track if r[0] >= track[-1][0]-0.5]
+    if (len(tail) < 3 or tail[-1][0]-tail[0][0] < 0.35
+            or tail[0][0] < onset + 1.5
+            or any(math.dist(r[1:], track[-1][1:]) > 0.15 for r in tail)
+            or (floor_landing and abs(track[-1][3]-baseline[3]) > 0.15)
+            or math.dist(position_at(track, onset+2.0), track[-1][1:]) > 0.15):
+        raise ValueError(f"{label}: no sustained settled landing")
+    return onset
+
+
 def check_motion(logs, maneuvers=False, client_fps=None):
-    """Compare the final replicated positions and the two distinct collision outcomes."""
+    """Require observed movement on the server, owner and remote observer."""
     traces = {}
-    pattern = r"COURT_MOTION (authority|owner|proxy) (west|east) ([\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"
     for process, log in logs.items():
         if "[Error] (Script)" in log:
             raise ValueError(f"Lua reported an error in {process}")
-        for role, lane, t, x, y, z in re.findall(pattern, log):
-            traces.setdefault((process, role, lane), []).append(tuple(map(float, (t, x, y, z))))
+        for line in log.splitlines():
+            if "COURT_MOTION " not in line:
+                continue
+            fields = line.split("COURT_MOTION ", 1)[1].split()
+            if len(fields) != 6 or fields[0] not in ("authority", "owner", "proxy") or fields[1] not in ("west", "east"):
+                raise ValueError(f"{process}: malformed motion sample")
+            role, lane, *values = fields
+            traces.setdefault((process, role, lane), []).append(tuple(map(float, values)))
+    expected = {("server", "authority", "west"), ("server", "authority", "east"),
+                ("one", "owner", "west"), ("one", "proxy", "east"),
+                ("two", "owner", "east"), ("two", "proxy", "west")}
+    if traces.keys() != expected:
+        raise ValueError(f"unexpected motion tracks: missing {expected-traces.keys()}, extra {traces.keys()-expected}")
     strides = [(int(i), float(speed), float(vertical)) for i, speed, vertical in
                re.findall(r"COURT_STRIDE (\d+) ([.\d]+) ([-.\d]+)", logs["server"])]
     if len(strides) < 20 or any(b[0] != a[0]+1 for a,b in zip(strides,strides[1:])):
@@ -124,15 +173,18 @@ def check_motion(logs, maneuvers=False, client_fps=None):
             early = re.findall(r"COURT_COMMAND owner east ([.\d]+) (.+)", logs[owner])
             if any(float(t) < start and command.strip() not in ("0 0 0 0 0.00", "0 0 1 0 0.00") for t,command in early):
                 raise ValueError("off-plan input entered the second owner's command stream")
-        for role, track in (("authority",samples), ("owner",owner_samples), ("peer",proxy_samples)):
+        starts = []
+        for role, track in (("authority",samples), ("owner",owner_samples), ("proxy",proxy_samples)):
+            # Both coast lanes end on the floor in the current course. In the
+            # maneuver trial the capsule can settle on a plinth edge or tread.
+            floor_landing = clear_lane or (lane == "east" and not maneuvers)
+            onset = check_track(track, x0, f"{lane} {role}", floor_landing)
+            starts.append(onset)
             check_jump(track, f"{lane} {role}")
-            onset = movement_start(track, x0)
             moving = [r for r in track if onset-.15 <= r[0] <= onset+1.50]
             if (len(moving) < 8 or max(r[3] for r in moving) < 1.10
                     or max(b[0]-a[0] for a,b in zip(moving, moving[1:])) > .15):
                 raise ValueError(f"{lane} {role}: missing part of running jump")
-            if len(track) < 20 or max(row[3] for row in track) < 1.0:
-                raise ValueError(f"{lane} jump was not visible on all three processes")
             slope = math.tan(math.radians(4)) if clear_lane else 0.0
             if (not maneuvers or lane=="west") and max(abs(x - x0 + slope*(y+8)) for _,x,y,_ in track) > 0.18:
                 raise ValueError(f"{lane} deviated from the launch line")
@@ -152,7 +204,6 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         error = max(math.dist(samples[-1][1:], track[-1][1:]) for track in (owner_samples, proxy_samples))
         if error > 0.15:
             raise ValueError(f"{lane} did not settle on a common position")
-        starts = [movement_start(track, x0) for track in (samples, owner_samples)]
         distances = [math.dist(position_at(samples, starts[0]+i/20), position_at(owner_samples, starts[1]+i/20))
                      for i in range(31)]
         rms = math.sqrt(sum(d*d for d in distances)/len(distances))
@@ -160,6 +211,10 @@ def check_motion(logs, maneuvers=False, client_fps=None):
               f"jump apex {max(r[3] for r in samples):.3f} m")
         if rms > 0.65:
             raise ValueError(f"{lane} predicted path exceeded the grey-room budget")
+        proxy_distances = [math.dist(position_at(samples, starts[0]+i/20), position_at(proxy_samples, starts[2]+i/20))
+                           for i in range(31)]
+        proxy_rms = math.sqrt(sum(d*d for d in proxy_distances)/len(proxy_distances))
+        print(f"{lane} observer/authority path: RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m")
         step_rows = re.findall(rf"COURT_PLAYER_STEP {lane} (\d+) ([.\d]+) (\d+)", logs["server"])
         if len(step_rows) < 5 or any(abs(float(dt)-1/128) > 1e-7 for _,dt,_ in step_rows):
             raise ValueError(f"missing fixed-step character updates for {lane}")

@@ -465,6 +465,7 @@ def main():
     parser.add_argument("--port", type=int, default=33450)
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
+    parser.add_argument("--practice-round", action="store_true", help="run the prepared 45-second reactive practice round")
     parser.add_argument("--trade-check", action="store_true", help="verify simultaneous lethal contacts in the trade fixture")
     parser.add_argument("--duel-check", action="store_true", help="verify both clients in the prepared court combat trial")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
@@ -594,6 +595,10 @@ def main():
             wait(name, lambda s: "CourtSession joined proxy" in s, "remote participant")
         wait("server", lambda s: s.count("CourtSession joined authority") >= 2, "two authoritative participants")
         print("Both clients own a player and see the other participant.", flush=True)
+        if args.practice_round:
+            for name, seat in (("one", "west"), ("two", "east")):
+                wait(name, lambda s: f"COURT_PRACTICE_DONE {seat}" in s, "the end of independent play")
+            print("Both practice controllers finished the round.", flush=True)
         if args.duel_check:
             for name, seat in (("one", "west"), ("two", "east")):
                 wait(name, lambda s: f"COURT_DUEL_DONE {seat}" in s, f"{seat} duel and respawn")
@@ -633,7 +638,7 @@ def main():
                 print(f"{pause:.2f} s server pause: peak {batch} steps/frame, excess wall time {slip:.3f} s", flush=True)
                 if batch < 6 or (pause < 0.25 and abs(slip) > 0.065) or (pause > 0.25 and slip < 0.15):
                     raise ValueError("observed clock recovery differs from the configured catch-up limit")
-        if args.check or args.motion_check or args.clock_check or args.strafe_check or args.duel_check or args.trade_check:
+        if args.check or args.motion_check or args.clock_check or args.strafe_check or args.duel_check or args.trade_check or args.practice_round:
             wait("two", lambda s: s.count("CourtSession sample") >= 4, "independent transform samples")
 
             def disconnect(departing, survivor):

@@ -34,7 +34,9 @@ Click a client window to control its character with WASD, mouse, Space and Left 
 
 From a checkout, prepare a scratch project with `python tools/air_scene.py prepare ../court-duel --duel`, then build and package it with the Windows package workflow. Run `python tools/session.py --package "path/to/package" --duel-check`. The driver exercises clear air, court geometry, player contact, protection depletion, defeat, respawn and a shot at an opponent behind the south baffle. To test a trade, prepare a second scratch project with `--trade` and run its package with `--trade-check`. The trade driver synchronizes the last two trigger edges.
 
-For a free round, launch the ordinary package. After the session, `python tools/duel_stats.py path/to/server/log/Server.log` summarizes accepted shots, airborne hits, damage and eliminations. Pass `--kind human`, `reactive` or `mixed` when the participants are known. The authority log retains tick, life and horizontal speed for each shot. The summary identifies the two scripted duel fixtures automatically.
+For a free round, launch the ordinary package. After the session, `python tools/duel_stats.py path/to/server/log/Server.log` summarizes accepted shots, airborne hits, damage and eliminations. Pass `--kind human`, `reactive` or `mixed` when the participants are known. The authority log retains tick, life and horizontal speed for each shot. A world contact includes shots that miss a player and hit the wall beyond. Only a test with a known line through an opponent establishes that cover blocked a hit.
+
+For an independent practice round, prepare a scratch project with `--practice --seed 17317`, package it and run `tools/session.py` with `--practice-round`. Each seat gets 45 seconds and a separate random stream. It can read its own HUD, including a half-metre bay-position readout, and choose when to seek a suit, move, jump, brake or fire. Each chooses bearings across the bay. Neither receives opponent coordinates or steers its aim toward a detected target. The summary identifies these reactive sessions and the two scripted duel fixtures automatically.
 
 ### Running the court
 

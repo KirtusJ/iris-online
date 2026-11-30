@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False):
+def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317):
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"choose a new directory for the test project: {destination}")
@@ -22,19 +22,23 @@ def prepare(destination, session=False, maneuvers=False, strafes=False, duel=Fal
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
-    if session or maneuvers or strafes or duel or trade:
+    if session or maneuvers or strafes or duel or trade or practice:
         script = destination / "Scripts/participant.lua"
         content = script.read_text().rstrip()
         if not content.endswith("return Participant"):
             raise ValueError("expected the session participant")
         fixture = "session_motion.test"
-        if duel:
+        if practice:
+            fixture = "court_practice.test"
+        elif duel:
             fixture = "court_duel.test"
         elif trade:
             fixture = "court_trade.test"
         elif strafes:
             fixture = "court_strafes.test"
         driver = (ROOT / "tools" / fixture).read_text()
+        if practice:
+            driver = f"Participant.practiceSeed = {seed}\n" + driver
         if maneuvers:
             driver = "Participant.testManeuvers = true\n" + driver
         script.write_text(content.removesuffix("return Participant") + driver + "\nreturn Participant\n")
@@ -108,6 +112,8 @@ if __name__ == "__main__":
     prep = commands.add_parser("prepare")
     prep.add_argument("destination", type=Path)
     trial = prep.add_mutually_exclusive_group()
+    prep.add_argument("--seed", type=int, default=17317, help="random stream for the reactive practice controllers")
+    trial.add_argument("--practice", action="store_true", help="prepare an independent two-seat practice round")
     trial.add_argument("--trade", action="store_true", help="prepare the simultaneous elimination trial")
     trial.add_argument("--duel", action="store_true", help="prepare the two-client combat contact trial")
     trial.add_argument("--session", action="store_true")
@@ -116,6 +122,6 @@ if __name__ == "__main__":
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade)
+        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed)
     else:
         check(args.log)

@@ -46,7 +46,9 @@ function Participant:OnTick(dt)
     end
     if self.role~="owner" then return end
     local peer=self.racks.tradePeer
-    if not peer or self.elapsed<(self.nextAction or 1) then return end
+    if not peer then return end
+    self.nextAction=self.nextAction or (self.elapsed+1.5)
+    if self.elapsed<self.nextAction then return end
     self.nextAction=self.elapsed+.8
     if life==2 and peer.life==2 then
         if not self.finished then

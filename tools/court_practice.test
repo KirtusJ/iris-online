@@ -1,0 +1,135 @@
+-- Each client runs one independent controller. Its feedback is its own HUD,
+-- inputs and clock. The opening seat selects a map lane and a random stream.
+-- The runtime never samples the other character or steers toward a target.
+local tick=Participant.OnTick
+local function key(name,pressed,value)
+    if pressed then InputEventNotificationBus.Event.OnPressed(InputEventNotificationId(name),value or 1)
+    else InputEventNotificationBus.Event.OnReleased(InputEventNotificationId(name),0) end
+end
+local function tap(name,value) key(name,true,value); key(name,false) end
+local function roll(a)
+    a.seed=(a.seed*16807)%2147483647
+    return a.seed/2147483647
+end
+local function look(self,yaw,pitch)
+    local d=math.atan(math.sin(yaw-self.yaw),math.cos(yaw-self.yaw))
+    tap("MouseX",-d/.0025)
+    tap("MouseY",(self.pitch-pitch)/.0025)
+end
+local function stop(a)
+    if a.walk then key(a.walk,false); a.walk=nil end
+    if a.side then key(a.side,false); a.side=nil end
+end
+local function startLife(self,a,life)
+    stop(a)
+    key("Brake",false)
+    a.braking=false
+    a.life,a.phase,a.nextAction=life,"rack",self.elapsed+.16
+    a.wantSuit=roll(a)<.5
+    look(self,0,0)
+    Debug.Log(string.format("COURT_PRACTICE_LIFE %s life=%d seek_suit=%s",a.seat,life,tostring(a.wantSuit)))
+end
+local function fight(self,a)
+    local t=self.elapsed
+    if a.braking and t>=a.releaseBrake then
+        key("Brake",false)
+        a.braking=false
+    end
+    if t>=a.nextMark then
+        local hurt=self.incomingUntil and t<self.incomingUntil
+        local width=hurt and 1.3 or .7
+        a.goalX=(a.seat=="west" and -1 or 1)*(1.8+roll(a)*2.5)
+        a.goalY=-8+(2*roll(a)-1)*width
+        a.nextMark=t+1+roll(a)*1.5
+        a.tryHop=roll(a)<.30
+        -- Pick a bearing across the bay. Only the shooter's own feedback
+        -- changes the spread. Opponent position and pixels are unavailable.
+        look(self,a.bearing+math.rad((roll(a)*2-1)*5),math.rad(-2+roll(a)*4))
+    end
+    if t>=a.nextAction and not a.braking then
+        stop(a)
+        local sign=a.seat=="west" and 1 or -1
+        local along=(a.goalX-a.markX)*sign
+        local across=(a.goalY-a.markY)*sign
+        if math.abs(across)>.44 then
+            a.side=across>0 and "Left" or "Right"
+            key(a.side,true)
+        end
+        if math.abs(along)>.44 then
+            a.walk=along>0 and "Forward" or "Back"
+            key(a.walk,true)
+        end
+        if a.tryHop and a.walk and math.abs(across)<1 then
+            tap("Jump")
+            a.tryHop=false
+        end
+        if not a.side and not a.walk then
+            key("Brake",true)
+            a.braking,a.releaseBrake=true,t+.16
+        end
+        a.nextAction=t+.09
+    end
+    if t>=a.nextShot then
+        tap("HeavyLine")
+        a.nextShot=t+.53+.57*roll(a)
+    end
+end
+
+function Participant:OnTick(dt)
+    tick(self,dt)
+    if self.role=="authority" and not self.practiceRecorded then
+        Debug.Log("COURT_REACTIVE_PRACTICE")
+        self.practiceRecorded=true
+    end
+    if self.role~="owner" then return end
+    local st,id=CourtInputComponentBase,self.entityId
+    if not self.practice then
+        local west=TransformBus.Event.GetWorldTranslation(id).x<0
+        local seed=((Participant.practiceSeed or 17317)+(west and 9131 or 70201))%2147483646+1
+        self.practice={seat=west and "west" or "east",bearing=west and -math.pi/2 or math.pi/2,
+            seed=seed,opens=self.elapsed+3,ends=self.elapsed+48}
+        Debug.Log(string.format("COURT_PRACTICE_START %s seed=%d seconds=45",self.practice.seat,seed))
+    end
+    local a=self.practice
+    -- A practice-only position readout gives a controller or human the same
+    -- half-metre bay markings for navigation, including after a missed landing.
+    local p=TransformBus.Event.GetWorldTranslation(id)
+    a.markX,a.markY=math.floor(p.x*2+.5)/2,math.floor(p.y*2+.5)/2
+    DebugDrawRequestBus.Broadcast.DrawTextOnScreen(string.format("\nBAY POSITION  %.1f  %.1f",a.markX,a.markY),Color(.7,.8,.9,1),0)
+    if self.elapsed<a.opens or a.done then return end
+    if self.elapsed>=a.ends then
+        stop(a)
+        key("Brake",false)
+        a.done=true
+        Debug.Log("COURT_PRACTICE_DONE "..a.seat)
+        return
+    end
+    local life=st.GetLife(id)
+    if st.GetHealth(id)==0 then stop(a);return end
+    if a.life~=life then startLife(self,a,life) end
+    if a.phase=="fight" then fight(self,a);return end
+    if self.elapsed<a.nextAction then return end
+    if a.phase=="rack" then
+        if st.GetRailRack(id)==0 then tap("Collect");a.nextAction=self.elapsed+.22;return end
+        if a.wantSuit then
+            look(self,-a.bearing*1.47,0)
+            a.walk="Forward"
+            key(a.walk,true)
+            a.phase,a.nextAction="fit",self.elapsed+.23
+            return
+        end
+    elseif a.phase=="fit" then
+        stop(a)
+        tap("Collect")
+        a.phase,a.nextAction="leave station",self.elapsed+.25
+        return
+    elseif a.phase=="leave station" then
+        a.walk="Back"
+        key(a.walk,true)
+        a.phase,a.nextAction="lane",self.elapsed+.23
+        return
+    end
+    stop(a)
+    look(self,a.bearing,0)
+    a.phase,a.nextAction,a.nextMark,a.nextShot="fight",self.elapsed+.15,self.elapsed,self.elapsed+.15+.45*roll(a)
+end

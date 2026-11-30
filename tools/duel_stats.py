@@ -7,15 +7,18 @@ import re
 
 
 def tally():
-    return dict(shots=0, hits=0, cover=0, clear=0, airborne_shots=0, airborne_hits=0,
+    return dict(shots=0, hits=0, world_contacts=0, clear_misses=0, airborne_shots=0, airborne_hits=0,
                 protection_spent=0, health_dealt=0, health_lost=0, eliminations=0, deaths=0)
 
 
 def summarize(log, kind):
     players = defaultdict(tally)
     fixture = False
+    reactive = False
     count = 0
     for line in log:
+        if "COURT_REACTIVE_PRACTICE" in line:
+            reactive = True
         if "CourtSession joined authority " in line:
             players[line.partition("CourtSession joined authority ")[2].strip()]
         if any(marker in line for marker in ("COURT_TRADE_VIEW", "COURT_DUEL_VIEW", "COURT_STRAFE", "COURT_MOTION")):
@@ -29,8 +32,8 @@ def summarize(log, kind):
         count += 1
         hit = result in (2, 3, 4)
         shooter["hits"] += hit
-        shooter["clear"] += result == 0
-        shooter["cover"] += result == 1
+        shooter["clear_misses"] += result == 0
+        shooter["world_contacts"] += result == 1
         airborne = int(values["airborne"])
         shooter["airborne_shots"] += airborne
         shooter["airborne_hits"] += airborne * hit
@@ -46,7 +49,9 @@ def summarize(log, kind):
         raise ValueError("No authority participants or shots in this log")
     if fixture and kind not in ("unclassified", "fixture"):
         raise ValueError("The log includes a scripted fixture")
-    return {"session_kind": "fixture" if fixture else kind, "accepted_shots": count, "players": dict(players)}
+    if reactive and kind not in ("unclassified", "reactive"):
+        raise ValueError("The log includes reactive practice controllers")
+    return {"session_kind": "fixture" if fixture else "reactive" if reactive else kind, "accepted_shots": count, "players": dict(players)}
 
 
 if __name__ == "__main__":

@@ -139,7 +139,13 @@
           "Entity_[14085]",
           "Entity_[14086]",
           "Entity_[14087]",
-          "Entity_[8500]"
+          "Entity_[8500]",
+          "Entity_[16000]",
+          "Entity_[16002]",
+          "Entity_[16004]",
+          "Entity_[16040]",
+          "Entity_[16042]",
+          "Entity_[16044]"
         ]
       }
     }
@@ -9157,7 +9163,7 @@
           "Transform Data": {
             "Translate": [
               0,
-              0,
+              -2,
               0
             ]
           }
@@ -10067,6 +10073,1462 @@
                       "guid": "{71686795-BF4D-58B2-9A80-885BFE1843C3}"
                     },
                     "assetHint": "materials/bootplate.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16000]": {
+      "Id": "Entity_[16000]",
+      "Name": "West rack base",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -3.12,
+              -7.08,
+              0.38
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "EditorStaticRigidBodyComponent",
+          "Id": 2
+        },
+        "Component_[3]": {
+          "$type": "EditorColliderComponent",
+          "Id": 3,
+          "ShapeConfiguration": {
+            "ShapeType": 1,
+            "Box": {
+              "Configuration": [
+                0.71,
+                0.37,
+                0.76
+              ]
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 4,
+          "Child Entity Order": [
+            "Entity_[16001]"
+          ]
+        }
+      }
+    },
+    "Entity_[16001]": {
+      "Id": "Entity_[16001]",
+      "Name": "West rack base mesh",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16000]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.71,
+            0.37,
+            0.76
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16002]": {
+      "Id": "Entity_[16002]",
+      "Name": "West rack shelf",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -3.12,
+              -7.08,
+              0.8
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "EditorStaticRigidBodyComponent",
+          "Id": 2
+        },
+        "Component_[3]": {
+          "$type": "EditorColliderComponent",
+          "Id": 3,
+          "ShapeConfiguration": {
+            "ShapeType": 1,
+            "Box": {
+              "Configuration": [
+                1.12,
+                0.44,
+                0.08
+              ]
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 4,
+          "Child Entity Order": [
+            "Entity_[16003]"
+          ]
+        }
+      }
+    },
+    "Entity_[16003]": {
+      "Id": "Entity_[16003]",
+      "Name": "West rack shelf mesh",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16002]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.12,
+            0.44,
+            0.08
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16004]": {
+      "Id": "Entity_[16004]",
+      "Name": "West railgun display",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              -2.57,
+              -7.3,
+              1.045
+            ],
+            "Rotate": [
+              0,
+              0,
+              90
+            ]
+          }
+        },
+        "Component_[12]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 12,
+          "Child Entity Order": [
+            "Entity_[16005]",
+            "Entity_[16006]",
+            "Entity_[16007]",
+            "Entity_[16008]",
+            "Entity_[16009]",
+            "Entity_[16010]",
+            "Entity_[16011]",
+            "Entity_[16012]"
+          ]
+        }
+      }
+    },
+    "Entity_[16005]": {
+      "Id": "Entity_[16005]",
+      "Name": "West display heavy line breech",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.385,
+              -0.17
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.175,
+            0.35,
+            0.112
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16006]": {
+      "Id": "Entity_[16006]",
+      "Name": "West display heavy line upper casing",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.404,
+              -0.113
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.163,
+            0.26,
+            0.03
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16007]": {
+      "Id": "Entity_[16007]",
+      "Name": "West display heavy line rear band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.298,
+              -0.117
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.173,
+            0.043,
+            0.049
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16008]": {
+      "Id": "Entity_[16008]",
+      "Name": "West display heavy line inner runner",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.157,
+              0.682,
+              -0.125
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.042,
+            0.47,
+            0.059
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16009]": {
+      "Id": "Entity_[16009]",
+      "Name": "West display heavy line outer runner",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.283,
+              0.682,
+              -0.125
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.042,
+            0.47,
+            0.059
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16010]": {
+      "Id": "Entity_[16010]",
+      "Name": "West display heavy line inner guide",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.157,
+              0.698,
+              -0.093
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.02,
+            0.424,
+            0.009
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16011]": {
+      "Id": "Entity_[16011]",
+      "Name": "West display heavy line outer guide",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.283,
+              0.698,
+              -0.093
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.02,
+            0.424,
+            0.009
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16012]": {
+      "Id": "Entity_[16012]",
+      "Name": "West display heavy line heel",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16004]",
+          "Transform Data": {
+            "Translate": [
+              0.228,
+              0.305,
+              -0.19
+            ],
+            "Rotate": [
+              13,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.115,
+            0.133,
+            0.125
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                    },
+                    "assetHint": "materials/graphite.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16040]": {
+      "Id": "Entity_[16040]",
+      "Name": "East rack base",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              3.12,
+              -7.08,
+              0.38
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "EditorStaticRigidBodyComponent",
+          "Id": 2
+        },
+        "Component_[3]": {
+          "$type": "EditorColliderComponent",
+          "Id": 3,
+          "ShapeConfiguration": {
+            "ShapeType": 1,
+            "Box": {
+              "Configuration": [
+                0.71,
+                0.37,
+                0.76
+              ]
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 4,
+          "Child Entity Order": [
+            "Entity_[16041]"
+          ]
+        }
+      }
+    },
+    "Entity_[16041]": {
+      "Id": "Entity_[16041]",
+      "Name": "East rack base mesh",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16040]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.71,
+            0.37,
+            0.76
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16042]": {
+      "Id": "Entity_[16042]",
+      "Name": "East rack shelf",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              3.12,
+              -7.08,
+              0.8
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "EditorStaticRigidBodyComponent",
+          "Id": 2
+        },
+        "Component_[3]": {
+          "$type": "EditorColliderComponent",
+          "Id": 3,
+          "ShapeConfiguration": {
+            "ShapeType": 1,
+            "Box": {
+              "Configuration": [
+                1.12,
+                0.44,
+                0.08
+              ]
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 4,
+          "Child Entity Order": [
+            "Entity_[16043]"
+          ]
+        }
+      }
+    },
+    "Entity_[16043]": {
+      "Id": "Entity_[16043]",
+      "Name": "East rack shelf mesh",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16042]",
+          "Transform Data": {
+            "Translate": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            1.12,
+            0.44,
+            0.08
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16044]": {
+      "Id": "Entity_[16044]",
+      "Name": "East railgun display",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "ContainerEntity",
+          "Transform Data": {
+            "Translate": [
+              3.67,
+              -7.3,
+              1.045
+            ],
+            "Rotate": [
+              0,
+              0,
+              90
+            ]
+          }
+        },
+        "Component_[12]": {
+          "$type": "EditorEntitySortComponent",
+          "Id": 12,
+          "Child Entity Order": [
+            "Entity_[16045]",
+            "Entity_[16046]",
+            "Entity_[16047]",
+            "Entity_[16048]",
+            "Entity_[16049]",
+            "Entity_[16050]",
+            "Entity_[16051]",
+            "Entity_[16052]"
+          ]
+        }
+      }
+    },
+    "Entity_[16045]": {
+      "Id": "Entity_[16045]",
+      "Name": "East display heavy line breech",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.385,
+              -0.17
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.175,
+            0.35,
+            0.112
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16046]": {
+      "Id": "Entity_[16046]",
+      "Name": "East display heavy line upper casing",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.404,
+              -0.113
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.163,
+            0.26,
+            0.03
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16047]": {
+      "Id": "Entity_[16047]",
+      "Name": "East display heavy line rear band",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.22,
+              0.298,
+              -0.117
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.173,
+            0.043,
+            0.049
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16048]": {
+      "Id": "Entity_[16048]",
+      "Name": "East display heavy line inner runner",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.157,
+              0.682,
+              -0.125
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.042,
+            0.47,
+            0.059
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16049]": {
+      "Id": "Entity_[16049]",
+      "Name": "East display heavy line outer runner",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.283,
+              0.682,
+              -0.125
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.042,
+            0.47,
+            0.059
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{05507286-736F-5F33-9B3C-7F294C7F9230}"
+                    },
+                    "assetHint": "materials/gunmetal.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16050]": {
+      "Id": "Entity_[16050]",
+      "Name": "East display heavy line inner guide",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.157,
+              0.698,
+              -0.093
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.02,
+            0.424,
+            0.009
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{718637A5-509C-5AAF-AB1E-59E4EB56C1F1}"
+                    },
+                    "assetHint": "materials/ice.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16051]": {
+      "Id": "Entity_[16051]",
+      "Name": "East display heavy line outer guide",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.283,
+              0.698,
+              -0.093
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.02,
+            0.424,
+            0.009
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{914BB681-B4AA-5D0C-810C-0915CBCC1E77}"
+                    },
+                    "assetHint": "materials/cobalt.azmaterial"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Entity_[16052]": {
+      "Id": "Entity_[16052]",
+      "Name": "East display heavy line heel",
+      "Components": {
+        "Component_[1]": {
+          "$type": "{27F1E1A1-8D9D-4C3B-BD3A-AFB9762449C0} TransformComponent",
+          "Id": 1,
+          "Parent Entity": "Entity_[16044]",
+          "Transform Data": {
+            "Translate": [
+              0.228,
+              0.305,
+              -0.19
+            ],
+            "Rotate": [
+              13,
+              0,
+              0
+            ]
+          }
+        },
+        "Component_[2]": {
+          "$type": "{2933FB4F-B3DA-4CD1-8106-F37300730777} EditorNonUniformScaleComponent",
+          "Id": 2,
+          "NonUniformScale": [
+            0.115,
+            0.133,
+            0.125
+          ]
+        },
+        "Component_[3]": {
+          "$type": "AZ::Render::EditorMeshComponent",
+          "Id": 3,
+          "Controller": {
+            "Configuration": {
+              "ModelAsset": {
+                "assetId": {
+                  "guid": "{C15CD465-9589-56ED-945F-8416FA4798A3}",
+                  "subId": 284301017
+                },
+                "assetHint": "objects/_primitives/_box_1x1.azmodel"
+              }
+            }
+          }
+        },
+        "Component_[4]": {
+          "$type": "EditorMaterialComponent",
+          "Id": 4,
+          "Controller": {
+            "Configuration": {
+              "materials": {
+                "{}": {
+                  "MaterialAsset": {
+                    "assetId": {
+                      "guid": "{D261838D-20A7-5917-9A66-574533F4E337}"
+                    },
+                    "assetHint": "materials/graphite.azmaterial"
                   }
                 }
               }

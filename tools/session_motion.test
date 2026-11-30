@@ -65,6 +65,11 @@ function Participant:OnTick(dt)
     if not self.role then return end
     local p=TransformBus.Event.GetWorldTranslation(self.entityId)
     self.lane=self.lane or (p.x<0 and "west" or "east")
+    local slot = CourtInputComponentBase.GetRailRack(self.entityId)
+    if self.testRack ~= slot then
+        Debug.Log(string.format("COURT_RACK %s %s %d",self.role,self.lane,slot))
+        self.testRack=slot
+    end
     if self.elapsed >= (self.sampleAt or 0) then
         self.sampleAt=self.elapsed+0.05
         Debug.Log(string.format("COURT_MOTION %s %s %.3f %.3f %.3f %.3f",self.role,self.lane,self.elapsed,p.x,p.y,p.z))
@@ -74,6 +79,16 @@ function Participant:OnTick(dt)
         self.maxOpeningFrame = math.max(self.maxOpeningFrame or 0, dt)
     end
     if self.elapsed<2 then return end
+    if not self.unarmedPress and self.elapsed>=2.35 then
+        assert(slot==0, "owner started equipped")
+        action("HeavyLine",true); action("HeavyLine",false)
+        self.unarmedPress=true
+    end
+    if not self.collectPressed and self.elapsed>=3.25 then
+        assert(CourtInputComponentBase.GetLineSerial(self.entityId)==0, "unarmed shot was accepted")
+        action("Collect",true); action("Collect",false)
+        self.collectPressed=true
+    end
     if not self.pacingReady then
         -- The server synchronizes console variables at connection. Apply the
         -- per-client test settings after ownership has settled.

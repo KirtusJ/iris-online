@@ -101,6 +101,11 @@ def main():
                 return z + sign * height / 2
             assert math.isclose(edge(tick, 1), edge(cap, -1), abs_tol=1e-5)
     mount = equipment["First-person equipment"]["Id"]
+    assert one(equipment["First-person equipment"], " TransformComponent")["Transform Data"]["Translate"][1] < -1
+    for side, x in (("West", -3.12), ("East", 3.12)):
+        shelf = equipment[side + " rack shelf"]
+        assert one(shelf, " TransformComponent")["Transform Data"]["Translate"] == [x, -7.08, 0.8]
+        assert one(equipment[side + " display heavy line breech"], " TransformComponent")["Parent Entity"] == equipment[side + " railgun display"]["Id"]
     assert [e["Id"] for e in court.values() if one(e, " TransformComponent")["Parent Entity"] == camera] == [mount]
     for part in ("Heavy line breech", "Heavy line inner runner", "Heavy line outer runner", "Armored forearm"):
         item = equipment[part]

@@ -1,0 +1,13 @@
+local racks = dofile("Scripts/courtracks.lua")
+local west = {x=-2, y=-8, z=0}
+local east = {x=2, y=-8, z=0}
+assert(racks.InReach(west, 0)==1 and racks.InReach(east, 0)==2)
+assert(not racks.InReach(west, math.pi), "Could collect behind the player")
+assert(not racks.InReach({x=-3.12, y=-7.08, z=2.4}, 0), "Could collect from another level")
+racks.SetClaim(101, 1)
+assert(not racks.InReach(west, 0), "Two connections could claim the same rack")
+assert(racks.InReach(east, 0)==2, "Taking the west railgun emptied the east rack")
+racks.SetClaim(102, 2)
+racks.SetClaim(101, 0)
+assert(racks.InReach(west, 0)==1 and not racks.InReach(east, 0), "Departing player restocked the wrong rack")
+print("Facing, reach, concurrent availability and rack restock passed")

@@ -10,7 +10,7 @@ Each connection controls its own character. The server owns both characters, and
 
 Look down while running or jumping to see your own placeholder legs. The hips and knees follow the distance you cover and tuck in flight. Across the court, the other player keeps the outlined silhouette.
 
-Each player sees a placeholder railgun in the lower right of their camera. Click the left mouse button to fire. A pale-blue streak leaves the twin guides and ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
+Each player starts unarmed. Face the railgun rack beside either spawn and press **F** within reach. The server awards the railgun to the first player to claim that rack. Both clients see the empty shelf, and the weapon returns when its owner leaves. Click the left mouse button to fire with unlimited playtest ammunition. A pale-blue streak leaves the twin guides and ends at the first static court surface within range. Both players see the endpoint chosen by the server. A held button produces one shot. The placeholder has a half-second recovery and has no damage interaction.
 
 The local launcher opens both Vulkan clients and waits for each to finish its first render frame. It then admits the west player followed by the east player. The motion trial records the longest owner frame from half a second after activation through the first jump.
 

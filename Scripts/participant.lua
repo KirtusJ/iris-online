@@ -21,6 +21,8 @@ function Participant:OnActivate()
     self.steer, self.jump = 0, 0
     self.fire, self.fireYaw, self.firePitch = 0, 0, 0
     self.lastFire, self.nextLineTick = 0, 0
+    self.racks = require("Scripts.courtracks")
+    self.collect, self.lastCollect = 0, 0
     self.yaw, self.pitch, self.steerYaw = 0, 0, 0
     self.brake = false
     self.predictionPhase = 0
@@ -53,11 +55,18 @@ function Participant:FollowOwner(position, dt)
         local grounded = CharacterGameplayRequestBus.Event.IsOnGround(self.entityId)
         self.body = self.body or require("Scripts.irisbody").new(camera)
         if self.body then self.body:Step(p, self.yaw, grounded, dt or 0) end
+        self.rackView = self.rackView or self.racks.NewView(camera)
+        if self.rackView then self.racks.UpdateView(self.rackView) end
+        local armed = CourtInputComponentBase.GetRailRack(self.entityId) ~= 0
+        if not armed and self.racks.InReach(p, self.yaw) then
+            DebugDrawRequestBus.Broadcast.DrawTextOnScreen("F  TAKE RAILGUN", Color(0.84,0.91,1,1), 0)
+        end
         if dt and self.grip then
             if not self.equipment then
                 local children = TransformBus.Event.GetChildren(camera)
                 self.equipment = children[1]
                 if self.equipment then
+                    self.equipmentRest = TransformBus.Event.GetLocalTranslation(self.equipment)
                     self.equipmentCamera = camera
                     self.originalNear = CameraRequestBus.Event.GetNearClipDistance(camera)
                     CameraRequestBus.Event.SetNearClipDistance(camera, self.originalNear*equipmentScale)
@@ -65,7 +74,8 @@ function Participant:FollowOwner(position, dt)
                 end
             end
             if self.equipment then
-                TransformBus.Event.SetLocalTranslation(self.equipment, self.grip:Step(self.body, grounded, dt)*equipmentScale)
+                local offset = armed and self.grip:Step(self.body, grounded, dt)*equipmentScale or self.equipmentRest
+                TransformBus.Event.SetLocalTranslation(self.equipment, offset)
             end
         end
         if position then return TransformBus.Event.GetWorldTranslation(camera) end
@@ -93,6 +103,11 @@ function Participant:OnTick(dt)
         self:FollowOwner(nil, dt)
     end
     if self.role ~= "authority" then
+        local slot = CourtInputComponentBase.GetRailRack(self.entityId)
+        if self.observedRack ~= slot then
+            self.racks.SetClaim(self.entityId, slot)
+            self.observedRack = slot
+        end
         local serial = CourtInputComponentBase.GetLineSerial(self.entityId)
         if serial ~= self.seenLine then
             self.seenLine = serial
@@ -133,6 +148,7 @@ function Participant:BindControls()
         self.fire = (self.fire + 1) % 256
         self.fireYaw, self.firePitch = self.yaw, self.pitch
     end)
+    self:Bind("Collect", function() self.collect = (self.collect + 1) % 256 end)
 end
 
 function Participant:CreateInput(dt)
@@ -143,7 +159,7 @@ function Participant:CreateInput(dt)
     self.predictionPhase = self.predictionPhase % 1000000
     return CourtInputComponentNetworkInput.CreateFromValues(self.forward-self.back, self.right-self.left,
         self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32),
-        self.fire, self.fireYaw, self.firePitch)
+        self.fire, self.fireYaw, self.firePitch, self.collect)
 end
 
 local function readCommand(command, held)
@@ -151,6 +167,7 @@ local function readCommand(command, held)
     held.yaw, held.steerYaw = command:GetYaw(), command:GetSteerYaw()
     held.steer, held.jump, held.brake = command:GetSteerSequence(), command:GetJumpSequence(), command:GetBrake()
     held.fire, held.fireYaw, held.firePitch = command:GetFireSequence(), command:GetFireYaw(), command:GetFirePitch()
+    held.collect = command:GetCollectSequence()
 end
 
 function Participant:ProcessInput(command, _)
@@ -175,9 +192,21 @@ end
 function Participant:OnCourtStep(index, dt)
     self:ApplyStep(self.held, dt)
     local cmd = self.held
+    local state = CourtInputComponentBase
+    if cmd.collect and cmd.collect ~= self.lastCollect then
+        self.lastCollect = cmd.collect
+        if state.GetRailRack(self.entityId) == 0 then
+            local slot = self.racks.InReach(TransformBus.Event.GetWorldTranslation(self.entityId), cmd.yaw)
+            if slot then
+                self.racks.SetClaim(self.entityId, slot)
+                state.SetRailRack(self.entityId, slot)
+                self.lastFire = cmd.fire
+            end
+        end
+    end
     if not cmd.fire or cmd.fire == self.lastFire then return end
     self.lastFire = cmd.fire
-    if index < self.nextLineTick then return end
+    if state.GetRailRack(self.entityId) == 0 or index < self.nextLineTick then return end
     local yaw, pitch = cmd.fireYaw, cmd.firePitch
     if not (math.abs(yaw) <= math.pi + 0.001 and math.abs(pitch) <= 1.451) then return end
     local eye = TransformBus.Event.GetWorldTranslation(self.entityId) + Vector3(0,0,1.6)
@@ -185,7 +214,6 @@ function Participant:OnCourtStep(index, dt)
     local finish = CourtLineEnd(eye, aim)
     if (finish-eye):GetLength() < 0.01 then return end
     local near = lineMuzzle(eye, yaw, pitch)
-    local state = CourtInputComponentBase
     state.SetLineStart(self.entityId, near)
     state.SetLineEnd(self.entityId, finish)
     state.SetLineSerial(self.entityId, (state.GetLineSerial(self.entityId)+1) % 4294967296)
@@ -249,9 +277,10 @@ function Participant:ApplyStep(command, dt)
 end
 
 function Participant:OnDeactivate()
+    self.racks.SetClaim(self.entityId, 0)
     if self.body then self.body:Release() end
     if self.equipment then
-        TransformBus.Event.SetLocalTranslation(self.equipment, Vector3(0,0,0))
+        TransformBus.Event.SetLocalTranslation(self.equipment, self.equipmentRest)
         TransformBus.Event.SetLocalUniformScale(self.equipment, 1)
         CameraRequestBus.Event.SetNearClipDistance(self.equipmentCamera, self.originalNear)
     end

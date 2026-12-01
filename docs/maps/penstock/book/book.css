@@ -149,3 +149,13 @@ table.mini td:first-child{white-space:nowrap}
 .page:not(.cover) .legend i[style*="dashed"]{border-color:var(--ink)!important}
 .page:not(.cover) .legend b.dot,.page:not(.cover) .legend b.sq{background:#15172b}
 table.crit td{padding:.55mm 1.6mm}
+/* ===== white paper, final: only the cover is dark ===== */
+.planwrap{background:none;border:1px solid var(--line);padding:2mm;border-radius:1.5mm}
+.page:not(.cover) .halo{stroke:#ffffff;stroke-width:3.5px}
+.page:not(.cover) .legend i.hatch{background:repeating-linear-gradient(45deg,#ffffff 0 1.2mm,#4a6fd6 1.2mm 1.6mm);border:1px solid #4a6fd6}
+.page:not(.cover) .legend i[style*="dashed"]{border:2px dashed #15172b!important}
+.legend{font-size:8.2pt}
+table.crit{font-size:8pt}
+.over{display:grid;grid-template-columns:2.6fr 1fr;gap:8mm;align-items:end;margin-top:2mm}
+.over img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:1.5mm;display:block}
+table.crit td{padding:.35mm 1.6mm;line-height:1.3}

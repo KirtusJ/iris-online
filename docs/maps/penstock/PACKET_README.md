@@ -8,7 +8,7 @@ An experimental Search & Destroy map for Iris Online, designed, built, checked, 
 
 ## Start here
 
-1. **`PENSTOCK_Map_Book.pdf`**: 25 pages. The design intent in Z4's own words, the plans, the places, art direction, the full check record,
+1. **`PENSTOCK_Map_Book.pdf`**: 25 pages, white paper with a dark cover. The design intent in Z4's own words, the plans, the places, art direction, the full check record,
    rules and names, sound, self-play, and what is not established.
 2. **`presentation/index.html`**: open it in a browser, offline. It has the interactive tactical plan, the renders, the sounds and the findings.
 3. **`sound/plunge_journey.mp3`**: the map's central moment, heard.

@@ -42,7 +42,7 @@ S5 = r3["S5_crown_holds"]
 IMG = lambda n: f"../site/img/{n}.jpg"
 
 # ---------------------------------------------------------------- tactical plan (static SVG)
-TCOL = {"well": "#5c3fd1", "ground": "#2c3352", "mid": "#2f56c9", "high": "#7fb4e6", "crown": "#a98cff"}
+TCOL = {"well": "#6d55d0", "ground": "#e9ebf3", "mid": "#a9b8ee", "high": "#3f9be0", "crown": "#bba5f5"}   # print palette (white pages)
 
 
 def tier_of_z(z):
@@ -62,35 +62,35 @@ def plan_svg(variant, route=None, small_labels=False):
     vb = f"{x0 - pad:.0f} {y0 - pad:.0f} {x1 - x0 + 2 * pad:.0f} {y1 - y0 + 2 * pad:.0f}"
     g = ""
     for t in tiers:
-        g += f'<path d="{t["d"]}" fill="{TCOL[t["key"]]}" fill-opacity="0.82" stroke="#07080d" stroke-width="0.6"/>'
+        g += f'<path d="{t["d"]}" fill="{TCOL[t["key"]]}" stroke="#ffffff" stroke-width="0.6"/>'
     for r in plan["ramps"]:
         if r["variant"] in ("base", variant):
-            g += f'<path d="{r["d"]}" fill="url(#hatch)" stroke="#a9dcff" stroke-width="0.8" stroke-opacity=".6"/>'
+            g += f'<path d="{r["d"]}" fill="url(#hatch)" stroke="#4a6fd6" stroke-width="0.8"/>'
             g += (f'<line x1="{r["from"][0]}" y1="{r["from"][1]}" x2="{r["to"][0]}" y2="{r["to"][1]}" '
-                  f'stroke="#e8ebff" stroke-width="1.6" marker-end="url(#up)"/>')
-    g += f'<path d="{plan["cover"][variant]}" fill="#4a3a86" stroke="#c8b8ff" stroke-width="0.6"/>'
-    g += f'<path d="{plan["walls"][variant]}" fill="#b9c3ff" fill-opacity=".55"/>'
+                  f'stroke="#15172b" stroke-width="1.6" marker-end="url(#up)"/>')
+    g += f'<path d="{plan["cover"][variant]}" fill="#5a4aa8" stroke="#3a2f7a" stroke-width="0.6"/>'
+    g += f'<path d="{plan["walls"][variant]}" fill="#7d839c" fill-opacity=".6"/>'
     for site, p in plan["markers"]["plants"].items():
         x, y, w, h = p["rect"]
-        g += (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/>'
-              f'<text x="{x + w / 2 + (16 if site == "A" else -16)}" y="{y + h / 2 + 8}" fill="#fff" font-size="24" '
+        g += (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="#15172b" stroke-width="2" stroke-dasharray="6 4"/>'
+              f'<text x="{x + w / 2 + (16 if site == "A" else -16)}" y="{y + h / 2 + 8}" fill="#15172b" font-size="24" '
               f'font-family="Bodoni Moda" font-weight="700" text-anchor="middle" class="halo">{site}</text>')
     for sp in plan["markers"]["spawns"]:
         x, y = sp["p"]
-        g += (f'<circle cx="{x}" cy="{y}" r="5" fill="#e8ebff" stroke="#07080d" stroke-width="2"/>' if sp["team"] == "attack"
-              else f'<rect x="{x - 5}" y="{y - 5}" width="10" height="10" fill="#e8ebff" stroke="#07080d" stroke-width="2"/>')
+        g += (f'<circle cx="{x}" cy="{y}" r="5" fill="#15172b" stroke="#ffffff" stroke-width="2"/>' if sp["team"] == "attack"
+              else f'<rect x="{x - 5}" y="{y - 5}" width="10" height="10" fill="#15172b" stroke="#ffffff" stroke-width="2"/>')
     if route:
         r = next(q for q in plan["routes"] if q["key"] == route)
         d = "M" + "L".join(f"{p[0]:.1f},{p[1]:.1f}" for p in r["pts"])
-        g += f'<path d="{d}" fill="none" stroke="#07080d" stroke-width="7"/><path d="{d}" fill="none" stroke="#ffd27a" stroke-width="3.5"/>'
+        g += f'<path d="{d}" fill="none" stroke="#ffffff" stroke-width="7"/><path d="{d}" fill="none" stroke="#c98200" stroke-width="3.5"/>'
     for c in plan["markers"]["callouts"]:
         dy = -15 if c["label"] == "A · CROWN" else 15 if c["label"] == "B · WELL" else 0
-        g += (f'<text x="{c["p"][0]}" y="{c["p"][1] + dy}" fill="#e8ebff" font-size="{11 if small_labels else 12.5}" '
+        g += (f'<text x="{c["p"][0]}" y="{c["p"][1] + dy}" fill="#15172b" font-size="{11 if small_labels else 12.5}" '
               f'font-weight="600" text-anchor="middle" class="halo">{e(c["label"])}</text>')
     defs = ('<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
-            '<rect width="6" height="6" fill="#1b2142"/><line x1="0" y1="0" x2="0" y2="6" stroke="#a9dcff" stroke-opacity=".5" stroke-width="2"/>'
+            '<rect width="6" height="6" fill="#ffffff"/><line x1="0" y1="0" x2="0" y2="6" stroke="#4a6fd6" stroke-opacity=".7" stroke-width="2"/>'
             '</pattern><marker id="up" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">'
-            '<path d="M0,0L10,5L0,10z" fill="#e8ebff"/></marker></defs>')
+            '<path d="M0,0L10,5L0,10z" fill="#15172b"/></marker></defs>')
     return f'<svg viewBox="{vb}" preserveAspectRatio="xMidYMid meet">{defs}{g}</svg>'
 
 
@@ -286,7 +286,7 @@ page(f"""
   that city's lights burning. Iris's home world, as the lore records it, is "a prosperous society under political strain";
   this map sits under that sentence and says nothing more.</p>
   <div class="kicker" style="margin-top:6mm">Sound, as intent</div>
-  <p class="note">None of this is built. It is what I would ask for first.</p>
+  <p class="note">The first intent, now synthesised (section 14); not yet in the engine.</p>
   <ul class="tight">
    <li>A low, constant hum in the hall that thins as you climb.</li>
    <li>Wind on the Crown, and nothing else up there.</li>
@@ -295,7 +295,7 @@ page(f"""
    <li>A metal ring when someone runs on the Gantry or the Jib.</li>
   </ul>
   <div class="kicker" style="margin-top:6mm">Callout names</div>
-  <p class="note">The names are working labels, taken from the real parts of a hydro plant so that they teach themselves:
+  <p class="note">The names, final in section 13, come from the real parts of a hydro plant so that they teach themselves:
   water enters at the Intake, falls through the penstock, turns the runner in the Well and leaves by the Tailrace.</p>
  </div>
 </div>""")
@@ -415,9 +415,14 @@ for trio in GALLERY:
 <figure class="big"><img src="{IMG(n0)}" alt=""><figcaption>{e(c0)}</figcaption></figure>
 <div class="stack">{small}</div></div>""", "gallery")
 page(f"""
-<img class="bleed" src="{IMG('overview')}" alt=""><div class="shade low"></div>
-<div class="over-cap"><div class="kicker">08 · Places</div><h2>The station from above</h2>
-<p>The hall, the tower, the yards and the city beyond, rendered in Cycles from the same file the checks ran on.</p></div>""", "cover")
+<div class="kicker">08 · Places</div>
+<div class="over">
+ <figure class="ph"><img src="{IMG('overview')}" alt=""></figure>
+ <div><h2>The station from above</h2>
+ <p>The Hall, the tower, the yards and the city beyond, rendered in Cycles from the same file the checks ran on.</p>
+ <p class="note">Left to right: the Intake and Forecourt, the Turbine Hall with its generators, the Yard and Control, and the surge tower with the
+ Crown on top. The Well lies under the tower and the Tailrace under the south ground.</p></div>
+</div>""", "gallery")
 
 SW = [("#07080d", "Night", "Space and the ground: near-black"), ("#121524", "Slate", "Structure in shadow"),
       ("#3f6cff", "Cobalt", "Architecture, galleries, conduits"), ("#8f6bff", "Violet", "Machinery and sites: generators, the Crown's lip"),
@@ -553,7 +558,7 @@ page(f"""
  </ul></div>
  <div class="bend"><h3>Bend freely</h3><ul>
   <li>Every time and distance, which are tuning.</li>
-  <li>Names: all callouts are working labels.</li>
+  <li>Names: decided in section 13, and yours to change.</li>
   <li>The Jib: it could narrow, move or go.</li>
   <li>The Tailrace's length and the Yard drop.</li>
   <li>The city, the materials, the time of day, as long as light keeps its meaning.</li>
@@ -561,9 +566,9 @@ page(f"""
   <li>The Ramp Cover's shape, as long as the Plunge stays the fastest way down.</li>
  </ul></div>
  <div class="open"><h3>Open: for the owner</h3><ul>
-  <li>Final S&amp;D rules. This map assumes none.</li>
+  <li>Game-wide S&amp;D rules. Section 13 sets only what this map needs, reversibly.</li>
   <li>Whether the map wants a skill route. G7 shows why the current timings leave no fair home for one.</li>
-  <li>The sound design, which is pure intent.</li>
+  <li>The sound in the engine: it is designed and synthesised, not yet wired.</li>
   <li>Whether the deep flank through Control stays.</li>
   <li>Hit-shape and movement findings from Z4's other work, which bear on the Plunge landing and the Jib.</li>
   <li>Whether the map joins the roster at all.</li>

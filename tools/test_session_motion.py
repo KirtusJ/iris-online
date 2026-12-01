@@ -8,7 +8,7 @@ import io
 import math
 import unittest
 
-from session import check_motion
+from session import check_damage, check_motion
 
 
 TRACKS = (("server", "authority", "west"), ("server", "authority", "east"),
@@ -228,6 +228,51 @@ class CombinedObservationTests(unittest.TestCase):
         tracks["two"] = "\n".join(two + copied)
         with contextlib.redirect_stdout(io.StringIO()):
             check_motion(tracks, False, (60, 60))
+
+
+def damage_fixture(hits=((1, 75.0), (2, 50.0)), shooter="[11]", target="[22]",
+                   finals=None, accepted=(1, 2)):
+    final = {"west": "100.0 0 2 2", "east": "50.0 2 0 0"}
+    final.update(finals or {})
+    server = ["COURT_ID authority west [11]", "COURT_ID authority east [22]"]
+    server += [f"COURT_LINE authority west {s} -2 -8 1.6 2 -8 0.9" for s in accepted]
+    server += [f"COURT_LINE authority east {s} 2 -8 1.6 2 -7.55 0" for s in (1, 2)]
+    server += [f"COURT_HIT {shooter} {s} {target} {h:.1f} {600 + 100*i}" for i, (s, h) in enumerate(hits)]
+    server += [f"COURT_HEALTH authority west 9.0 {final['west']}", f"COURT_HEALTH authority east 9.0 {final['east']}"]
+    one = [f"COURT_HEALTH owner west 9.0 {final.get('one west', final['west'])}",
+           f"COURT_HEALTH proxy east 9.0 {final.get('one east', final['east'])}"]
+    two = [f"COURT_HEALTH proxy west 9.0 {final.get('two west', final['west'])}",
+           f"COURT_HEALTH owner east 9.0 {final.get('two east', final['east'])}"]
+    return {"server": "\n".join(server), "one": "\n".join(one), "two": "\n".join(two)}
+
+
+class DamageVerifierTests(unittest.TestCase):
+    """The hit checker must reject records that are individually plausible."""
+
+    def check(self, logs):
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_damage(logs)
+
+    def test_valid_trial(self):
+        self.check(damage_fixture())
+
+    def test_rejections(self):
+        cases = {
+            "applied more than once": damage_fixture(hits=((1, 75.0), (1, 50.0))),
+            "never accepted": damage_fixture(hits=((1, 75.0), (3, 50.0))),
+            "server recorded 1 hits": damage_fixture(hits=((1, 75.0),)),
+            "unexpected hit": damage_fixture(target="[11]"),
+            "left 60.0 health": damage_fixture(hits=((1, 75.0), (2, 60.0))),
+            "one proxy east ended": damage_fixture(finals={"one east": "75.0 1 0 0"}),
+            "two proxy west ended": damage_fixture(finals={"two west": "100.0 0 1 1"}),
+        }
+        for message, logs in cases.items():
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                self.check(logs)
+
+    def test_east_shooter_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unexpected hit"):
+            self.check(damage_fixture(shooter="[22]", target="[11]"))
 
 
 if __name__ == "__main__":

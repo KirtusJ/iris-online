@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False):
+def prepare(destination, session=False, maneuvers=False, damage=False):
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"choose a new directory for the test project: {destination}")
@@ -22,7 +22,7 @@ def prepare(destination, session=False, maneuvers=False):
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
-    if session or maneuvers:
+    if session or maneuvers or damage:
         script = destination / "Scripts/participant.lua"
         content = script.read_text().rstrip()
         if not content.endswith("return Participant"):
@@ -30,6 +30,8 @@ def prepare(destination, session=False, maneuvers=False):
         driver = (ROOT / "tools/session_motion.test").read_text()
         if maneuvers:
             driver = "Participant.testManeuvers = true\n" + driver
+        if damage:
+            driver = "Participant.testDamage = true\n" + driver
         script.write_text(content.removesuffix("return Participant") + driver + "\nreturn Participant\n")
         return
     script = destination / "Scripts/walk.lua"
@@ -102,9 +104,10 @@ if __name__ == "__main__":
     prep.add_argument("destination", type=Path)
     prep.add_argument("--session", action="store_true")
     prep.add_argument("--maneuvers", action="store_true", help="prepare the two-player brake and steer trial")
+    prep.add_argument("--damage", action="store_true", help="prepare the authoritative hit trial (placeholder damage)")
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers)
+        prepare(args.destination, args.session, args.maneuvers, args.damage)
     else:
         check(args.log)

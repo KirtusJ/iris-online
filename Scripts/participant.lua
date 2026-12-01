@@ -6,6 +6,33 @@ local runningJumpGain, maxCarrySpeed = 1.5, 12
 -- offset about the eye preserves its projected outline, including bob and kick.
 local equipmentScale = 0.27
 
+-- Placeholder values for the first authoritative damage interaction. Health,
+-- damage and what a hit means are open design decisions; nothing happens at 0.
+-- Initial health (100) is the Health property's Init in CourtInputComponent.
+local placeholderLineDamage, lineRange = 25, 45
+
+-- Resolve a heavy line on the server: the nearest surface along the ray, static
+-- or another participant's capsule. The shooter's own capsule is skipped (the eye
+-- is inside it). Returns the end point and, if a participant was hit first, it.
+local function traceLine(shooter, eye, aim)
+    local physics = GetPhysicsSystem()
+    local scene = physics and physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
+    if not scene then return CourtLineEnd(eye, aim), nil end
+    local ray = RayCastRequest()
+    ray.Start, ray.Direction, ray.Distance = eye, aim, lineRange
+    ray.ReportMultipleHits = true
+    local hits = scene:QueryScene(ray).HitArray
+    local nearest, finish, target = lineRange, eye + aim*lineRange, nil
+    for i = 1, #hits do
+        local hit = hits[i]
+        if hit.EntityId ~= shooter and hit.Distance < nearest then
+            nearest, finish = hit.Distance, hit.Position
+            target = NetBindComponent.IsNetEntityRoleAuthority(hit.EntityId) and hit.EntityId or nil
+        end
+    end
+    return finish, target
+end
+
 -- Camera-local tip midway between the two rails in CourtSession.
 local function lineMuzzle(eye, yaw, pitch)
     local c, s = math.cos(yaw), math.sin(yaw)
@@ -211,13 +238,23 @@ function Participant:OnCourtStep(index, dt)
     if not (math.abs(yaw) <= math.pi + 0.001 and math.abs(pitch) <= 1.451) then return end
     local eye = TransformBus.Event.GetWorldTranslation(self.entityId) + Vector3(0,0,1.6)
     local aim = Vector3(-math.sin(yaw)*math.cos(pitch), math.cos(yaw)*math.cos(pitch), math.sin(pitch))
-    local finish = CourtLineEnd(eye, aim)
+    local finish, target = traceLine(self.entityId, eye, aim)
     if (finish-eye):GetLength() < 0.01 then return end
     local near = lineMuzzle(eye, yaw, pitch)
+    local serial = (state.GetLineSerial(self.entityId)+1) % 4294967296
     state.SetLineStart(self.entityId, near)
     state.SetLineEnd(self.entityId, finish)
-    state.SetLineSerial(self.entityId, (state.GetLineSerial(self.entityId)+1) % 4294967296)
+    state.SetLineSerial(self.entityId, serial)
     self.nextLineTick = index + 64
+    if target then
+        -- One accepted shot is one hit, applied in the step that accepted it.
+        local health = math.max(0, state.GetHealth(target) - placeholderLineDamage)
+        state.SetHealth(target, health)
+        state.SetHitsTaken(target, (state.GetHitsTaken(target)+1) % 65536)
+        state.SetHitsLanded(self.entityId, (state.GetHitsLanded(self.entityId)+1) % 65536)
+        state.SetLastHitShot(self.entityId, serial)
+        Debug.Log(string.format("COURT_HIT %s %d %s %.1f %d", tostring(self.entityId), serial, tostring(target), health, index))
+    end
 end
 
 function Participant:ApplyStep(command, dt)

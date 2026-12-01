@@ -288,6 +288,60 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         print(f"{lane}: {travel:.3f} m forward, final positions agree within {error:.3f} m")
 
 
+DAMAGE_PER_HIT = 25.0  # placeholder in Scripts/participant.lua
+START_HEALTH = 100.0  # Health Init in CourtInputComponent
+
+
+def check_damage(logs, expected_hits=2):
+    """Verify the scripted damage trial: west's two accepted shots hit east once each.
+
+    Health and damage values are placeholders; this checks that a hit is resolved
+    by the server, attributed to one accepted shot, applied once, and observed
+    identically by every process.
+    """
+    for process, log in logs.items():
+        if "[Error] (Script)" in log:
+            raise ValueError(f"Lua reported an error in {process}")
+    ids = {}
+    for role, lane, entity in re.findall(r"COURT_ID (authority) (west|east) (\[\d+\])", logs["server"]):
+        if ids.setdefault(entity, lane) != lane:
+            raise ValueError(f"entity {entity} logged in two lanes")
+    lane_of = {e: l for e, l in ids.items()}
+    if sorted(lane_of.values()) != ["east", "west"]:
+        raise ValueError(f"server participants not identified: {lane_of}")
+    hits = re.findall(r"COURT_HIT (\[\d+\]) (\d+) (\[\d+\]) ([.\d]+) (\d+)", logs["server"])
+    accepted = {lane: {int(s) for s in re.findall(rf"COURT_LINE authority {lane} (\d+) ", logs["server"])}
+                for lane in ("west", "east")}
+    if len(hits) != expected_hits:
+        raise ValueError(f"server recorded {len(hits)} hits, expected {expected_hits}")
+    seen, health = set(), START_HEALTH
+    for shooter, serial, target, reported, tick in hits:
+        shooter, target, serial = lane_of.get(shooter), lane_of.get(target), int(serial)
+        if (shooter, target) != ("west", "east"):
+            raise ValueError(f"unexpected hit {shooter} -> {target}")
+        if serial in seen:
+            raise ValueError(f"shot {serial} applied more than once")
+        if serial not in accepted["west"]:
+            raise ValueError(f"hit attributed to shot {serial}, which the server never accepted")
+        seen.add(serial)
+        health = max(0.0, health - DAMAGE_PER_HIT)
+        if abs(float(reported) - health) > 1e-3:
+            raise ValueError(f"shot {serial} left {reported} health, expected {health}")
+    final = {"west": f"{START_HEALTH:.1f} 0 {expected_hits} {max(seen)}",
+             "east": f"{health:.1f} {expected_hits} 0 0"}
+    for process, role_of in (("server", {"west": "authority", "east": "authority"}),
+                             ("one", {"west": "owner", "east": "proxy"}),
+                             ("two", {"west": "proxy", "east": "owner"})):
+        for lane, role in role_of.items():
+            states = re.findall(rf"COURT_HEALTH {role} {lane} [.\d]+ (.+)", logs[process])
+            if not states or states[-1].strip() != final[lane]:
+                raise ValueError(f"{process} {role} {lane} ended at {states[-1] if states else None}, "
+                                 f"expected {final[lane]}")
+    print(f"Server resolved {len(hits)} hits from shots {sorted(seen)} of west's accepted {sorted(accepted['west'])}; "
+          f"east health {health:.1f}; east's {len(accepted['east'])} floor shots landed nothing; "
+          f"all three processes agree.")
+
+
 CLOCK = re.compile(r"COURT_CLOCK tick=(\d+) wall_us=(\d+) frames=(\d+) host_frame=(\d+) players=(\d+) max_batch=(\d+) max_frame_us=(\d+)")
 
 
@@ -377,6 +431,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
+    parser.add_argument("--damage-check", action="store_true", help="verify a package prepared with the damage driver (air_scene.py prepare --damage)")
     parser.add_argument("--rejoin-check", action="store_true", help="replace the second connection and check its spawn and the surviving world clock")
     parser.add_argument("--clock-check", action="store_true", help="measure the idle and two-player server against a monotonic clock")
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
@@ -390,7 +445,7 @@ def main():
         except ImportError:
             parser.error("--stall-check requires the psutil package")
         args.clock_check = True
-    if args.maneuver_check:
+    if args.maneuver_check or args.damage_check:
         args.motion_check = True
     if args.client_fps and not args.motion_check:
         parser.error("--client-fps applies to the scripted motion or maneuver check")
@@ -508,7 +563,10 @@ def main():
             for name in ("one", "two"):
                 wait(name, lambda s: "COURT_DRIVER_DONE" in s, "owner look-away jump")
             time.sleep(2)
-            check_motion({name: read(name) for name in processes}, args.maneuver_check, args.client_fps)
+            if args.damage_check:
+                check_damage({name: read(name) for name in processes})
+            else:
+                check_motion({name: read(name) for name in processes}, args.maneuver_check, args.client_fps)
         if args.clock_check:
             wait("server", lambda s: len(clock_rows(s, 2)) >= 9, "nine two-player clock samples")
             for players in (0, 2):

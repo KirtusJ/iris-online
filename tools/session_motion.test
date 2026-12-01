@@ -21,6 +21,7 @@ function Participant:OnActivate()
 end
 
 local tick = Participant.OnTick
+local opponent -- the other participant as this process sees it (damage trial)
 local planned = false
 local bind = Participant.Bind
 
@@ -64,7 +65,18 @@ function Participant:OnTick(dt)
     tick(self,dt)
     if not self.role then return end
     local p=TransformBus.Event.GetWorldTranslation(self.entityId)
-    self.lane=self.lane or (p.x<0 and "west" or "east")
+    if not self.lane then
+        self.lane = p.x<0 and "west" or "east"
+        Debug.Log(string.format("COURT_ID %s %s %s", self.role, self.lane, tostring(self.entityId)))
+    end
+    if self.role == "proxy" then opponent = self.entityId end
+    local state = CourtInputComponentBase
+    local hit = string.format("%.1f %d %d %d", state.GetHealth(self.entityId), state.GetHitsTaken(self.entityId),
+        state.GetHitsLanded(self.entityId), state.GetLastHitShot(self.entityId))
+    if self.testHit ~= hit then
+        Debug.Log(string.format("COURT_HEALTH %s %s %.3f %s", self.role, self.lane, self.elapsed, hit))
+        self.testHit = hit
+    end
     local slot = CourtInputComponentBase.GetRailRack(self.entityId)
     if self.testRack ~= slot then
         Debug.Log(string.format("COURT_RACK %s %s %d",self.role,self.lane,slot))
@@ -109,9 +121,22 @@ function Participant:OnTick(dt)
     local presses = {4.2,4.4,5.15}
     local press = (self.testPress or 0)+1
     if presses[press] and self.elapsed >= presses[press] then
-        action("MouseY",true,520)
-        action("HeavyLine",true)
-        action("MouseY",true,-520)
+        if self.testDamage and self.lane=="west" and opponent then
+            -- Aim at the other player's chest through ordinary look input, fire,
+            -- then look back. Its position is the one this client displays.
+            local eye=TransformBus.Event.GetWorldTranslation(self.entityId)+Vector3(0,0,1.6)
+            local d=TransformBus.Event.GetWorldTranslation(opponent)+Vector3(0,0,0.9)-eye
+            local yaw=math.atan(-d.x,d.y)
+            local pitch=math.atan(d.z,math.sqrt(d.x*d.x+d.y*d.y))
+            local dx,dy=(self.yaw-yaw)/0.0025,(self.pitch-pitch)/0.0025
+            action("MouseX",true,dx); action("MouseY",true,dy)
+            action("HeavyLine",true)
+            action("MouseX",true,-dx); action("MouseY",true,-dy)
+        else
+            action("MouseY",true,520)
+            action("HeavyLine",true)
+            action("MouseY",true,-520)
+        end
         self.testPress=press
     end
     self.renderStart=self.renderStart or self.elapsed

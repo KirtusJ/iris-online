@@ -32,7 +32,7 @@ scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
 scene["iris_map"] = "PENSTOCK"
 scene["iris_variant"] = VARIANT
-scene["iris_version"] = "1.1"
+scene["iris_version"] = "1.2"
 
 COL = G.collection("COLLISION")
 V3 = G.collection("VARIANT_3v3")
@@ -340,6 +340,7 @@ G.box("Crown.RailPlungeS", 53.5, 57.2, -22.8, -22.5, 16, 16 + RAIL_LOW, COL, M["
 G.box("Crown.CoverStack", 39.2, 41.0, -26.0, -23.2, 16, 17.35, COL, M["cover"], "cover")
 G.box("Crown.CoverLip", 41.5, 44.5, -28.6, -27.6, 16, 16.9, COL, M["cover"], "cover")
 G.box("Crown.CoverNW", 38.5, 40.5, -15.0, -13.2, 16, 17.35, COL, M["cover"], "cover")
+G.box("Crown.HatchScreen", 43.4, 44.4, -14.8, -11.6, 16, 17.35, COL, M["cover"], "cover")   # v1.2: screens the Riser hatch from the NW arc (S5 margin, O1)
 
 # Spiral: attack's screened ordinary ramp outside the tower, +8 at 160 deg CCW to +16 at 250 deg
 SP_R0, SP_R1 = 11.6, 14.4

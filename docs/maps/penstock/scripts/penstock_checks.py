@@ -577,7 +577,10 @@ cA = Vector((sum(nodes[n][0] for n in A) / len(A), sum(nodes[n][1] for n in A) /
 holds = [n for n in sees_A if math.hypot(nodes[n][0] - cA.x, nodes[n][1] - cA.y) <= 18 and nodes[n][2] > 12]
 holds_seeing_hatch = [n for n in holds if sees_any(P(n, EYE), hatch_pts)]
 results["S5_crown_holds"] = {"holds": len(holds), "see_hatch": len(holds_seeing_hatch),
-                             "fraction": round(len(holds_seeing_hatch) / max(1, len(holds)), 3)}
+                             "fraction": round(len(holds_seeing_hatch) / max(1, len(holds)), 3),
+                             "points": [[round(nodes[n][0], 1), round(nodes[n][1], 1), round(nodes[n][2], 1),
+                                         int(n in set(holds_seeing_hatch))] for n in holds],   # reported only
+                             "hatch": [round(hatch.x, 2), round(hatch.y, 2), round(hatch.z, 2)]}
 log("S5 holds", len(holds), "see hatch", len(holds_seeing_hatch))
 
 # S6: longest sightline between walkable eye points (exhaustive over a 2 m lattice of eye points)

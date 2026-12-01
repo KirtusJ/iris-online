@@ -1,8 +1,8 @@
 # PENSTOCK: an experimental Search & Destroy map for Iris Online
 
-**Version 1.1** (G7): the Plunge is now the fastest way down, gated by D1 and D2. Version 1.0 is kept in `penstock_v1_0/` and is the failing control for those gates.
+**Version 1.2, final** (G8): the Plunge is the fastest way down (gated by D1 and D2, since v1.1, G7) and a screen steadies the Crown's hatch dilemma (S5 0.612). Version 1.0 is kept in `penstock_v1_0/` and is the failing control for D1 and D2.
 
-This is Z4's experimental work and not a game decision. It is built entirely in Blender 4.5.17 LTS from these scripts, and was designed and checked under ACR. The records are `ACR_G1` through `ACR_G7` (G7 is the v1.1 revision), and the original brief is frozen in `FROZEN_BRIEF.sha256`.
+This is Z4's experimental work and not a game decision. It is built entirely in Blender 4.5.17 LTS from these scripts, and was designed and checked under ACR. The records are `ACR_G1` through `ACR_G8` (G7 and G8 are the v1.1 and v1.2 revisions), and the original brief is frozen in `FROZEN_BRIEF.sha256`.
 
 ## Rebuild everything
 

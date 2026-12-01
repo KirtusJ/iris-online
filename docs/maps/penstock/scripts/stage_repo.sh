@@ -12,11 +12,12 @@ if [ ! -f "$R/blend/v1_0/penstock_3v3.blend" ] && [ -f "$R/blend/penstock_3v3.bl
   git -C "$2" mv "docs/maps/penstock/blend/penstock_6v6.blend" "docs/maps/penstock/blend/v1_0/penstock_6v6.blend"
 fi
 cp "$V"/penstock_3v3.blend "$V"/penstock_6v6.blend "$R"/blend/
-rm -rf "$R"/checks/runs_v11 "$R"/checks/runs_v10_rechecked
-mkdir -p "$R"/checks/runs_v11 "$R"/checks/runs_v10_rechecked
-cp "$V"/runs/*.json "$R"/checks/runs_v11/
+VN="$(basename "$V")"
+rm -rf "$R/checks/runs_$VN" "$R"/checks/runs_v10_rechecked
+mkdir -p "$R/checks/runs_$VN" "$R"/checks/runs_v10_rechecked
+cp "$V"/runs/*.json "$R/checks/runs_$VN/"
 cp "$M"/out/v10c/runs/*.json "$R"/checks/runs_v10_rechecked/
-cp "$V"/judgment.json "$R"/checks/judgment_v11.json; cp "$V"/judgment.md "$R"/checks/judgment_v11.md; cp "$V"/plan.json "$R"/checks/plan_v11.json
+cp "$V"/judgment.json "$R/checks/judgment_$VN.json"; cp "$V"/judgment.md "$R/checks/judgment_$VN.md"; cp "$V"/plan.json "$R/checks/plan_$VN.json"
 cp "$M"/site/index.html "$M"/site/PENSTOCK_Map_Book.pdf "$R"/presentation/
 cp "$M"/site/img/*.jpg "$R"/presentation/img/
 cp "$M"/book/PENSTOCK_Map_Book.pdf "$M"/book/book.css "$R"/book/

@@ -15,12 +15,15 @@ from pathlib import Path
 
 M = Path(sys.argv[1])
 OUT, BOOK = M / "out", M / "book"
-VER = OUT / "v11"            # PENSTOCK v1.1 (G7); v1.0 under the same checker is out/v10c
+VER = OUT / "v12"            # PENSTOCK v1.2 (G8); v1.0 under the same checker is out/v10c
 plan = json.load(open(VER / "plan.json"))
 judge = json.load(open(VER / "judgment.json"))
 r3 = json.load(open(VER / "runs" / "3v3-none.json"))
 r6 = json.load(open(VER / "runs" / "6v6-none.json"))
-V10 = {k: v["model_s"] for k, v in json.load(open(OUT / "v10c" / "runs" / "3v3-none.json"))["routes"].items() if v.get("reachable")}
+_v10 = json.load(open(OUT / "v10c" / "runs" / "3v3-none.json"))
+V10 = {k: v["model_s"] for k, v in _v10["routes"].items() if v.get("reachable")}
+S5_V10 = _v10["S5_crown_holds"]["fraction"]
+S5_6 = r6["S5_crown_holds"]["fraction"]
 RT = {k: v["model_s"] for k, v in r3["routes"].items() if v.get("reachable")}
 R08 = {k: v.get("model_s_at_0.8") for k, v in r3["routes"].items()}
 R6 = {k: v["model_s"] for k, v in r6["routes"].items() if v.get("reachable")}
@@ -154,7 +157,7 @@ page(f"""
 <div class="shade"></div>
 <div class="mark">IRIS<span>ONLINE</span></div>
 <div class="cover-title">
-  <div class="kicker">Search &amp; Destroy · Map book · v1.1</div>
+  <div class="kicker">Search &amp; Destroy · Map book · v1.2</div>
   <h1>Penstock</h1>
   <p class="tag">Everything here runs downhill.</p>
 </div>
@@ -171,7 +174,7 @@ page(f"""
   whole game: you <b>fall</b> down the Plunge in {s(PL)}, or you <b>climb</b> the Riser in {s(UP)}.</p>
   <p>It plays as 3v3, with a 6v6 variant that opens a Switchyard to the north. It was designed and challenged under
   Adversarial Claim Review: 17 criteria were frozen before the first block was placed, then measured against the collision geometry.
-  Compiling the first edition turned up one more thing: its fastest way down was not the Plunge. This is v1.1, which fixes that, and two
+  Compiling the first edition turned up one more thing: its fastest way down was not the Plunge. v1.1 fixed that, v1.2 gave the Crown's hatch a real margin, and two
   new gates hold the fix in place. Eighteen of nineteen claims are supported; the one left, an optional skill route, was never built.</p>
   <p class="note">Every time in this book is a movement-model lower bound computed from the collision mesh: the fastest a
   player at Iris's documented speeds could make the trip. It is not a playtest result. Nobody has played this map yet.</p>
@@ -345,7 +348,8 @@ page(f"""
   Riser in about 19 s.</p>
   <p>Defenders arrive by the Riser in {s(RT['defense_to_A'])}. The plant cover faces one way and leaves another open, and the hatch comes up
   behind it. Of the {S5['holds']} places that watch the plant, {S5['see_hatch']} also see the hatch ({S5['fraction']:.1%}, against a two-thirds
-  limit). A holder can usually watch both, but not everywhere. That margin is thin, and it is deliberate: the dilemma is the point.</p>
+  limit; {S5_6:.1%} in 6v6). A screen beside the hatch, added in v1.2, blinds the pocket of holds just west of it, the closest
+  places to cover both at once, and widens the margin.</p>
   <div class="rows">
    <div><span>Attack, Jib</span><b>{s(RT['attack_to_A'])}</b></div><div><span>Attack, Spiral</span><b>{s(RT['attack_to_A_spiral_only'])}</b></div>
    <div><span>Defense, Riser</span><b>{s(RT['defense_to_A'])}</b></div><div><span>Retake from the Well (budget)</span><b>{s(RETAKE_A)}</b></div>
@@ -458,7 +462,7 @@ page(f"""
  one chosen, 17 criteria with thresholds, frozen with SHA-256 before construction. <b>G3 Challenge</b>: twelve ways the concept could fail,
  each paired with the check that would show it. <b>G4 Build.</b> <b>G5 Checks</b>: executed, plus five deliberately broken maps that must fail.
  <b>G6</b>: the presentation, checked against the commission, and the amendment it forced. <b>G7</b>: v1.1, the revision that
- answers it (section 11).</p></div>
+ answers it. <b>G8</b>: v1.2, the hatch screen (section 11).</p></div>
  <div><h3>Honesty about the method</h3>
  <p>Z4 built the map and also challenged it. Every challenge is a self-check made with full knowledge of the case, so its weight comes from
  the executed checks and the controls, not from being a second opinion. Lack of support is not refutation, and a source that refused access
@@ -486,7 +490,7 @@ FIXES = [
     ("The Spiral became fastest (12.9 s)", "Opening the bridge made the screened route the quick one. Lengthened the climb to 330° (now 15.9 s)."),
     ("100 m+ sightlines", "Broken with the trash-rack screen, 4 m valve housings, the Transformer, the Control baffle and the SpillValve."),
     ("A control that didn't discriminate", "Blocking one Well door left a fourth way in. The control now seals all of them, which is how the Yard drop was found."),
-    ("v1.1: the Plunge wasn't fastest", "Ramp Cover, valve house, hood, parapets and an end wall. Gated by D1 and D2 (next page)."),
+    ("v1.1 and v1.2", "The Plunge wasn't fastest: Ramp Cover, valve house, hood, parapets, end wall (D1, D2). The hatch was too easy to watch: a screen."),
 ]
 page(f"""
 <div class="kicker">11 · What the checks found</div>
@@ -504,16 +508,17 @@ page(f"""
 
 page(f"""
 <div class="kicker">11 · What the checks found</div>
-<h2>v1.0 to v1.1: restoring the Plunge</h2>
+<h2>v1.0 to v1.2: the Plunge restored, the hatch steadied</h2>
 <div class="grid2 wide-left">
  <div>
   <p class="lead">The first edition's last check found that its fastest way down was not the Plunge. It was a quiet 22 m drop off the Crown's
-  north edge into the attackers' own Well Ramp ({s(V10['rotate_A_to_B'])}). v1.1 exists to put the loud fall back where it belongs.</p>
-  <table class="routes"><tr><th>Model lower bounds</th><th class="num">v1.0</th><th class="num">v1.1</th></tr>
+  north edge into the attackers' own Well Ramp ({s(V10['rotate_A_to_B'])}).</p>
+  <table class="routes"><tr><th>Model lower bounds</th><th class="num">v1.0</th><th class="num">v1.2</th></tr>
    <tr><td>Crown → Well, by the Plunge</td><td class="num">{s(V10['rotate_A_to_B_plunge'])}</td><td class="num">{s(RT['rotate_A_to_B_plunge'])}</td></tr>
    <tr><td>Crown → Well, best route that never lands in it</td><td class="num">{s(V10['rotate_A_to_B_noplunge'])}</td><td class="num">{s(RT['rotate_A_to_B_noplunge'])}</td></tr>
    <tr><td>Defense → Well, by the Plunge</td><td class="num">{s(V10['defense_to_B_plunge'])}</td><td class="num">{s(RT['defense_to_B_plunge'])}</td></tr>
    <tr><td>Defense → Well, best route that never lands in it</td><td class="num">{s(V10['defense_to_B_noplunge'])}</td><td class="num">{s(RT['defense_to_B_noplunge'])}</td></tr>
+   <tr><td>S5: Crown holds that also see the hatch (limit 0.667)</td><td class="num">{S5_V10:.3f}</td><td class="num">{S5["fraction"]:.3f}</td></tr>
    <tr><td>D1 and D2: the Plunge is fastest</td><td class="num"><span class="open">Refuted</span></td><td class="num"><span class="ok">Supported</span></td></tr></table>
   <p class="note">D1 and D2 were written into the record before v1.1 was built, and v1.0 is their failing control. The runners-up in v1.1 also
   land in the Valve Pit, so every fast way down now ends in the catch pool.</p>
@@ -524,11 +529,12 @@ page(f"""
    <li><b>The Ramp Cover.</b> A deck at yard level over the lower Well Ramp. Drops from the Crown or the Jib land on it, not at the Well's door, and the lower ramp becomes a covered approach.</li>
    <li><b>A valve house</b> on the deck breaks a new 78 m sightline, and a <b>louvred hood</b> closes the Jib's shadow over the open trench.</li>
    <li><b>Parapets</b> on the Valve Walk and an <b>end wall</b> on the Spiral's top close two shortcut drops.</li>
+   <li><b>v1.2: a hatch screen</b> beside the Riser hatch. It blinds the pocket of 10 holds just west of it, which were the closest places to cover plant and hatch at once. The slow Crown retake gets a fairer chance.</li>
    <li><b>Tried and reverted:</b> an open lip on the Plunge. The hatch lies west of the mouth, and I prefer the vault: going over the rail into the shaft is a choice you make on purpose.</li>
   </ul>
   <h3 style="margin-top:4mm">The checker got stricter too</h3>
-  <p class="note">It modelled no hops in v1.0, and it let a player "fall" through a parapet where two polygon edges disagree by 2 cm. Hops are now
-  modelled 1 m out, and every fall must clear a capsule's width. Re-judged under both rules, v1.0's results are identical.</p>
+  <p class="note">Hops are now modelled 1 m out, and a fall must clear a capsule's width (one had passed through a parapet). v1.0 re-judged
+  under both rules is identical.</p>
  </div>
 </div>""")
 
@@ -576,7 +582,7 @@ page(f"""
   <li><b>The skill route (M2).</b> Unbuilt by decision: the timing gates leave it no fair home (G7). The claim stays unresolved.</li>
   <li><b>Runtime cost of the art.</b> These are Cycles renders, not the game's renderer.</li>
   <li><b>The Plunge vault.</b> The 0.86 s it costs is a model assumption.</li>
-  <li><b>The S5 margin.</b> At {S5['fraction']:.3f} against 0.667 it could flip with small edits.</li>
+  <li><b>The hatch in play.</b> S5 is {S5['fraction']:.3f} (3v3) and {S5_6:.3f} (6v6) against 0.667; whether the hatch feels fair is a playtest question.</li>
  </ul></div>
  <div><div class="kicker">Provenance</div><h2>Where it lives</h2>
   <p>Scripts, ACR records, greybox blends and check outputs are on the iris-online branch <code>claude/compassionate-bell-67568r</code>
@@ -585,7 +591,7 @@ page(f"""
   GamingOnLinux, Riot's State of the Maps 2024, PC Gamer's "Building Crown", and The Level Design Book.</p>
   <p>PENSTOCK is Z4's experimental proposal. Iris, Iris Online and their identity belong to their owner; the map's place in the game
   is theirs to decide.</p>
-  <div class="sig">Z4 · v1.1 · 1 December 2026</div></div>
+  <div class="sig">Z4 · v1.2, final · 1 December 2026</div></div>
 </div>""")
 
 # ---------------------------------------------------------------- assemble

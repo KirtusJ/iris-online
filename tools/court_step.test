@@ -1,0 +1,90 @@
+-- Engine-free check of Scripts/participant.lua ApplyStep, the movement law the
+-- server runs at each 1/128 s CourtSession step and the owner replays to predict.
+-- A kinematic flat floor at z=0 and an optional wall stand in for PhysX, so this
+-- checks the law and the README numbers, not collision. Run from the project root.
+local V = {}; V.__index = V
+V.__add = function(a,b) return Vector3(a.x+b.x,a.y+b.y,a.z+b.z) end
+V.__sub = function(a,b) return Vector3(a.x-b.x,a.y-b.y,a.z-b.z) end
+V.__div = function(a,k) return Vector3(a.x/k,a.y/k,a.z/k) end
+V.__mul = function(a,k) return Vector3(a.x*k,a.y*k,a.z*k) end
+function Vector3(x,y,z) return setmetatable({x=x,y=y,z=z}, V) end
+local pos, state, WALL = Vector3(0,-8,0), {}, nil
+local function reset()
+  pos = Vector3(0,-8,0)
+  state = {Velocity=Vector3(0,0,0), Heading=0, Steering=false, LastSteer=0, LastJump=0}
+end
+CourtInputComponentBase = setmetatable({}, {__index=function(_, k)
+  local field = k:sub(4)
+  if k:sub(1,3) == "Get" then return function() return state[field] end end
+  return function(_, v) state[field] = v end end})
+TransformBus = {Event={GetWorldTranslation=function() return Vector3(pos.x,pos.y,pos.z) end}}
+CharacterGameplayRequestBus = {Event={IsOnGround=function() return pos.z <= 1e-9 end}}
+NetworkCharacterRequestBus = {Event={TryMoveWithVelocity=function(_, v, dt)
+  local n = pos + v*dt
+  if n.z < 0 then n.z = 0 end
+  if WALL and n.y > WALL then n.y = WALL end
+  pos = n end}}
+local src = io.open("Scripts/participant.lua"):read("a")
+local P = load(src)()
+local self = setmetatable({entityId=1}, {__index=P})
+local cmd = {forward=0,right=0,yaw=0,steerYaw=0,steer=0,jump=0,brake=false}
+local dt = 1/128
+local function step(n) for _=1,n do P.ApplyStep(self, cmd, dt) end end
+local function speed() local v=state.Velocity; return math.sqrt(v.x*v.x+v.y*v.y) end
+local function check(c, msg) if not c then error(msg, 2) end end
+local function near(a, b, tol, msg) check(math.abs(a-b) <= tol, string.format("%s: %.4f vs %.4f", msg, a, b)) end
+
+-- README: WASD starts at 7.5 m/s, builds 3.5 m/s^2 to 10.5 m/s.
+reset(); cmd.forward=1; cmd.steer=1; step(1)
+near(speed(), 7.5, 1e-6, "first grounded step")
+step(64); near(speed(), 7.5 + 3.5*64*dt, 1e-6, "ramp after 0.5 s")
+step(128*2); near(speed(), 10.5, 1e-6, "ramp cap")
+-- README: Space on a moving stride adds 1.5 m/s, up to 12.
+cmd.jump=1; step(1)
+near(speed(), 12.0, 1e-6, "running-jump gain capped at 12")
+check(state.Velocity.z > 5.5, "jump launches upward")
+-- In flight, looking away (yaw change) preserves the launch line.
+local vy = state.Velocity.y; cmd.yaw = math.pi/2; step(10)
+near(state.Velocity.y, vy, 1e-9, "look-away keeps heading"); near(state.Velocity.x, 0, 1e-9, "no lateral from look")
+-- Releasing keys in flight coasts.
+cmd.forward=0; step(5); near(speed(), 12.0, 1e-9, "coast keeps speed")
+-- Gravity 13 m/s^2 in flight.
+local vz = state.Velocity.z; step(1); near(state.Velocity.z, vz - 13*dt, 1e-9, "gravity 13")
+-- Fresh steer press in flight turns toward steerYaw at 15 m/s^2.
+cmd.forward=1; cmd.steer=2; cmd.steerYaw=math.pi/2; local before=state.Velocity; step(1)
+local turned = math.sqrt((state.Velocity.x-before.x)^2+(state.Velocity.y-before.y)^2)
+near(turned, 15*dt, 1e-6, "air steer rate 15")
+-- Brake in flight decelerates at 25 m/s^2 toward zero.
+cmd.brake=true; local s0=speed(); step(1); near(s0-speed(), 25*dt, 1e-6, "air brake rate 25")
+cmd.brake=false
+-- A blocked ground step banks only actual travel: pushing into a wall cannot
+-- build speed, and a jump from the wall gets no running gain.
+reset(); WALL = -7.9; cmd={forward=1,right=0,yaw=0,steerYaw=0,steer=1,jump=0,brake=false}
+step(256); check(speed() < 1e-6, string.format("wall push banked speed %.3f", speed()))
+cmd.jump=1; step(1); check(speed() <= 7.5+1e-9, "no running gain against a wall")
+WALL=nil
+-- A held jump sequence number is one jump (no repeat on later steps).
+reset(); cmd={forward=1,right=0,yaw=0,steerYaw=0,steer=1,jump=1,brake=false}; step(1)
+local z1 = state.Velocity.z; step(600)
+check(pos.z == 0, "landed"); check(state.Velocity.z == 0, "single jump per sequence change")
+-- A standing start gets no running-jump gain: first step with forward+jump.
+reset(); cmd={forward=1,right=0,yaw=0,steerYaw=0,steer=1,jump=1,brake=false}; step(1)
+near(speed(), 7.5, 1e-6, "standing jump gets no running gain")
+-- While a fresh air steer is active, looking elsewhere does not move the heading.
+reset(); cmd={forward=1,right=0,yaw=0,steerYaw=0,steer=1,jump=0,brake=false}; step(64)
+cmd.jump=1; step(1)                       -- running jump north
+cmd.steer=2; cmd.steerYaw=math.pi/2; step(1) -- fresh press: steer toward west (-x)
+cmd.yaw=math.pi                            -- now look south while still holding forward
+step(64)
+check(state.Velocity.x < -1 and state.Velocity.y > -1e-9, string.format(
+  "steer heading followed the camera: v=(%.2f, %.2f)", state.Velocity.x, state.Velocity.y))
+-- Landing ends an air steer: the next jump, without a fresh press, keeps its
+-- own launch line even though forward is still held and the old heading differs.
+for _ = 1, 400 do P.ApplyStep(self, cmd, dt); if pos.z == 0 and state.Velocity.z == 0 then break end end
+check(pos.z == 0, "landed after steer")
+cmd.yaw = 0; step(8)                       -- grounded: run north on camera yaw
+cmd.jump = 2; step(1)                      -- jump again, no new steer sequence
+local vx0 = state.Velocity.x
+cmd.yaw = math.pi/2; step(40)              -- look west in flight
+near(state.Velocity.x, vx0, 1e-9, "stale steer heading after landing")
+print("CourtSession ApplyStep: ramp, cap, jump gain, look-away, coast, gravity, steer, brake, wall, single-jump, standing-jump, steer-heading and landing-reset checks passed")

@@ -13,6 +13,7 @@ Repositories at review start: iris-fps `3affdc6`, iris-online `ba8f488` (both `m
 - **The 281 ms and 295 ms opening frames remain unexplained.** The vsync explanation is excluded by the timeline; the failures are consistent with the tail of one distribution straddling the 250 ms gate, and in one session both clients stalled together. The driver now records when long frames occur.
 - **Six documentation findings from the earlier reviews are resolved; nine remain open**, including the TDM pages that predate Arena, the networking volume's self-contradiction, the absent continuity register, and the unretrievable lore source.
 - **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz from zero to six participants, idle or all moving and firing (about 33 server frames/s running up to five steps each), and heavier combat on separate machines (not measured). Server CPU stayed at 6–9 % of one core throughout.
+- **On a perfect network the owner is routinely corrected backward (consequential for feel).** The owner predicts each input's steps at once, while the server allocates 128 Hz steps to inputs differently for about 40 % of inputs. The owner is corrected 19–20 times per trial and its camera is pulled back 6–30 cm a few times in the first 0.8 s of a run; its position also updates only at the 30 Hz input rate. Options are listed; none chosen.
 - **Simulated impairment:** movement and the damage specimen pass at 2 % / 50 ± 15 ms and 5 % / 100 ± 30 ms. At 15 % / 150 ± 50 ms and 30 % / 250 ± 80 ms the verifier rejects visible corrections and a 1.75 m owner snap. At 60 FPS, even without impairment, the gated owner figure (0.44 m against a 0.65 m gate) is mostly a constant ~50 ms onset offset; a reported-only shifted residual now separates the two.
 - **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The ray cannot hit the bottom ≈0.28 m, the top ≈7 cm or the outer ≈6 cm of a visible player, because scene queries hit the character controller's internal actor (scaled 0.8 by default); that and every damage rule remain open.
 
@@ -282,7 +283,7 @@ Pairs are west / east. The 30 % join failure did not reproduce on the second run
 - Most of that is a constant time offset. The owner's 25 cm onset sits 46–56 ms off the rest of its path. Fitting the shift on the early and late halves separately gives +50 and +48 ms, so the offset is not growing.
 - After the best shift the residual is 0.14–0.18 m.
 - Observers do not show it: their offsets are +4 to +22 ms at the same sampling rate. Sample spacing alone therefore does not explain it.
-- **Open:** why the owner's early acceleration at 60 FPS leads its own later path by about 50 ms.
+- **Explained in the next section:** the owner is corrected backward during acceleration, because the authority allocates its 128 Hz steps to inputs differently from the owner's prediction.
 - The checker now prints the best shift (within ±100 ms) and the residual for owner and observer paths, **reported only**: pass and fail are unchanged. Three unit tests confirm that a constant offset is absorbed while lateral and rate-of-travel errors survive the shift.
 - **Consequence for the Windows audit:** owner RMS at 60 and 24 FPS may sit near 0.65 m for timing reasons, not prediction reasons. Read the shifted residual beside it.
 
@@ -290,12 +291,36 @@ Pairs are west / east. The 30 % join failure did not reproduce on the second run
 
 **Not established:** real network paths and `netem` reordering; separate machines; impaired runs with more than two participants; a Windows client.
 
+### Owner prediction on a perfect network (Demonstrated; consequence for feel Open)
+
+The impairment trials led here: the 60 FPS owner offset appeared without impairment. A scratch-only trace (never pushed; `owner_step_trace.lua` in Z4's notes) logged, for the west owner, every frame and every processed input. On the server it logged how many 128 Hz steps the authority ran between consecutive inputs. Loopback, no impairment, coast trial, three runs (two at 60 FPS, one uncapped):
+
+- **The owner moves in 33 ms chunks.** `Participant:ProcessInput` applies each input's `PredictionSteps` at once, and the client produces inputs every `cl_InputRateMs` = 33 ms. The owner's position therefore changes only on input frames: at 60 FPS every second frame, and uncapped on 29 of 3,345 frames. `FollowOwner` places the first-person camera directly on that position, so the camera position updates at about 30 Hz whatever the frame rate.
+- **The authority does not allocate steps per input.** It runs steps in `OnCourtStep` on its own 128 Hz clock with whatever input is held. Between consecutive inputs it ran a different number of steps than that input's `PredictionSteps` for 15 of 39 inputs at 60 FPS and 16 of 39 uncapped (−2 to +4 steps). The totals agree (163 and 167 run against 165 predicted), so the step clock is correct and only the allocation differs.
+- **Corrections are routine.** O3DE compares the server's state after input N with the owner's prediction for input N. A one-step difference is about 8 cm at 10 m/s, so the owner is corrected 19–20 times per trial with no impairment; this matches the 15–20 per trial in every earlier run.
+- **Each correction can move the owner backward on screen.** In the first 0.8 s of the west run the displayed position went backward between consecutive frames 1–2 times at 60 FPS (6.3–11.5 cm) and 4 times uncapped (11–30 cm).
+- **These pullbacks during acceleration produce the ~50 ms owner onset offset** reported above.
+
+The README describes the two cadences ("Replication and input processing keep their own cadences") and O3DE's replay. It does not say that per-input states differ by construction, or that corrections are therefore routine on a perfect network.
+
+**Options (none chosen; the 128 Hz authority step is a commitment and this is a feel decision):**
+
+1. The authority applies each input's own steps when it processes that input, which is O3DE's usual model. It still runs at 1/128 s per step, but steps are no longer tied one-for-one to the shared PhysX tick.
+2. Keep the shared tick, and key prediction and correction to step indices rather than input IDs. This needs custom reconciliation.
+3. Send inputs at the step rate (`cl_InputRateMs` ≈ 7.8). This shrinks the chunk and the allocation error, but does not remove the mismatch, and it costs four times the input traffic.
+4. Smooth the owner's presented position and camera between corrections. This hides the visible effect but leaves the mismatch.
+
+Options 3 and 4 can combine with 1 or 2.
+
+**Not established:** how this looks rendered on Windows at 60 and 24 FPS; whether players notice 6–30 cm pullbacks at running speed; and the effect on hit registration, since shots use the server's own state.
+
 ## Recommended next evidence
 
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
-2. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
-3. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency from batching (up to five steps in a ~40 ms server frame) is the timing figure most likely to matter, ahead of throughput or CPU.
-4. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
+2. **Decide how owner prediction should line up with the 128 Hz authority** (options under *Owner prediction on a perfect network*), then look at it rendered at 60 and 24 FPS.
+3. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
+4. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency from batching (up to five steps in a ~40 ms server frame) is the timing figure most likely to matter, ahead of throughput or CPU.
+5. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
 
 ## Reproducing this report
 

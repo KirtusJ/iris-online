@@ -414,11 +414,20 @@ Mutations caught: no credit check, no borrow, and a tick that still moves the au
 - The remaining corrections are not yet attributed. The likely source is participants pushing into each other: CourtSession has two spawn points, so four of the six start stacked, and the server now resolves those contacts in input order rather than tick order. That is the untested case below. **Supporting, not conclusive:** with two participants on separate spawn points under the same load driver (cap 30, two runs), owner corrections were 0–5 per client per session.
 - The hit-rate rise is two runs per cap with a scripted aimer and is not claimed as an effect.
 
+**Sustained contact (Demonstrated, two runs per model).** A scratch contact driver had two participants run at each other and keep steering into each other. They met within two seconds and then pressed head-on for the rest of the 25 s window, 0.740 m apart.
+
+| Model | Owner corrections per client |
+| --- | --- |
+| Baseline | 8 and 265; 7 and 3 |
+| Option 1 | 0 and 0; 0 and 0 |
+
+Head-on pushing therefore does not cause corrections under option 1, and in one baseline run it produced 265. This weakens the contact explanation for the remaining six-participant corrections, at least for this kind of contact. **Open:** moving and glancing contacts while circling.
+
 **What this costs or leaves open:**
 
 - **Observers see the server move in input-sized chunks.** The authority now moves when an input arrives, so observer timing follows input delivery. Under impairment the west observer RMS was 0.139–0.161 m, against 0.098–0.190 m for the baseline. That is comparable, but it was not measured over many runs.
 - **Banking.** A client that goes silent can later spend up to 40 steps (0.31 s of movement) at once. That bound is a tunable trade-off against jitter tolerance.
-- **Each server step is no longer one shared PhysX tick.** Character moves now happen when inputs are processed, which interleaves them with other participants' moves differently. Contacts between participants are not tested.
+- **Each server step is no longer one shared PhysX tick.** Character moves now happen when inputs are processed, which interleaves them with other participants' moves differently. Head-on contact is tested (above); moving contacts are not.
 - **The README's statement** that the server advances "one gameplay tick per completed PhysX step" would change for movement if this were adopted. Whether that is acceptable is the directors' and the owner's call; the step size, and 128 steps per second per participant, are kept.
 
 ## Recommended next evidence

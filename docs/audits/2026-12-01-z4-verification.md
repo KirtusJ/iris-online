@@ -13,7 +13,7 @@ Repositories at review start: iris-fps `3affdc6`, iris-online `ba8f488` (both `m
 - **The 281 ms and 295 ms opening frames remain unexplained.** The vsync explanation is excluded by the timeline; the failures are consistent with the tail of one distribution straddling the 250 ms gate, and in one session both clients stalled together. The driver now records when long frames occur.
 - **Six documentation findings from the earlier reviews are resolved; nine remain open**, including the TDM pages that predate Arena, the networking volume's self-contradiction, the absent continuity register, and the unretrievable lore source.
 - **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz from zero to six idle participants (about 33 server frames/s running up to five steps each), and loaded combat capacity (not measured). Server CPU stayed at 6–9 % of one core across that range.
-- **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The shape the ray hits is about 6 cm narrower than the prefab declares; that and every damage rule remain open.
+- **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The ray cannot hit the bottom ≈0.28 m, the top ≈7 cm or the outer ≈6 cm of a visible player, because scene queries hit the character controller's internal actor (scaled 0.8 by default); that and every damage rule remain open.
 
 ## Evidence classes used throughout
 
@@ -220,7 +220,16 @@ Added after the report's first revision, as the next runtime evidence. **Placeho
 
 **Live, Linux, server and two null-renderer clients (Demonstrated).** West aims at east's chest through ordinary look input and presses three times; east fires at the floor as a control. The server resolved exactly two hits, from west's two accepted shots (serials 1 and 2, 124 steps apart, matching the 0.95 s between the accepted presses; the press inside recovery produced no shot). East ended at 50; east's two floor shots landed nothing. Server, owner and observer recorded identical line endpoints and identical final health and counters.
 
-**Open observations.** The line stops 0.256 m from east's axis although the player prefab declares a 0.32 m capsule radius: the query hits a slightly smaller shape than the prefab states (the character controller's collision shape or contact offset). This matters for hitbox fairness and should be settled before lag compensation. Information policy for replicated health is open.
+**What the heavy line can hit (Demonstrated; consequential for hit design).** The line stops 0.256 m from the target's axis although the prefab declares a 0.32 m radius. The compiled player spawnable does carry 0.32 m and 1.78 m; the difference is the PhysX character controller's internal kinematic actor, which scene queries hit and which O3DE scales by `m_scaleCoefficient` (default 0.8, `PhysXCharacters/API/CharacterController.h`): 0.32 × 0.8 = 0.256. A probe run aimed at four heights of a stationary target:
+
+| Aim height above the base | Result | Line end |
+| --- | --- | --- |
+| 0.90 m (chest) | hit | 0.256 m from the axis |
+| 1.70 m (head top) | hit | z 1.705 m, 0.039 m from the axis: the top of the cap |
+| 1.55 m (upper body) | hit | 0.233 m from the axis, as a 0.256 m cap centred near 1.45 m predicts |
+| 0.10 m (feet) | **miss** | passes through and ends on the floor at x 2.28 m |
+
+Fitting these, the shot-detectable shape is a capsule of radius ≈0.256 m spanning ≈0.28–1.71 m, while the movement capsule and the visible model (checked by `check_layout.py` to fit the 0.32 m × 1.78 m capsule) span 0–1.78 m. Shots at the lower legs (below ≈0.28 m), the top ≈7 cm of the head and the outer ≈6 cm of the silhouette pass through a visible player. Options for the owner and directors, none selected: dedicated hit shapes on a query layer (as Weir's regional suit hitboxes already are), a scale coefficient of 1.0 (PhysX recommends below 1 for controller stability), or an analytic test against the movement capsule. Settle this before lag compensation. Information policy for replicated health is open.
 
 ### Server at intended populations (Demonstrated, idle participants)
 
@@ -241,7 +250,7 @@ Throughput holds at 128 Hz through six participants, and server CPU is dominated
 ## Recommended next evidence
 
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
-2. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (capsule radius as queried, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
+2. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
 3. **Measure under load**: six participants moving and firing continuously, on separate machines where possible, recording per-step latency (batching) alongside throughput and CPU; and spawn points for more than two participants.
 4. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
 

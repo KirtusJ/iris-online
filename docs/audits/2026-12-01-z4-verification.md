@@ -411,7 +411,7 @@ Mutations caught: no credit check, no borrow, and a tick that still moves the au
 | **Option 1**, 128 | **5–39** | 1,016–1,039 µs | 55.1 %, 53.4 % | 0 |
 
 - Corrections fall by about 95 % under load, at the same server CPU.
-- The remaining corrections are not yet attributed. The likely source is participants pushing into each other: CourtSession has two spawn points, so four of the six start stacked, and the server now resolves those contacts in input order rather than tick order. That is the untested case below.
+- The remaining corrections are not yet attributed. The likely source is participants pushing into each other: CourtSession has two spawn points, so four of the six start stacked, and the server now resolves those contacts in input order rather than tick order. That is the untested case below. **Supporting, not conclusive:** with two participants on separate spawn points under the same load driver (cap 30, two runs), owner corrections were 0–5 per client per session.
 - The hit-rate rise is two runs per cap with a scripted aimer and is not claimed as an effect.
 
 **What this costs or leaves open:**

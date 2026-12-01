@@ -282,7 +282,19 @@ Throughput is exactly 128 Hz in all three. The default cap therefore meets the c
 - This is consistent with server state that is 12–15 ms fresher on median. It is not a measurement of human aim: the aimer is a script, and with lag compensation (still unbuilt) the dependence would change.
 - **Open:** the run-to-run spread at the higher caps, and the result with lag compensation in place.
 
-**Not established:** the cap's effect on owner corrections and observer smoothness; the same measurement on Windows and on server hardware; and what rate a deployed server should use. That last one is a product decision weighing CPU per server against latency; this branch changes no server configuration.
+**Movement agreement by cap (Demonstrated; two runs per cap, so modest evidence).** Coast trial, clients at 60 FPS, no impairment. The server cap was passed on the command line through a scratch-only hook in `session.py`. Measured server frames/s were 32.9–33.1, 144.4–144.7 and 275.5–276.5.
+
+| Server rate cap | Owner corrections per lane | Owner residual after best shift, west | Observer residual after best shift, west / east |
+| --- | --- | --- | --- |
+| 30 (default) | 16–20 | 0.139, 0.177 m | 0.052, 0.066 / 0.029, 0.036 m |
+| 128 | 14–16 | 0.152, 0.132 m | 0.039, 0.037 / 0.020, 0.019 m |
+| 256 | 14–20 | 0.132, 0.117 m | 0.022, 0.036 / 0.021, 0.022 m |
+
+- **Observers follow the server more closely when the cap is raised:** about a third to a half less residual error.
+- **The owner does not change.** Corrections stay at 14–20 per lane and the onset offset at +12 to +48 ms. This fits the mechanism described under *Owner prediction on a perfect network*: corrections come from how steps are allocated to inputs, not from server timing.
+- All six runs pass the unchanged verifier.
+
+**Not established:** the same measurement on Windows and on server hardware; and what rate a deployed server should use. That last one is a product decision weighing CPU per server against latency; this branch changes no server configuration.
 
 ### Impaired network (Demonstrated, loopback with simulated impairment)
 

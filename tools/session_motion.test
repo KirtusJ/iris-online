@@ -77,6 +77,13 @@ function Participant:OnTick(dt)
     if self.role ~= "owner" then return end
     if self.elapsed >= 0.5 and not self.verticalJump then
         self.maxOpeningFrame = math.max(self.maxOpeningFrame or 0, dt)
+        -- Keep the three longest frames with the time each one ended, so a
+        -- slow opening frame can be placed against the driver's own actions.
+        local worst = self.worstOpening or {}
+        table.insert(worst, {dt, self.elapsed})
+        table.sort(worst, function(a, b) return a[1] > b[1] end)
+        worst[4] = nil
+        self.worstOpening = worst
     end
     if self.elapsed<2 then return end
     if not self.unarmedPress and self.elapsed>=2.35 then
@@ -93,6 +100,7 @@ function Participant:OnTick(dt)
         -- The server synchronizes console variables at connection. Apply the
         -- per-client test settings after ownership has settled.
         ConsoleRequestBus.Broadcast.ExecuteConsoleCommand("exec @user@/court-pacing.cfg")
+        Debug.Log(string.format("COURT_DRIVER_EVENT %s pacing %.3f", self.lane, self.elapsed))
         self.pacingReady=true
     end
     self.renderFrames=(self.renderFrames or 0)+1
@@ -126,6 +134,9 @@ function Participant:OnTick(dt)
     -- the running jumps encounter their different pieces of court geometry.
     if not self.verticalJump and self.elapsed>=7.75 then
         Debug.Log(string.format("COURT_OPENING_FRAME %s %.6f", self.lane, self.maxOpeningFrame))
+        for rank, frame in ipairs(self.worstOpening or {}) do
+            Debug.Log(string.format("COURT_OPENING_WORST %s %d %.6f ended %.3f", self.lane, rank, frame[1], frame[2]))
+        end
         assert(self.maxOpeningFrame < 0.25, "quarter-second frame before first jump on " .. self.lane)
         action("Jump",true)
         action("Jump",false)

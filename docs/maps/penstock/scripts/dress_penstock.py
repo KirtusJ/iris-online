@@ -183,7 +183,8 @@ NAME_MAT = [("Crown.Platform", "deck"), ("Spiral.Top", "deck"), ("Intake.Deck", 
             ("ControlStair.Landing", "paving"), ("Bound.", "rock"), ("Tailrace.Rock", "rock"), ("Forecourt.Rock", "rock"), ("East.ControlBase", "rock"),
             ("Switchyard.Cliff", "rock"), ("Jib", "metal"), ("Hall.Gantry", "metal"), ("Catwalk", "metal"),
             ("ValveWalk", "metal"), ("PenstockBridge", "metal"), ("Tower.Core", "metal"),
-            ("Switchyard.Pylon", "metal"), ("Intake.TrashRack", "metal")]
+            ("Switchyard.Pylon", "metal"), ("Intake.TrashRack", "metal"),
+            ("WellRamp.Cover.Housing", "cover"), ("WellRamp.Cover", "paving"), ("WellRamp.Hood", "metal")]   # v1.1 pieces
 for cname in ("COLLISION", "VARIANT_3v3", "VARIANT_6v6"):
     for obj in bpy.data.collections[cname].all_objects:
         if obj.type != "MESH":
@@ -328,6 +329,13 @@ for k in range(14):        # the Plunge: thin falling streaks, not a solid colum
     fx, fy = 54.0 + (k * 0.37) % 2.8, -21.8 + (k * 0.61) % 3.6
     d_cyl(f"D.Plunge.Streak{k}", fx, fy, 0.035 + 0.02 * (k % 3), -7.6, 15.4, "falls", 8)
 d_box("D.Plunge.Pool", 53.6, 57.1, -22.4, -17.6, -7.99, -7.6, "water")
+# v1.1: the catch pool. Every fast way down ends in the Valve Pit, so the whole pit floor carries water
+d_box("D.ValvePit.Pool", 53.05, 61.95, -23.95, -10.05, -7.995, -7.985, "water")
+d_box("D.ValvePit.PoolEdge", 57.55, 57.65, -23.9, -10.1, -7.985, -7.96, "ice_glow")
+# v1.1: the Ramp Cover's open west lip and the hood edge, marked in traversal ice
+d_box("D.Cover.Lip", 36.95, 37.05, -9.4, -4.6, 0.0, 0.04, "ice_glow")
+d_box("D.Hood.Edge", 33.5, 37.0, -9.52, -9.46, 1.08, 1.12, "ice_glow")
+d_box("D.Housing.Band", 43.95, 46.05, -9.5, -5.75, 2.2, 2.28, "violet_glow")
 
 # ========================================================================================== TAILRACE
 for k, y in enumerate((-28.2, -23.8)):
@@ -446,6 +454,7 @@ light("Well.Fill", "POINT", (37, -30, -4), 300, (0.4, 0.6, 1.0), size=1.5)
 light("Crown.Key", "AREA", (46, -20, 34), 900, (0.6, 0.7, 1.0), size=14)
 light("Crown.Beacon", "POINT", (46, -20, 26.3), 2000, (0.55, 0.35, 1.0), size=0.6)
 light("Plunge.Glow", "POINT", (55.3, -20, -5.5), 250, (0.45, 0.7, 1.0), size=1.0)
+light("ValvePit.Fill", "POINT", (58.5, -15.5, -4.2), 160, (0.55, 0.75, 1.0), size=1.5)   # v1.1: the catch pool reads
 light("Intake.Key", "AREA", (-55, 0, 16), 1400, (0.5, 0.65, 1.0), size=16)
 light("Tailrace.Glow", "AREA", (-8, -26, -2.9), 900, (0.35, 0.5, 1.0), size=6, rot=(180, 0, 0))
 light("Yard.Key", "AREA", (44, 6, 14), 1800, (0.5, 0.55, 1.0), size=12)

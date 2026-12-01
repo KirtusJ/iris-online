@@ -15,7 +15,7 @@ const path = require('path');
     p.querySelectorAll('*').forEach(el => {
       if (el.closest('.cover') || el.closest('.foot') || el.classList.contains('bleed') || el.classList.contains('shade')) return;
       const b = el.getBoundingClientRect();
-      if (b.height) worst = Math.max(worst, b.bottom - (r.bottom - 22));
+      if (b.height) worst = Math.max(worst, b.bottom - (r.bottom - 42));   // the ruled footer sits ~11 mm from the edge
     });
     return worst > 1 ? `page ${i + 1} content passes the footer line by ${worst.toFixed(0)}px` : null;
   }).filter(Boolean));

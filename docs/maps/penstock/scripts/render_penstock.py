@@ -37,6 +37,8 @@ SHOTS = [
     ("overview", (70.0, -78.0, 62.0), (12.0, -12.0, 2.0), 20, "The whole station from above"),
     ("tailrace", (-30.0, -26.0, -4.2), (22.0, -26.0, -4.5), 22, "The Tailrace"),
     ("jib", (34.0, -2.0, 15.4), (44.5, -17.0, 16.8), 20, "Out on the Jib: the exposed fast route to Crown"),
+    ("valve_pit", (59.6, -11.0, -6.4), (55.0, -19.8, -4.6), 18, "The catch pool: where every fast way down ends"),
+    ("ramp_cover", (27.5, 3.0, 3.4), (50.0, -8.0, -0.5), 20, "The Ramp Cover from the Yard, the Jib overhead"),
 ]
 
 

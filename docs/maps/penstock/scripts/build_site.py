@@ -31,6 +31,10 @@ SHOTS = [
      "The Intake: attack spawns behind the trash-rack screen."),
     ("overview", "The station from above: the hall, the tower and the yards, the city beyond.",
      "The station from above."),
+    ("valve_pit", "The Valve Pit: falling water through the shaft's low opening into the catch pool, the Well's east door beyond.",
+     "The catch pool. Every fast way down ends here."),
+    ("ramp_cover", "From the Yard: the Ramp Cover deck with its valve house, the hood beyond, the Jib overhead.",
+     "v1.1: the Ramp Cover. Drops from the Crown and the Jib land here, not at the Well's door."),
 ]
 shots = []
 for name, alt, cap in SHOTS:
@@ -47,7 +51,7 @@ judge = (out / "judgment.json").read_text()
 for key, val in (("__PLAN__", plan), ("__JUDGE__", judge), ("__SHOTS__", json.dumps(shots))):
     html = html.replace(key, val.replace("</", "<\\/"))
 (site / "index.html").write_text(html)
-book = out.parent / "book" / "PENSTOCK_Map_Book.pdf"
+book = site.parent / "book" / "PENSTOCK_Map_Book.pdf"
 if book.exists():
     (site / book.name).write_bytes(book.read_bytes())
 print("SITE", site / "index.html", "bytes", len(html), "images", len(shots))

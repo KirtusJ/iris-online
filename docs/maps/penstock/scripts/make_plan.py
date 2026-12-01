@@ -73,10 +73,8 @@ res["markers"]["callouts"] = [{"label": c["label"], "p": tx(*c["xy"]), "z": c["z
 # measured routes (model lower bounds) for overlay
 keep = {"attack_to_A": "Attack → A · Crown (Jib)", "attack_to_A_spiral_only": "Attack → A · Crown (Spiral)",
         "attack_to_B": "Attack → B · Well (Tailrace)", "attack_to_B_no_tailrace": "Attack → B · Well (Hall)",
-        "defense_to_A": "Defense → A (Riser)", "defense_to_B": "Defense → B (drop into the trench)",
-        "defense_to_B_plunge": "Defense → B (Plunge from +8)",
-        "rotate_A_to_B": "Rotate A → B (drop off the north edge)", "rotate_A_to_B_plunge": "Rotate A → B (Plunge from the Crown)",
-        "rotate_B_to_A": "Rotate B → A (up the Riser)"}
+        "defense_to_A": "Defense → A (Riser)", "defense_to_B": "Defense → B (Plunge from +8)",
+        "rotate_A_to_B": "Rotate A → B (vault into the Plunge)", "rotate_B_to_A": "Rotate B → A (up the Riser)"}
 res["routes"] = []
 for k, label in keep.items():
     r = c3["routes"][k]

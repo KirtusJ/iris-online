@@ -80,7 +80,7 @@ footer{color:var(--dim);font-size:14px}
     <div class="facts">
       <div class="fact"><b>Search &amp; Destroy</b><small>3v3 layout, with a 6v6 Switchyard variant</small></div>
       <div class="fact"><b>A above B</b><small>Crown on the surge tower, Well in the turbine pit beneath it</small></div>
-      <div class="fact"><b id="f-down"></b><small>fastest drop, Crown to Well (model)</small></div>
+      <div class="fact"><b id="f-down"></b><small>down the Plunge, Crown to Well (model)</small></div>
       <div class="fact"><b id="f-up"></b><small>up the Riser, Well to Crown (model)</small></div>
     </div>
   </div>
@@ -93,7 +93,7 @@ footer{color:var(--dim);font-size:14px}
       <p>A penstock is the pipe that carries water down to a turbine. This station is cut into the cliff beneath a prosperous city, and keeps its lights burning.</p>
       <p>The two sites are stacked. <b>A · Crown</b> is the open top of the surge tower, high under the sky. <b>B · Well</b> is the turbine pit directly beneath it, a bounded wet chamber with two ways in.</p>
       <p>Down is fast: leap into the Plunge, the old penstock shaft, and land in the pool outside the Well. You fall somewhere, and the splash is heard. Up is a commitment: the Riser is a screened stair inside the tower that surfaces through a hatch behind Crown's cover.</p>
-      <p class="note">As built, the fastest drop is not the Plunge but a fall off the Crown's north edge into the Well Ramp trench. Found while compiling the map book; a fix is proposed for v1.1.</p>
+      <p class="note">v1.1: in the first version a quieter drop beat the Plunge. The Ramp Cover and four smaller changes fixed that, and two new checks now hold the Plunge as the fastest way down from the Crown and from the defenders' spawn.</p>
       <p class="note">Heights are to scale; the horizontal layout is schematic. Times are movement-model lower bounds from the collision geometry, not playtest results.</p>
     </div>
     <div class="fig" id="section"></div>
@@ -148,7 +148,7 @@ footer{color:var(--dim);font-size:14px}
 
 <footer class="band alt">
   <div class="wrap">
-    <p>PENSTOCK, a Search &amp; Destroy map for Iris Online. Z4 experimental work, 1 December 2026. Built entirely in Blender 4.5.17 LTS from versioned Python scripts: greybox, checks, art pass and renders. Grounded in the Design Atlas, the Search &amp; Destroy specification, the Iris design library, Deadlock's map and FMPONE's account of building Crown. Iris, Iris Online and their identity belong to their owner.</p>
+    <p>PENSTOCK, a Search &amp; Destroy map for Iris Online. Z4 experimental work, version 1.1, 1 December 2026. Built entirely in Blender 4.5.17 LTS from versioned Python scripts: greybox, checks, art pass and renders. Grounded in the Design Atlas, the Search &amp; Destroy specification, the Iris design library, Deadlock's map and FMPONE's account of building Crown. Iris, Iris Online and their identity belong to their owner.</p>
     <p><a href="PENSTOCK_Map_Book.pdf">Download the map book (PDF, 21 pages)</a>: the design intent, the plans, the places and the full check record.</p>
   </div>
 </footer>
@@ -189,7 +189,7 @@ const drawSection = () => {
   s += `<path d="${sp}" fill="none" stroke="#8f6bff" stroke-width="2.5"/>`;
   s += `<text x="${tl + (tw - tl) / 2}" y="${z(16) - 12}" fill="#e8ebff" font-size="15" text-anchor="middle" font-weight="700">A · Crown</text>`;
   s += `<text x="${X(0.71)}" y="${z(-5)}" fill="#e8ebff" font-size="15" text-anchor="middle" font-weight="700">B · Well</text>`;
-  s += `<text x="${px + 8}" y="${z(3)}" fill="#a9dcff" font-size="14">Plunge ${sec(R.rotate_A_to_B_plunge.s)}</text>`;
+  s += `<text x="${px + 8}" y="${z(3)}" fill="#a9dcff" font-size="14">Plunge ${sec(R.rotate_A_to_B.s)}</text>`;
   s += `<text x="${tl - 8}" y="${z(10.5)}" fill="#c8b8ff" font-size="14" text-anchor="end">Riser ${sec(R.rotate_B_to_A.s)}</text>`;
   s += `<text x="${X(0.29)}" y="${z(14) - 6}" fill="#a9dcff" font-size="13" text-anchor="middle">Gantry → Jib</text>`;
   s += `<text x="${X(0.29)}" y="${z(-3)}" fill="#a3a9cf" font-size="13" text-anchor="middle">Turbine Hall</text>`;
@@ -202,8 +202,8 @@ const site = (name, letter, rows, text) => `<div class="site"><h3>${letter} · $
 document.getElementById("sites").innerHTML =
   site("Crown", "A", [["Attack arrives (Jib)", sec(R.attack_to_A.s)], ["Attack arrives (Spiral)", sec(R.attack_to_A_spiral_only.s)], ["Defense arrives (Riser)", sec(R.defense_to_A.s)], ["Retake from the Well, by the S&D spec's budget", sec(2 + R.rotate_B_to_A.s + 12)]],
     "High, open, under the sky. The Jib is fast and naked; the Spiral is screened and long. Plant cover faces one way and leaves another contestable.") +
-  site("Well", "B", [["Attack arrives (Tailrace)", sec(R.attack_to_B.s)], ["Attack arrives (Hall)", sec(R.attack_to_B_no_tailrace.s)], ["Defense arrives (drop from +8)", sec(R.defense_to_B.s)], ["Defense arrives (Plunge)", sec(R.defense_to_B_plunge.s)], ["Retake from the Crown, by the S&D spec's budget", sec(2 + R.rotate_A_to_B.s + 12)]],
-    "A bounded wet chamber around the turbine runner, with two attack entries and no overlook. The defense drops in from +8, or comes down the Plunge, loudly.");
+  site("Well", "B", [["Attack arrives (Tailrace)", sec(R.attack_to_B.s)], ["Attack arrives (Hall)", sec(R.attack_to_B_no_tailrace.s)], ["Defense arrives (Plunge)", sec(R.defense_to_B.s)], ["Retake from the Crown, by the S&D spec's budget", sec(2 + R.rotate_A_to_B.s + 12)]],
+    "A bounded wet chamber around the turbine runner, with two attack entries and no overlook. The defense comes down the Plunge, loudly; every quick way in from above ends in the pool.");
 
 // ---- tactical plan
 const TCOL = {well: "#5c3fd1", ground: "#2c3352", mid: "#2f56c9", high: "#7fb4e6", crown: "#a98cff"};

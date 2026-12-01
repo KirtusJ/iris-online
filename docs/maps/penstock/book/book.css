@@ -148,3 +148,4 @@ table.mini td:first-child{white-space:nowrap}
 .plan .planwrap{height:100mm}
 .page:not(.cover) .legend i[style*="dashed"]{border-color:var(--ink)!important}
 .page:not(.cover) .legend b.dot,.page:not(.cover) .legend b.sq{background:#15172b}
+table.crit td{padding:.55mm 1.6mm}

@@ -137,6 +137,27 @@ def P(n, h=0.0):
 
 
 # ------------------------------------------------------------------------------------- movement graph
+CAPSULE_R = 0.32
+
+
+def _beyond(a, b):
+    """Offset one capsule radius past the landing column, in the direction of travel."""
+    d = Vector((nodes[b][0] - nodes[a][0], nodes[b][1] - nodes[a][1], 0))
+    return d.normalized() * CAPSULE_R if d.length > 1e-6 else Vector((0, 0, 0))
+
+
+def _open(p):
+    """v1.1 checker: the drop column must not be inside a solid at take-off height (falls through parapets were possible
+    where a floor chord and a parapet chord disagree by centimetres)."""
+    for dz in (0.3, 1.0, 1.6):
+        q = p + Vector((0, 0, dz))
+        up = BVH.ray_cast(q, Vector((0, 0, 1)), 3.0)
+        dn = BVH.ray_cast(q, Vector((0, 0, -1)), dz + 0.25)
+        if up[0] is not None and up[1] is not None and up[1].dot(Vector((0, 0, 1))) > 0.5 and dn[0] is not None and dn[1] is not None and dn[1].dot(Vector((0, 0, 1))) < -0.5:
+            return False   # inside a closed solid: the face above points up (its top) and the face below points down (its bottom)
+    return True
+
+
 adj = defaultdict(list)       # nid -> [(nid2, kind, cost_hint)]
 NB8 = [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)]
 n_walk = n_fall = n_jump = n_hop = n_hop2 = 0
@@ -158,11 +179,12 @@ for a, (x, y, z, i, j, *_r) in enumerate(nodes):
         if lower:
             b = max(lower, key=lambda k: nodes[k][2])
             edge_far = Vector((nodes[b][0], nodes[b][1], z))
-            if los(P(a, CHEST), edge_far + Vector((0, 0, CHEST))) and los(edge_far + Vector((0, 0, 0.3)), P(b, 0.3)):
+            clear = edge_far + _beyond(a, b)       # v1.1 checker: the capsule must clear the edge, not just its centre
+            if los(P(a, CHEST), clear + Vector((0, 0, CHEST))) and los(edge_far + Vector((0, 0, 0.3)), P(b, 0.3)) and _open(edge_far):
                 adj[a].append((b, "fall", z - nodes[b][2]))
                 n_fall += 1
                 added = True
-            elif los(P(a, 1.17), edge_far + Vector((0, 0, 1.17))) and los(edge_far + Vector((0, 0, 1.0)), P(b, 0.3)):
+            elif los(P(a, 1.17), clear + Vector((0, 0, 1.17))) and los(edge_far + Vector((0, 0, 1.0)), P(b, 0.3)) and _open(edge_far):
                 adj[a].append((b, "hop", z - nodes[b][2]))       # jump over a 1.0 m rail, then fall
                 n_hop += 1
                 added = True
@@ -174,7 +196,8 @@ for a, (x, y, z, i, j, *_r) in enumerate(nodes):
             if lower2 and not any(abs(nodes[b][2] - z) <= max_dz for b in far):
                 b = max(lower2, key=lambda k: nodes[k][2])
                 edge_far = Vector((nodes[b][0], nodes[b][1], z))
-                if los(P(a, 1.17), edge_far + Vector((0, 0, 1.17))) and los(edge_far + Vector((0, 0, 1.0)), P(b, 0.3)):
+                if (los(P(a, 1.17), edge_far + _beyond(a, b) + Vector((0, 0, 1.17))) and
+                        los(edge_far + Vector((0, 0, 1.0)), P(b, 0.3)) and _open(edge_far)):
                     adj[a].append((b, "hop", z - nodes[b][2]))
                     n_hop += 1
                     n_hop2 += 1
@@ -366,7 +389,7 @@ dfn = [nearest_node(o.location) for n, o in gp.items() if n.startswith("Spawn.De
 A = nodes_in(list(gp["Plant.A.Crown"]["bounds"]))
 B = nodes_in(list(gp["Plant.B.Well"]["bounds"]))
 log("spawn nodes", atk, dfn, "plant samples A", len(A), "B", len(B))
-results = {"map": scene.get("iris_map"), "variant": scene.get("iris_variant"), "control": CONTROL,
+results = {"map": scene.get("iris_map"), "version": scene.get("iris_version", "1.0"), "variant": scene.get("iris_variant"), "control": CONTROL,
            "collections": cols, "walkable_samples": len(nodes),
            "low_headroom_samples": len(low_headroom), "edges": {"walk": n_walk, "fall": n_fall, "hop": n_hop, "hop_1m": n_hop2,
                                                                   "jump": n_jump}}
@@ -403,6 +426,15 @@ def _plunge_only(a, b, k):
 
 R["rotate_A_to_B_plunge"] = route("A Crown -> B Well, falls only into the Plunge", A, B, forbid=_plunge_only)
 R["defense_to_B_plunge"] = route("defense -> B Well, falls only into the Plunge", dfn, B, forbid=_plunge_only)
+def _not_plunge(a, b, k):
+    if k not in ("fall", "hop"):
+        return False
+    x, y = nodes[b][0], nodes[b][1]
+    return 53.3 <= x <= 57.4 and -22.7 <= y <= -17.3
+
+
+R["rotate_A_to_B_noplunge"] = route("A Crown -> B Well, never landing in the Plunge", A, B, forbid=_not_plunge)
+R["defense_to_B_noplunge"] = route("defense -> B Well, never landing in the Plunge", dfn, B, forbid=_not_plunge)
 R["rotate_A_to_B_nofall"] = route("A Crown -> B Well with no falls or hops at all", A, B, forbid=lambda a, b, k: k in ("fall", "hop"))
 results["routes"] = R
 for k, v in R.items():

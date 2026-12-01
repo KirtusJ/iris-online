@@ -15,10 +15,12 @@ from pathlib import Path
 
 M = Path(sys.argv[1])
 OUT, BOOK = M / "out", M / "book"
-plan = json.load(open(OUT / "plan.json"))
-judge = json.load(open(OUT / "judgment.json"))
-r3 = json.load(open(OUT / "runs_g6" / "3v3-none.json"))   # G6 re-run: G5 values identical, plus the Plunge routes
-r6 = json.load(open(OUT / "runs_g6" / "6v6-none.json"))
+VER = OUT / "v11"            # PENSTOCK v1.1 (G7); v1.0 under the same checker is out/v10c
+plan = json.load(open(VER / "plan.json"))
+judge = json.load(open(VER / "judgment.json"))
+r3 = json.load(open(VER / "runs" / "3v3-none.json"))
+r6 = json.load(open(VER / "runs" / "6v6-none.json"))
+V10 = {k: v["model_s"] for k, v in json.load(open(OUT / "v10c" / "runs" / "3v3-none.json"))["routes"].items() if v.get("reachable")}
 RT = {k: v["model_s"] for k, v in r3["routes"].items() if v.get("reachable")}
 R08 = {k: v.get("model_s_at_0.8") for k, v in r3["routes"].items()}
 R6 = {k: v["model_s"] for k, v in r6["routes"].items() if v.get("reachable")}
@@ -131,8 +133,6 @@ def elevation_svg(W=1000, H=520):
     o += f'<text x="{(tl + tw) / 2}" y="{z(16) - 16}" fill="#15172b" font-size="19" text-anchor="middle" font-weight="700">A · Crown</text>'
     o += f'<text x="{X(0.71)}" y="{z(-5.3)}" fill="#15172b" font-size="19" text-anchor="middle" font-weight="700">B · Well</text>'
     o += f'<text x="{px + 10}" y="{z(3)}" fill="#2f56c9" font-size="16">Plunge, down {s(PL)}</text>'
-    o += f'<line x1="{tl - 6}" y1="{z(15.6)}" x2="{tl - 6}" y2="{z(-6.3)}" stroke="#b07800" stroke-width="2" stroke-dasharray="4 5"/>'
-    o += f'<text x="{tl - 12}" y="{z(-1.4)}" fill="#b07800" font-size="14" text-anchor="end">north-edge drop {s(DN)} (as built)</text>'
     o += f'<text x="{tl - 10}" y="{z(10.5)}" fill="#5b3fd6" font-size="16" text-anchor="end">Riser, up {s(UP)}</text>'
     o += f'<text x="{X(0.29)}" y="{z(12) - 10}" fill="#2f56c9" font-size="15" text-anchor="middle">Gantry, then the Jib</text>'
     o += f'<text x="{X(0.29)}" y="{z(-3)}" fill="#5a5f7d" font-size="15" text-anchor="middle">Turbine Hall</text>'
@@ -154,7 +154,7 @@ page(f"""
 <div class="shade"></div>
 <div class="mark">IRIS<span>ONLINE</span></div>
 <div class="cover-title">
-  <div class="kicker">Search &amp; Destroy · Map book</div>
+  <div class="kicker">Search &amp; Destroy · Map book · v1.1</div>
   <h1>Penstock</h1>
   <p class="tag">Everything here runs downhill.</p>
 </div>
@@ -168,11 +168,11 @@ page(f"""
   <h2>A hydro station under a lit city, with its two sites stacked one above the other.</h2>
   <p class="lead">PENSTOCK is a Search &amp; Destroy map for Iris Online. A · Crown is the open top of a surge tower,
   sixteen metres above the hall floor. B · Well is the turbine pit eight metres below it. Getting between them is the
-  whole game: you <b>fall</b>, in {s(DN)} off the Crown's edge or {s(PL)} down the Plunge, or you <b>climb</b> the Riser in {s(UP)}.</p>
+  whole game: you <b>fall</b> down the Plunge in {s(PL)}, or you <b>climb</b> the Riser in {s(UP)}.</p>
   <p>It plays as 3v3, with a 6v6 variant that opens a Switchyard to the north. It was designed and challenged under
   Adversarial Claim Review: 17 criteria were frozen before the first block was placed, then measured against the collision geometry.
-  Sixteen are supported within the movement model, and one, an optional skill route, was never built. Compiling this book turned up one
-  more thing: the fastest way down is not the Plunge. That is recorded, measured and given a proposed fix (section 11).</p>
+  Compiling the first edition turned up one more thing: its fastest way down was not the Plunge. This is v1.1, which fixes that, and two
+  new gates hold the fix in place. Eighteen of nineteen claims are supported; the one left, an optional skill route, was never built.</p>
   <p class="note">Every time in this book is a movement-model lower bound computed from the collision mesh: the fastest a
   player at Iris's documented speeds could make the trip. It is not a playtest result. Nobody has played this map yet.</p>
  </div>
@@ -211,8 +211,7 @@ page(f"""
   <p>The moment I most wanted to play is this one: the bomb is down on the Well, you are on the Crown, and you
   step off the edge of the Plunge. You fall for a long breath, hit the pool, and everyone in the Well hears the splash.
   They know you are coming and roughly where from. You know they know.</p>
-  <p class="note">As built, a quicker and quieter drop than the Plunge exists. Section 11 shows what I found and how I would fix it.
-  The moment above is the intent the fix protects.</p>
+  <p class="note">In v1.0 a quicker, quieter drop beat the Plunge. v1.1 exists to protect the moment above (section 11).</p>
   <p>I also wanted a place with a reason to exist. A turbine hall feels earned: it is enormous because water is enormous.
   The station keeps the city above it lit, which is why the lights stay on and why it hums. I didn't invent anything about
   who runs it or why there is a fight there. That belongs to the owner's canon.</p>
@@ -365,11 +364,11 @@ page(f"""
   ({s(RT['attack_to_B_no_tailrace'])}), or through the <b>Tailrace</b> into the back door ({s(RT['attack_to_B_tailrace'])}). A third entry
   that I didn't design, a drop from the Yard into the ramp's trench, turned up in the checks and is recorded.</p>
   <p>Nothing more than 3 m above the floor can see a defuse position (S4: {CR['S4']['measured']} violations), so attackers cannot deny the
-  defuse from above. They have to be in the room. Defenders drop in from the +8 walkway in {s(RT['defense_to_B'])}, or come down the
-  Plunge, loudly, in {s(DPL)}.</p>
+  defuse from above. They have to be in the room. Defenders come down the Plunge from the +8 landing, loudly, in {s(DPL)}.
+  Every other quick way in from above also ends in the Valve Pit's pool.</p>
   <div class="rows">
    <div><span>Attack, Tailrace</span><b>{s(RT['attack_to_B_tailrace'])}</b></div><div><span>Attack, Hall</span><b>{s(RT['attack_to_B_no_tailrace'])}</b></div>
-   <div><span>Defense, drop from +8</span><b>{s(RT['defense_to_B'])}</b></div><div><span>Defense, Plunge</span><b>{s(DPL)}</b></div><div><span>Retake from the Crown (budget)</span><b>{s(RETAKE_B)}</b></div>
+   <div><span>Defense, Plunge</span><b>{s(DPL)}</b></div><div><span>Retake from the Crown (budget)</span><b>{s(RETAKE_B)}</b></div>
   </div>
  </div>
  <figure class="ph"><img src="{IMG('well')}" alt=""><figcaption>Inside the Well. The runner is the landmark; the sign at the right marks the west door from the Tailrace.</figcaption></figure>
@@ -377,9 +376,9 @@ page(f"""
 
 ROUTES = [("attack_to_A", "Attack → A · Crown, via the Jib"), ("attack_to_A_spiral_only", "Attack → A · Crown, via the Spiral"),
           ("attack_to_B_tailrace", "Attack → B · Well, via the Tailrace"), ("attack_to_B_no_tailrace", "Attack → B · Well, via the Hall"),
-          ("defense_to_A", "Defense → A, via the Riser"), ("defense_to_B", "Defense → B, drop from +8 into the trench"),
-          ("defense_to_B_plunge", "Defense → B, down the Plunge from +8"),
-          ("rotate_A_to_B", "Rotation A → B, drop off the north edge (as built)"), ("rotate_A_to_B_plunge", "Rotation A → B, leap into the Plunge"),
+          ("defense_to_A", "Defense → A, via the Riser"), ("defense_to_B_plunge", "Defense → B, down the Plunge from +8"),
+          ("defense_to_B_noplunge", "Defense → B, best route avoiding the Plunge"),
+          ("rotate_A_to_B_plunge", "Rotation A → B, vault into the Plunge"), ("rotate_A_to_B_noplunge", "Rotation A → B, best route avoiding the Plunge"),
           ("rotate_B_to_A", "Rotation B → A, up the Riser")]
 page(f"""
 <div class="kicker">07 · Moving through it</div>
@@ -392,7 +391,7 @@ page(f"""
   The paths are shortest paths over 0.5 m samples of the collision mesh, smoothed with capsule clearance. The 0.8× column is the same
   path at four-fifths of the speed, a rough allowance for real hesitation.</p>
  </div>
- <div><div class="planwrap small">{plan_svg('3v3', 'rotate_A_to_B_plunge', True)}</div><div class="cap">The intended rotation: from the Crown over the mouth's rail, into the Plunge and out to the Well, {s(PL)}.</div></div>
+ <div><div class="planwrap small">{plan_svg('3v3', 'rotate_A_to_B', True)}</div><div class="cap">The rotation down: vault the mouth's rail on the Crown, fall into the Plunge, out through the pool to the Well, {s(PL)}.</div></div>
 </div>""")
 
 GALLERY = [
@@ -400,15 +399,17 @@ GALLERY = [
      ("hall_gallery", "The Turbine Hall from Gallery N: generators, the crane trolley, the Gantry above."),
      ("hall_floor", "The hall floor. Three generators are the landmark and the juke pillars.")],
     [("plunge", "Looking down the Plunge. The shaft lands in the pool outside the Well's east door."),
-     ("tailrace", "The Tailrace: the low, wet commitment into the Well's back door."),
+     ("valve_pit", "The catch pool. The Plunge's water falls through the shaft's low north opening; the Well's east door glows beyond."),
+     ("tailrace", "The Tailrace: the low, wet commitment into the Well's back door.")],
+    [("ramp_cover", "v1.1: the Ramp Cover from the Yard. The deck, its violet-banded valve house and the hood; the Jib passes overhead."),
      ("intake", "The Intake from the reservoir. The attack spawn is behind the trash-rack screen.")],
 ]
 for trio in GALLERY:
-    (n0, c0), (n1, c1), (n2, c2) = trio
+    (n0, c0), rest = trio[0], trio[1:]
+    small = "".join(f'<figure><img src="{IMG(n)}" alt=""><figcaption>{e(c)}</figcaption></figure>' for n, c in rest)
     page(f"""<div class="kicker">08 · Places</div><div class="gal3">
 <figure class="big"><img src="{IMG(n0)}" alt=""><figcaption>{e(c0)}</figcaption></figure>
-<div class="stack"><figure><img src="{IMG(n1)}" alt=""><figcaption>{e(c1)}</figcaption></figure>
-<figure><img src="{IMG(n2)}" alt=""><figcaption>{e(c2)}</figcaption></figure></div></div>""", "gallery")
+<div class="stack">{small}</div></div>""", "gallery")
 page(f"""
 <img class="bleed" src="{IMG('overview')}" alt=""><div class="shade low"></div>
 <div class="over-cap"><div class="kicker">08 · Places</div><h2>The station from above</h2>
@@ -456,7 +457,8 @@ page(f"""
  <p><b>G1 Grounding</b>: the commission verbatim, access settings, and sources inspected or refused. <b>G2 Concept and brief</b>: three candidates,
  one chosen, 17 criteria with thresholds, frozen with SHA-256 before construction. <b>G3 Challenge</b>: twelve ways the concept could fail,
  each paired with the check that would show it. <b>G4 Build.</b> <b>G5 Checks</b>: executed, plus five deliberately broken maps that must fail.
- <b>G6</b>: this presentation, checked against the commission, plus one amendment it forced (section 11).</p></div>
+ <b>G6</b>: the presentation, checked against the commission, and the amendment it forced. <b>G7</b>: v1.1, the revision that
+ answers it (section 11).</p></div>
  <div><h3>Honesty about the method</h3>
  <p>Z4 built the map and also challenged it. Every challenge is a self-check made with full knowledge of the case, so its weight comes from
  the executed checks and the controls, not from being a second opinion. Lack of support is not refutation, and a source that refused access
@@ -468,7 +470,7 @@ page(f"""
 disp = lambda d: '<span class="ok">Supported</span>' if d == "SUPPORTED_IN_SCOPE" else f'<span class="open">{"Unresolved" if d == "UNRESOLVED" else "Refuted"}</span>'
 page(f"""
 <div class="kicker">11 · What the checks found</div>
-<h2 class="inline">Seventeen frozen claims, measured</h2>
+<h2 class="inline">Nineteen claims, measured <span style="font-size:10pt;color:var(--dim);font-family:Hanken Grotesk">17 frozen at G2; D1 and D2 added at G6, before v1.1 was built</span></h2>
 <table class="crit"><tr><th>Id</th><th>Claim</th><th>Measured</th><th>Target</th><th></th></tr>
 {''.join(f'<tr><td><b>{e(c["id"])}</b></td><td>{e(c["claim"])}</td><td>{e(c["measured"])}</td><td>{e(c["target"])}</td><td>{disp(c["disposition"])}</td></tr>' for c in judge["criteria"])}
 </table>
@@ -484,7 +486,7 @@ FIXES = [
     ("The Spiral became fastest (12.9 s)", "Opening the bridge made the screened route the quick one. Lengthened the climb to 330° (now 15.9 s)."),
     ("100 m+ sightlines", "Broken with the trash-rack screen, 4 m valve housings, the Transformer, the Control baffle and the SpillValve."),
     ("A control that didn't discriminate", "Blocking one Well door left a fourth way in. The control now seals all of them, which is how the Yard drop was found."),
-    ("A stale result", "One run checked an old blend after a script error. It was discarded and re-run; outputs are now always rebuilt from source."),
+    ("v1.1: the Plunge wasn't fastest", "Ramp Cover, valve house, hood, parapets and an end wall. Gated by D1 and D2 (next page)."),
 ]
 page(f"""
 <div class="kicker">11 · What the checks found</div>
@@ -502,34 +504,31 @@ page(f"""
 
 page(f"""
 <div class="kicker">11 · What the checks found</div>
-<h2>Found at the last gate: the fastest way down isn't the Plunge</h2>
+<h2>v1.0 to v1.1: restoring the Plunge</h2>
 <div class="grid2 wide-left">
  <div>
-  <p class="lead">Checking this book's numbers against the routes behind them showed that the {s(DN)} "down the Plunge" was not the Plunge.</p>
-  <p>The fastest Crown-to-Well route steps off the Crown's north edge beside the Jib landing, falls 22 m into the Well Ramp trench, and walks in
-  through the north door. It is quiet, it lands in the attackers' own approach, and it never touches the pool. The defenders' fastest way to
-  the Well ({s(RT['defense_to_B'])}) is a similar drop from the +8 walkway.</p>
-  <p>The Plunge itself was invisible to the checker. Its Crown mouth sits behind a 1.0 m rail on a 0.5 m wall, and fall and hop edges only
-  reached the next 0.5 m sample, so G5 contained no hop edges at all. The checker now also looks 1 m out, which adds {HOPS:,} hops on the 3v3
-  map. All seven runs were repeated, and <b>every frozen result and every control is identical</b>. The leap is now measured.</p>
-  <table class="routes"><tr><th>Down from the Crown</th><th class="num">Model</th></tr>
-   <tr><td>Drop off the north edge into the trench (as built, fastest)</td><td class="num">{s(DN)}</td></tr>
-   <tr><td>Leap over the mouth rail into the Plunge</td><td class="num">{s(PL)}</td></tr>
-   <tr><td>No falls at all, by the Riser and the stairs</td><td class="num">{s(RT['rotate_A_to_B_nofall'])}</td></tr></table>
+  <p class="lead">The first edition's last check found that its fastest way down was not the Plunge. It was a quiet 22 m drop off the Crown's
+  north edge into the attackers' own Well Ramp ({s(V10['rotate_A_to_B'])}). v1.1 exists to put the loud fall back where it belongs.</p>
+  <table class="routes"><tr><th>Model lower bounds</th><th class="num">v1.0</th><th class="num">v1.1</th></tr>
+   <tr><td>Crown → Well, by the Plunge</td><td class="num">{s(V10['rotate_A_to_B_plunge'])}</td><td class="num">{s(RT['rotate_A_to_B_plunge'])}</td></tr>
+   <tr><td>Crown → Well, best route that never lands in it</td><td class="num">{s(V10['rotate_A_to_B_noplunge'])}</td><td class="num">{s(RT['rotate_A_to_B_noplunge'])}</td></tr>
+   <tr><td>Defense → Well, by the Plunge</td><td class="num">{s(V10['defense_to_B_plunge'])}</td><td class="num">{s(RT['defense_to_B_plunge'])}</td></tr>
+   <tr><td>Defense → Well, best route that never lands in it</td><td class="num">{s(V10['defense_to_B_noplunge'])}</td><td class="num">{s(RT['defense_to_B_noplunge'])}</td></tr>
+   <tr><td>D1 and D2: the Plunge is fastest</td><td class="num"><span class="open">Refuted</span></td><td class="num"><span class="ok">Supported</span></td></tr></table>
+  <p class="note">D1 and D2 were written into the record before v1.1 was built, and v1.0 is their failing control. The runners-up in v1.1 also
+  land in the Valve Pit, so every fast way down now ends in the catch pool.</p>
  </div>
  <div class="side">
-  <h3>Why it matters</h3>
-  <p>T3 still passes either way, since down stays under 8 s. But the idea is that going down is <i>loud and legible</i>: you fall
-  somewhere recognisable and everyone hears it. A quiet drop that beats the Plunge by {PL - DN:.1f} s undercuts that.</p>
-  <h3 style="margin-top:5mm">Proposed v1.1 (my design choice, not yet built)</h3>
+  <h3>What changed</h3>
   <ul class="tight">
-   <li>Raise the Crown's north edge beside the Jib landing to a 1.4 m parapet, leaving only the Jib's width open.</li>
-   <li>Turn the Plunge mouth's rail into a step-off lip, so the leap costs no hop.</li>
-   <li>Give the trench a run-out, so a drop there costs more than the Plunge.</li>
-   <li>Re-run G5 with a new gate: the Plunge is the fastest descent.</li>
+   <li><b>The Ramp Cover.</b> A deck at yard level over the lower Well Ramp. Drops from the Crown or the Jib land on it, not at the Well's door, and the lower ramp becomes a covered approach.</li>
+   <li><b>A valve house</b> on the deck breaks a new 78 m sightline, and a <b>louvred hood</b> closes the Jib's shadow over the open trench.</li>
+   <li><b>Parapets</b> on the Valve Walk and an <b>end wall</b> on the Spiral's top close two shortcut drops.</li>
+   <li><b>Tried and reverted:</b> an open lip on the Plunge. The hatch lies west of the mouth, and I prefer the vault: going over the rail into the shaft is a choice you make on purpose.</li>
   </ul>
-  <p class="note">Two of my own intermediate checks were wrong (a filter that let a hop off the Jib count as "the Plunge", and a reach rule too
-  strict to see the mouth). Both were caught by reading the waypoints, and both are in the G6 record.</p>
+  <h3 style="margin-top:4mm">The checker got stricter too</h3>
+  <p class="note">It modelled no hops in v1.0, and it let a player "fall" through a parapet where two polygon edges disagree by 2 cm. Hops are now
+  modelled 1 m out, and every fall must clear a capsule's width. Re-judged under both rules, v1.0's results are identical.</p>
  </div>
 </div>""")
 
@@ -539,7 +538,7 @@ page(f"""
 <div class="grid3">
  <div class="keep"><h3>Keep: this is the map</h3><ul>
   <li>The sites are stacked, A directly over B.</li>
-  <li>Down is a fast, audible, irreversible leap, and the Plunge is the fastest of them (v1.1 must restore this); up is a slow, screened climb at least 5 s slower.</li>
+  <li>Down is a fast, audible, irreversible leap, and the Plunge is the fastest of them (restored in v1.1, gated by D1 and D2); up is a slow, screened climb at least 5 s slower.</li>
   <li>The Riser surfaces behind Crown's cover, and holders cannot watch both the hatch and the plant from everywhere.</li>
   <li>No position sees both sites. Nothing above the Well sees a defuse.</li>
   <li>The Well is bounded and has no overlook. The Crown is open and exposed to hold.</li>
@@ -553,10 +552,11 @@ page(f"""
   <li>The Tailrace's length and the Yard drop.</li>
   <li>The city, the materials, the time of day, as long as light keeps its meaning.</li>
   <li>The 6v6 Switchyard's shape.</li>
+  <li>The Ramp Cover's shape, as long as the Plunge stays the fastest way down.</li>
  </ul></div>
  <div class="open"><h3>Open: for the owner</h3><ul>
   <li>Final S&amp;D rules. This map assumes none.</li>
-  <li>Whether the Bulkhead skill route should exist. It was never built.</li>
+  <li>Whether the map wants a skill route. G7 shows why the current timings leave no fair home for one.</li>
   <li>The sound design, which is pure intent.</li>
   <li>Whether the deep flank through Control stays.</li>
   <li>Hit-shape and movement findings from Z4's other work, which bear on the Plunge landing and the Jib.</li>
@@ -573,9 +573,9 @@ page(f"""
   <li><b>Timings in play.</b> Every time is a model lower bound.</li>
   <li><b>Behaviour in O3DE.</b> The mesh is built to Iris's capsule (r 0.32, h 1.78), step (0.31 m) and jump (apex 1.21 m),
       but it has not been imported, and the 30° slope limit is unconfirmed for 26.10.</li>
-  <li><b>The skill route (M2).</b> It was never built, so the claim is unresolved.</li>
+  <li><b>The skill route (M2).</b> Unbuilt by decision: the timing gates leave it no fair home (G7). The claim stays unresolved.</li>
   <li><b>Runtime cost of the art.</b> These are Cycles renders, not the game's renderer.</li>
-  <li><b>The v1.1 fix.</b> It is proposed, not built or checked.</li>
+  <li><b>The Plunge vault.</b> The 0.86 s it costs is a model assumption.</li>
   <li><b>The S5 margin.</b> At {S5['fraction']:.3f} against 0.667 it could flip with small edits.</li>
  </ul></div>
  <div><div class="kicker">Provenance</div><h2>Where it lives</h2>
@@ -585,7 +585,7 @@ page(f"""
   GamingOnLinux, Riot's State of the Maps 2024, PC Gamer's "Building Crown", and The Level Design Book.</p>
   <p>PENSTOCK is Z4's experimental proposal. Iris, Iris Online and their identity belong to their owner; the map's place in the game
   is theirs to decide.</p>
-  <div class="sig">Z4 · 1 December 2026</div></div>
+  <div class="sig">Z4 · v1.1 · 1 December 2026</div></div>
 </div>""")
 
 # ---------------------------------------------------------------- assemble

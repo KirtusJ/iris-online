@@ -32,6 +32,7 @@ scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
 scene["iris_map"] = "PENSTOCK"
 scene["iris_variant"] = VARIANT
+scene["iris_version"] = "1.1"
 
 COL = G.collection("COLLISION")
 V3 = G.collection("VARIANT_3v3")
@@ -217,8 +218,14 @@ G.ramp("WellRamp.Ramp", 28, 48, -9.5, -5, "x", 0, -8, COL, M["floor"], base=-8.6
 G.floor("WellRamp.Pocket", 48, 56, -9.5, -4.5, -8, COL, M["floor"])
 G.wall("WellRamp.WallS", "x", -10, -9.5, 27, 62, -8, RAIL_LOW, COL, M["wall"],
        holes=[(49, 52.5, -8, -4.5)])
-G.box("WellRamp.WallN", 26.5, 56.5, -5, -4.5, -8, RAIL_LOW, COL, M["wall"])
+G.box("WellRamp.WallN", 26.5, 37, -5, -4.5, -8, RAIL_LOW, COL, M["wall"])
+G.box("WellRamp.WallN.Covered", 37, 56.5, -5, -4.5, -8, -0.5, COL, M["wall"])   # v1.1: under the Cover the deck meets the Yard flush
 G.box("WellRamp.WallE", 56, 56.5, -9.5, -4.5, -8, RAIL_LOW, COL, M["wall"])
+# v1.1: the Ramp Cover. A deck at yard level over the lower Well Ramp and the Pocket: drops from the Crown's north edge or
+# the Jib land here, not at the Well's door, and the lower ramp becomes a covered approach (headroom >= 2.9 m).
+G.box("WellRamp.Cover", 37, 56.5, -9.5, -4.5, -0.5, 0, COL, M["floor"], "floor")
+G.box("WellRamp.Hood", 33.5, 37, -9.5, -4.5, 1.1, 1.6, COL, M["metal"], "wall")   # v1.1: louvred hood; the Jib's shadow over the trench is closed
+G.box("WellRamp.Cover.Housing", 44, 46, -9.5, -5.8, 0, 2.6, COL, M["wall"], "wall")   # a valve house: breaks the hall-to-deck line
 
 # ============================================================================= WELL (site B, z = -8)
 G.floor("Well.Floor", 34, 53.5, -34, -9.5, -8, COL, M["floor"])
@@ -268,9 +275,10 @@ ramp_rail("Yard.Ramp.RailN", 40, 60, 0, 0.3, "x", 0, 8)
 # Valve Walk (+8): Control -> tower (Riser landing)
 G.floor("ValveWalk", 55.0, 60.5, -11.0, -7.0, 8, COL, M["metal"])
 G.floor("ValveWalk.Drop", 54.5, 59.0, -16.6, -11.0, 8, COL, M["metal"])
-rail_x("ValveWalk.RailN", 55.0, 60, -7.0, -6.7, 8)
+# v1.1: parapets (1.4 m, not hoppable) so the +8 walk cannot shortcut into the attackers' Pocket; the Plunge is the way down
+G.box("ValveWalk.RailN", 55.0, 60, -7.0, -6.7, 8, 8 + PARAPET, COL, M["rail"], "rail")
 rail_x("ValveWalk.RailE", 59.0, 59.3, -16.6, -11.0, 8)
-rail_x("ValveWalk.RailW", 54.2, 54.5, -14.0, -8.5, 8)
+G.box("ValveWalk.RailW", 54.2, 54.5, -14.0, -7.0, 8, 8 + PARAPET, COL, M["rail"], "rail")
 
 # =================================================================== SURGE TOWER (Crown, Riser, Plunge)
 TX, TY = TOWER
@@ -326,7 +334,7 @@ G.ring_wall("Crown.RailOuter", TX, TY, 11.1, R_TOWER, 16, 16 + PARAPET, COL, M["
 G.ring_wall("Crown.RailHatch", TX, TY, 7.6, 8.0, 16, 16 + RAIL_LOW, COL, M["rail"],
             openings=[(91, 299, 16, 18)], kind="rail")
 G.box("Crown.RailPlungeN", 53.5, 57.2, -17.5, -17.2, 16, 16 + RAIL_LOW, COL, M["rail"], "rail")
-G.box("Crown.RailPlungeW", 53.2, 53.5, -22.5, -17.5, 16, 16 + RAIL_LOW, COL, M["rail"], "rail")
+G.box("Crown.RailPlungeW", 53.2, 53.5, -22.5, -17.5, 16, 16 + RAIL_LOW, COL, M["rail"], "rail")   # hatch side: keeps risers out of the shaft
 G.box("Crown.RailPlungeS", 53.5, 57.2, -22.8, -22.5, 16, 16 + RAIL_LOW, COL, M["rail"], "rail")
 # Plant cover on Crown: a tall valve stack (not jumpable) and a low lip (jumpable)
 G.box("Crown.CoverStack", 39.2, 41.0, -26.0, -23.2, 16, 17.35, COL, M["cover"], "cover")
@@ -345,6 +353,9 @@ for k in range(int((SP_END + 14 - 156) / 4)):
     zf = 8 if am <= 160 else (16 if am >= SP_END else 8 + 8 * (am - 160) / (SP_END - 160))
     G.annulus(f"Spiral.Parapet.{k}", TX, TY, SP_R1, SP_R1 + 0.4, a0, a1, zf + PARAPET, zf + PARAPET, COL, M["rail"],
               kind="rail", thickness=PARAPET + 0.6)
+# v1.1: close the Spiral top's end face (it dropped players onto the defenders' Control stair)
+G.annulus("Spiral.EndWall", TX, TY, SP_R0, SP_R1 + 0.4, SP_END + 14, SP_END + 15.5, 16 + PARAPET, 16 + PARAPET, COL, M["rail"],
+          kind="rail", thickness=PARAPET + 0.6)
 # Penstock Bridge (+8): hall south gallery -> Spiral start
 G.floor("PenstockBridge", 27, 36.5, -15, -11, 8, COL, M["metal"])
 rail_x("PenstockBridge.RailN", 27, 35, -11, -10.7, 8)

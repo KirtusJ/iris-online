@@ -401,6 +401,19 @@ Mutations caught: no credit check, no borrow, and a tick that still moves the au
 - The cheating owner was corrected 15–17 times per lane.
 - The trial still passes, because the cheat moves nothing that other players see. Only the cheater's own view stutters.
 
+**Six active participants (Demonstrated; two runs per cap; scratch load driver with the overlay).**
+
+| Model, server cap | Owner corrections per client per session | Server CPU per step | Hits / accepted shots | Clipped steps |
+| --- | --- | --- | --- | --- |
+| Baseline, 30 | 298–341 | 695–755 µs | 20.4–22.1 % | — |
+| **Option 1**, 30 | **9–30** | 661–708 µs | 23.6 %, 32.1 % | 0 |
+| Baseline, 128 | 242–284 | 1,005–1,023 µs | 32.5–50.2 % | — |
+| **Option 1**, 128 | **5–39** | 1,016–1,039 µs | 55.1 %, 53.4 % | 0 |
+
+- Corrections fall by about 95 % under load, at the same server CPU.
+- The remaining corrections are not yet attributed. The likely source is participants pushing into each other: CourtSession has two spawn points, so four of the six start stacked, and the server now resolves those contacts in input order rather than tick order. That is the untested case below.
+- The hit-rate rise is two runs per cap with a scripted aimer and is not claimed as an effect.
+
 **What this costs or leaves open:**
 
 - **Observers see the server move in input-sized chunks.** The authority now moves when an input arrives, so observer timing follows input delivery. Under impairment the west observer RMS was 0.139–0.161 m, against 0.098–0.190 m for the baseline. That is comparable, but it was not measured over many runs.

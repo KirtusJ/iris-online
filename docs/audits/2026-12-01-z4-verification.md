@@ -269,7 +269,18 @@ Six active participants (load driver; 30 s window after 10 s warm-up; 40 six-pla
 
 Throughput is exactly 128 Hz in all three. The default cap therefore meets the configured step and the throughput, but each step completes 17 ms late on median and up to 45 ms late. With the cap at 128 or 256, lateness falls by a factor of 3.5–7 for 1.5–2× the server CPU.
 
-**Unplanned observation (Open).** Hits resolved with the cap raised (139 and 141) were about double those of five runs at the effective default (50–88). Each participant fires every 0.55 s at its view of the nearest opponent, with no lag compensation. Fresher server state is a plausible cause, but shot counts were not logged in these runs. This needs a controlled trial before any claim about hit registration.
+**Hit registration depends on the cap (Demonstrated with a scripted aimer; meaning for players Open).** A controlled trial used a scratch-only server log of every accepted shot. It ran six active participants, the caps interleaved (30, 128, 256) over three rounds, with a 30 s window after 10 s of warm-up. Every participant fires every 0.55 s at its own view of the nearest opponent's chest; there is no lag compensation.
+
+| Server rate cap | Accepted shots per run | Hits per run | Hit rate |
+| --- | --- | --- | --- |
+| 30 (default) | 326, 328, 326 | 69, 67, 72 | 21.2 %, 20.4 %, 22.1 % |
+| 128 | 327, 327, 326 | 164, 124, 106 | 50.2 %, 37.9 %, 32.5 % |
+| 256 | 326, 327, 327 | 116, 114, 171 | 35.6 %, 34.9 %, 52.3 % |
+
+- Shot counts are identical across caps, so the difference is in what the shots hit.
+- At the default cap the same aim lands about a fifth of the time, and consistently so. With the cap raised it lands about a third to a half of the time, with a spread between runs that is not yet explained.
+- This is consistent with server state that is 12–15 ms fresher on median. It is not a measurement of human aim: the aimer is a script, and with lag compensation (still unbuilt) the dependence would change.
+- **Open:** the run-to-run spread at the higher caps, and the result with lag compensation in place.
 
 **Not established:** the cap's effect on owner corrections and observer smoothness; the same measurement on Windows and on server hardware; and what rate a deployed server should use. That last one is a product decision weighing CPU per server against latency; this branch changes no server configuration.
 
@@ -341,7 +352,7 @@ Options 3 and 4 can combine with 1 or 2.
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
 2. **Decide how owner prediction should line up with the 128 Hz authority** (options under *Owner prediction on a perfect network*), then look at it rendered at 60 and 24 FPS.
 3. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
-4. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency is now measured (above): 17 ms median and up to 45 ms at the default 30 Hz server cap, and 2.5–4.7 ms median with the cap raised. Choose the deployed `sv_DedicatedMaxRate`, set on the command line, and run a controlled hit-registration trial at each candidate rate.
+4. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency is now measured (above): 17 ms median and up to 45 ms at the default 30 Hz server cap, and 2.5–4.7 ms median with the cap raised. Choose the deployed `sv_DedicatedMaxRate`, set on the command line, and repeat the hit-registration trial once lag compensation exists.
 5. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
 
 ## Reproducing this report

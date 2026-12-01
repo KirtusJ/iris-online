@@ -13,6 +13,7 @@ Repositories at review start: iris-fps `3affdc6`, iris-online `ba8f488` (both `m
 - **The 281 ms and 295 ms opening frames remain unexplained.** The vsync explanation is excluded by the timeline; the failures are consistent with the tail of one distribution straddling the 250 ms gate, and in one session both clients stalled together. The driver now records when long frames occur.
 - **Six documentation findings from the earlier reviews are resolved; nine remain open**, including the TDM pages that predate Arena, the networking volume's self-contradiction, the absent continuity register, and the unretrievable lore source.
 - **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz from zero to six participants, idle or all moving and firing (about 33 server frames/s running up to five steps each), and heavier combat on separate machines (not measured). Per-step latency is a fourth sense: at the default 30 Hz server cap (`sv_DedicatedMaxRate`), steps complete 17 ms late on median and up to 45 ms late; raising the cap on the command line to 128 or 256 cuts that to 4.7 or 2.5 ms for 1.5–2× the CPU. Server CPU stayed at 6–9 % of one core throughout.
+- **Experiment (opt-in, Z4's design choice): the authority applies each input's own steps under a 128 Hz step credit.** Owner corrections fall from 14–20 per lane to 0 in every trial, the 15 % / 150 ms trial that the baseline rejected passes, and a speed-hack control is held to legitimate speed.
 - **On a perfect network the owner is routinely corrected backward (consequential for feel).** The owner predicts each input's steps at once, while the server allocates 128 Hz steps to inputs differently for about 40 % of inputs. The owner is corrected 19–20 times per trial and its camera is pulled back 6–30 cm a few times in the first 0.8 s of a run; its position also updates only at the 30 Hz input rate. Options are listed; none chosen.
 - **Simulated impairment:** movement and the damage specimen pass at 2 % / 50 ± 15 ms and 5 % / 100 ± 30 ms. At 15 % / 150 ± 50 ms and 30 % / 250 ± 80 ms the verifier rejects visible corrections and a 1.75 m owner snap. At 60 FPS, even without impairment, the gated owner figure (0.44 m against a 0.65 m gate) is mostly a constant ~50 ms onset offset; a reported-only shifted residual now separates the two.
 - **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The ray cannot hit the bottom ≈0.28 m, the top ≈7 cm or the outer ≈6 cm of a visible player, because scene queries hit the character controller's internal actor (scaled 0.8 by default); that and every damage rule remain open.
@@ -359,10 +360,58 @@ Options 3 and 4 can combine with 1 or 2.
 
 **Not established:** how this looks rendered on Windows at 60 and 24 FPS; whether players notice 6–30 cm pullbacks at running speed; and the effect on hit registration, since shots use the server's own state.
 
+### Experiment: the authority applies each input's own steps (Z4's design choice, opt-in)
+
+The owner gave Z4 latitude to make design choices within its own experimental work. This is option 1 from *Owner prediction on a perfect network*, built as an **opt-in overlay**. The game's default behaviour is unchanged, and the overlay enters a test project only through `tools/air_scene.py prepare <dir> --session|--maneuvers|--damage --input-steps`.
+
+**Design (`tools/experimental_input_steps.lua`):**
+
+- On the authority, the 128 Hz `OnCourtStep` no longer moves the character. Firing, hits and collection stay on the tick.
+- Each tick adds one step of credit, saved up to 32 steps (a quarter second).
+- `ProcessInput` applies the input's own `PredictionSteps` (fixed 1/128 s each) with that input's controls, exactly as the owner predicted them, while credit allows. Credit may go 8 steps into debt, because inputs can be processed before the same frame's ticks.
+- Credit starts full, because inputs queued during join otherwise outrun the first ticks.
+- **Total movement stays bounded by the server's 128 Hz clock**, so a client cannot gain speed by claiming extra steps. The step duration stays 1/128 s; what changes is that steps are attached to inputs rather than to the shared PhysX tick.
+
+**Engine-free test (`tools/court_credit.test`, in CI).** The real overlay runs against stubs and checks four things:
+
+- the tick never moves the authority;
+- an honest client (33 ms inputs of 4 or 5 steps, fixed or ±15 ms jittered arrival, server frames of 7.8–45 ms, inputs processed before or after ticks) is never clipped and loses no steps;
+- a client claiming 2 extra steps per input never exceeds the clock plus cap and borrow;
+- a client that banks credit can spend at most cap + borrow (40 steps) at once.
+
+Mutations caught: no credit check, no borrow, and a tick that still moves the authority. The no-borrow mutation is caught only by the banking bound: honest clients never needed the borrow in the model or in live runs once credit started full, so it is a margin, not a demonstrated necessity.
+
+**Live results (Demonstrated, null renderer, unchanged verifier, all pass):**
+
+| Trial | Owner corrections per lane | West owner/authority RMS (after best shift) | West observer RMS (after best shift) | Clipped steps |
+| --- | --- | --- | --- | --- |
+| Baseline, coast, 60 FPS, no impairment | 16–20 (every earlier run) | 0.440 m (0.159) | 0.122 m (0.053) | — |
+| **Option 1**, coast, 60 FPS, no impairment | **0** | **0.178 m (0.087)** | 0.070 m (0.054) | 0 |
+| Baseline, 2 % / 50 ± 15 ms | 15–18 | 0.515 m (0.139) | 0.098 m (0.089) | — |
+| **Option 1**, 2 % / 50 ± 15 ms | **0** | 0.174 m (0.116) | 0.139 m (0.119) | 0 |
+| Baseline, 15 % / 150 ± 50 ms | 24 (**rejected**: corrections after rest) | 0.422 m | 0.190 m | — |
+| **Option 1**, 15 % / 150 ± 50 ms | **0 (passes)** | 0.271 m (0.143) | 0.161 m (0.139) | 0 |
+| **Option 1**, maneuver trial, 24 / 60 FPS | **0** | 0.098 m (0.086) | 0.099 m (0.090) | 0 |
+| **Option 1**, damage trial | — | — | — | 0; same 2 hits, all processes agree |
+
+**Negative control: speed hack (Demonstrated).** A scratch client claimed 2 extra steps per input, about 50 % extra speed.
+
+- The server refused 1,818 claimed steps.
+- The authority's top run-up speed stayed at 10.48 m/s (honest run: 10.39 m/s).
+- The cheating owner was corrected 15–17 times per lane.
+- The trial still passes, because the cheat moves nothing that other players see. Only the cheater's own view stutters.
+
+**What this costs or leaves open:**
+
+- **Observers see the server move in input-sized chunks.** The authority now moves when an input arrives, so observer timing follows input delivery. Under impairment the west observer RMS was 0.139–0.161 m, against 0.098–0.190 m for the baseline. That is comparable, but it was not measured over many runs.
+- **Banking.** A client that goes silent can later spend up to 40 steps (0.31 s of movement) at once. That bound is a tunable trade-off against jitter tolerance.
+- **Each server step is no longer one shared PhysX tick.** Character moves now happen when inputs are processed, which interleaves them with other participants' moves differently. Contacts between participants are not tested.
+- **The README's statement** that the server advances "one gameplay tick per completed PhysX step" would change for movement if this were adopted. Whether that is acceptable is the directors' and the owner's call; the step size, and 128 steps per second per participant, are kept.
+
 ## Recommended next evidence
 
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
-2. **Decide how owner prediction should line up with the 128 Hz authority** (options under *Owner prediction on a perfect network*), then look at it rendered at 60 and 24 FPS.
+2. **Decide how owner prediction should line up with the 128 Hz authority.** The options are under *Owner prediction on a perfect network*. Option 1 now exists as an opt-in experiment: 0 corrections in every trial, and the 15 % loss trial passes. Then look at the chosen model rendered at 60 and 24 FPS, with participant contacts.
 3. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
 4. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency is now measured (above): 17 ms median and up to 45 ms at the default 30 Hz server cap, and 2.5–4.7 ms median with the cap raised. Choose the deployed `sv_DedicatedMaxRate`, set on the command line, and repeat the hit-registration trial once lag compensation exists.
 5. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.

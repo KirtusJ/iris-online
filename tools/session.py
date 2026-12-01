@@ -65,6 +65,28 @@ def position_at(track, t):
     raise ValueError("incomplete movement trace")
 
 
+def shifted_agreement(reference, start, track, onset, window=0.1):
+    """Report only: separate a constant time offset from path disagreement.
+
+    Onsets are interpolated between samples about 50-65 ms apart while the
+    capsule accelerates, so each estimate carries its own timing error. Returns
+    (shift_s, rms, peak) for the shift within +/-window that best aligns the
+    1.5 s paths. A constant shift absorbs timing only: lateral, vertical and
+    rate-of-travel errors remain in the residual.
+    """
+    best = None
+    for k in range(-int(window * 500), int(window * 500) + 1):
+        shift = k / 500
+        try:
+            d = [math.dist(position_at(reference, start + i/20), position_at(track, onset + shift + i/20)) for i in range(31)]
+        except ValueError:
+            continue
+        rms = math.sqrt(sum(x*x for x in d) / len(d))
+        if best is None or rms < best[1]:
+            best = (shift, rms, max(d))
+    return best
+
+
 def check_jump(track, name):
     # The first jump is vertical in an empty spawn lane. Match its ground
     # crossings in each process's own clock, including delayed proxy playback.
@@ -245,10 +267,16 @@ def check_motion(logs, maneuvers=False, client_fps=None):
               f"jump apex {max(r[3] for r in samples):.3f} m")
         if rms > 0.65:
             raise ValueError(f"{lane} predicted path exceeded the grey-room budget")
+        shift, shifted_rms, shifted_peak = shifted_agreement(samples, starts[0], owner_samples, starts[1])
+        print(f"{lane} owner/authority after best time shift: {shift*1000:+.0f} ms, RMS {shifted_rms:.3f} m, "
+              f"peak {shifted_peak:.3f} m (reported only)")
         proxy_distances = [math.dist(position_at(samples, starts[0]+i/20), position_at(proxy_samples, starts[2]+i/20))
                            for i in range(31)]
         proxy_rms = math.sqrt(sum(d*d for d in proxy_distances)/len(proxy_distances))
         print(f"{lane} observer/authority path: RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m")
+        shift, shifted_rms, shifted_peak = shifted_agreement(samples, starts[0], proxy_samples, starts[2])
+        print(f"{lane} observer/authority after best time shift: {shift*1000:+.0f} ms, RMS {shifted_rms:.3f} m, "
+              f"peak {shifted_peak:.3f} m (reported only)")
         if proxy_rms > OBSERVER_PATH_RMS or max(proxy_distances) > OBSERVER_PATH_PEAK:
             raise ValueError(f"{lane} observed path exceeded the grey-room budget "
                              f"(RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m)")

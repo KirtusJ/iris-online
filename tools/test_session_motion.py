@@ -8,7 +8,7 @@ import io
 import math
 import unittest
 
-from session import check_damage, check_motion
+from session import check_damage, check_motion, shifted_agreement
 
 
 TRACKS = (("server", "authority", "west"), ("server", "authority", "east"),
@@ -228,6 +228,34 @@ class CombinedObservationTests(unittest.TestCase):
         tracks["two"] = "\n".join(two + copied)
         with contextlib.redirect_stdout(io.StringIO()):
             check_motion(tracks, False, (60, 60))
+
+
+def accelerating(offset=0.0, lateral=0.0, rate=1.0, step=0.055):
+    """A capsule accelerating from rest along +y at 9 m/s^2 to 12 m/s, sampled every step s."""
+    def y(t):
+        t = max(0.0, (t - offset) * rate)
+        return 4.5*t*t if t < 12/9 else 8.0 + 12*(t - 12/9)
+    return [(i*step, lateral, y(i*step) - 8, 0.0) for i in range(int(3.0/step))]
+
+
+class ShiftedAgreementTests(unittest.TestCase):
+    """The reported-only shift separates a constant time offset from path error."""
+
+    def test_constant_offset_is_absorbed(self):
+        ref, late = accelerating(), accelerating(offset=0.04)
+        shift, rms, _ = shifted_agreement(ref, 0.3, late, 0.3)
+        self.assertAlmostEqual(shift, 0.04, delta=0.003)
+        self.assertLess(rms, 0.01)
+
+    def test_lateral_error_survives_the_shift(self):
+        shift, rms, peak = shifted_agreement(accelerating(), 0.3, accelerating(lateral=0.3), 0.3)
+        self.assertAlmostEqual(rms, 0.3, delta=0.005)
+        self.assertAlmostEqual(peak, 0.3, delta=0.005)
+
+    def test_rate_error_is_not_absorbed(self):
+        _, rms, peak = shifted_agreement(accelerating(), 0.3, accelerating(rate=1.1), 0.3)
+        self.assertGreater(peak, 0.5)
+        self.assertGreater(rms, 0.25)
 
 
 def damage_fixture(hits=((1, 75.0), (2, 50.0)), shooter="[11]", target="[22]",

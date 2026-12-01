@@ -75,12 +75,25 @@ def check_jump(track, name):
           f"{gap*1000:.0f} ms largest sample gap, landed at {z[-1]:.3f} m")
 
 
+# No CourtSession movement reaches 12 m/s horizontally (the running-jump carry
+# cap). Twice that between consecutive samples allows for sampling jitter and
+# small corrections, and rejects a track that jumps across the court between
+# two observations while still containing one "intermediate" sample.
+MAX_SAMPLE_SPEED = 24.0
+# The owner path already has this budget. The observer uses the same value
+# until real two-client logs calibrate a separate one.
+OBSERVER_PATH_RMS = 0.65
+
+
 def check_track(track, x0, label, floor_landing):
     """Require observed motion, not just a jump maximum and a matching endpoint."""
     if len(track) < 20 or any(not all(map(math.isfinite, row)) for row in track):
         raise ValueError(f"{label}: missing or non-finite motion samples")
     if any(b[0] <= a[0] for a, b in zip(track, track[1:])):
         raise ValueError(f"{label}: motion sample times must increase")
+    fastest = max(math.hypot(b[1]-a[1], b[2]-a[2]) / (b[0]-a[0]) for a, b in zip(track, track[1:]))
+    if fastest > MAX_SAMPLE_SPEED:
+        raise ValueError(f"{label}: implausible horizontal speed {fastest:.1f} m/s between samples")
     try:
         onset = movement_start(track, x0)
         position_at(track, onset + 2.0)
@@ -215,6 +228,8 @@ def check_motion(logs, maneuvers=False, client_fps=None):
                            for i in range(31)]
         proxy_rms = math.sqrt(sum(d*d for d in proxy_distances)/len(proxy_distances))
         print(f"{lane} observer/authority path: RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m")
+        if proxy_rms > OBSERVER_PATH_RMS:
+            raise ValueError(f"{lane} observed path exceeded the grey-room budget")
         step_rows = re.findall(rf"COURT_PLAYER_STEP {lane} (\d+) ([.\d]+) (\d+)", logs["server"])
         if len(step_rows) < 5 or any(abs(float(dt)-1/128) > 1e-7 for _,dt,_ in step_rows):
             raise ValueError(f"missing fixed-step character updates for {lane}")

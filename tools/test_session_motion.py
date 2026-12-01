@@ -132,5 +132,65 @@ class MotionVerifierTests(unittest.TestCase):
                        lambda track: track[:-10]+[(r[0], r[1], r[2]-0.5, r[3]) for r in track[-10:-1]]+[track[-1]]))
 
 
+def near_teleport(track):
+    """Stay at spawn until onset, show one midpoint sample, then the endpoint."""
+    _, x0, y0, _ = track[0]
+    _, xf, yf, _ = track[-1]
+    onset = next(t for t, x, y, _ in track if math.hypot(x-x0, y-y0) > 0.3)
+    return [(t, x0, y0, z) if t < onset else
+            (t, (x0+xf)/2, (y0+yf)/2, z) if t < onset + 0.05 else (t, xf, yf, z)
+            for t, x, y, z in track]
+
+
+def faster(track, factor=3.0):
+    """Replay the same path after onset at a multiple of its speed."""
+    _, x0, y0, _ = track[0]
+    onset = next(t for t, x, y, _ in track if math.hypot(x-x0, y-y0) > 0.01)
+    def at(t):
+        for a, b in zip(track, track[1:]):
+            if a[0] <= t <= b[0]:
+                w = (t-a[0])/(b[0]-a[0])
+                return tuple(a[i]+w*(b[i]-a[i]) for i in (1, 2, 3))
+        return track[-1][1:]
+    return [(t, *at(onset + (t-onset)*factor)) if t >= onset else (t, x, y, z) for t, x, y, z in track]
+
+
+class CombinedObservationTests(unittest.TestCase):
+    """Each fixture row is individually plausible; the combination is not."""
+
+    def check(self, **kwargs):
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_motion(fixture(**kwargs), kwargs.get("maneuvers", False), (60, 60))
+
+    def test_observer_single_midpoint_teleport_rejected(self):
+        # Previously accepted: one intermediate sample satisfied the travel check.
+        with self.assertRaisesRegex(ValueError, "implausible horizontal speed"):
+            self.check(mutate=replace_track(("two", "proxy", "west"), near_teleport))
+
+    def test_authority_single_midpoint_teleport_rejected(self):
+        # The west lane travels 11 m, so a jump between two samples is far beyond
+        # any running speed. (The 0.83 m east coast lane is too short for this
+        # test: its "teleport" is an ordinary 8 m/s step.)
+        with self.assertRaisesRegex(ValueError, "implausible horizontal speed"):
+            self.check(mutate=replace_track(("server", "authority", "west"), near_teleport))
+
+    def test_observer_path_diverging_from_authority_rejected(self):
+        # Previously accepted: the observer RMS was printed (3.7 m) but never bounded.
+        with self.assertRaisesRegex(ValueError, "observed path exceeded"):
+            self.check(mutate=replace_track(("two", "proxy", "west"), lambda t: faster(t, 2.0)))
+
+    def test_copied_observation_is_a_documented_limit(self):
+        # The checker validates what each log reports, not where it came from.
+        # A proxy track copied from the owner remains acceptable to it; provenance
+        # needs process-level evidence (separate clocks, ids), not this checker.
+        tracks = fixture()
+        owner = [l for l in tracks["one"].splitlines() if l.startswith("COURT_MOTION owner west ")]
+        copied = [l.replace("owner west", "proxy west") for l in owner]
+        two = [l for l in tracks["two"].splitlines() if not l.startswith("COURT_MOTION proxy west ")]
+        tracks["two"] = "\n".join(two + copied)
+        with contextlib.redirect_stdout(io.StringIO()):
+            check_motion(tracks, False, (60, 60))
+
+
 if __name__ == "__main__":
     unittest.main()

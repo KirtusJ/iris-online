@@ -13,6 +13,7 @@ Repositories at review start: iris-fps `3affdc6`, iris-online `ba8f488` (both `m
 - **The 281 ms and 295 ms opening frames remain unexplained.** The vsync explanation is excluded by the timeline; the failures are consistent with the tail of one distribution straddling the 250 ms gate, and in one session both clients stalled together. The driver now records when long frames occur.
 - **Six documentation findings from the earlier reviews are resolved; nine remain open**, including the TDM pages that predate Arena, the networking volume's self-contradiction, the absent continuity register, and the unretrievable lore source.
 - **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz from zero to six participants, idle or all moving and firing (about 33 server frames/s running up to five steps each), and heavier combat on separate machines (not measured). Server CPU stayed at 6–9 % of one core throughout.
+- **Simulated impairment:** movement and the damage specimen pass at 2 % / 50 ± 15 ms and 5 % / 100 ± 30 ms. At 15 % / 150 ± 50 ms and 30 % / 250 ± 80 ms the verifier rejects visible corrections and a 1.75 m owner snap. At 60 FPS, even without impairment, the gated owner figure (0.44 m against a 0.65 m gate) is mostly a constant ~50 ms onset offset; a reported-only shifted residual now separates the two.
 - **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The ray cannot hit the bottom ≈0.28 m, the top ≈7 cm or the outer ≈6 cm of a visible player, because scene queries hit the character controller's internal actor (scaled 0.8 by default); that and every damage rule remain open.
 
 ## Evidence classes used throughout
@@ -249,11 +250,51 @@ Dedicated server from the damage build; 0 to 6 clients joining one at a time (Ar
 
 Throughput holds at 128 Hz through six participants, and server CPU is dominated by fixed overhead: the difference between 0 and 6 idle participants is inside the run-to-run noise (about ±1 % of a core), so per-participant cost is below this method's resolution. **Not established:** heavier combat than one heavy line per participant every 0.55 s; fair spawning beyond two (CourtSession has two spawn points, so participants three to six shared them); separate machines; and per-step latency — steps still run up to five at a time in server frames of up to about 43 ms, so a step completes up to about 40 ms after its nominal time even while throughput is exact.
 
+### Impaired network (Demonstrated, loopback with simulated impairment)
+
+**Method.** O3DE's UDP layer already simulates loss, latency and variance per connection (`AzNetworking::ConnectionQuality`). Three test-only console settings, `iris_netLossPercent`, `iris_netLatencyMs` and `iris_netVarianceMs` (all 0 by default, which leaves connections untouched), apply one quality to every multiplayer connection of a process; `session.py --impair LOSS LATENCY VARIANCE` sets them on the server and both clients, so each direction carries the impairment (a round trip carries it twice). Each process logs `COURT_IMPAIRMENT` once. This is not `netem`: it is the engine's own simulation on loopback, and it does not reorder beyond what variance produces.
+
+| Trial (loss, latency ± variance) | Clients | Result | Owner/authority RMS (after best shift) | Observer/authority RMS |
+| --- | --- | --- | --- | --- |
+| none (baseline) | ~5,000 FPS | pass | 0.069–0.237 m | 0.017–0.080 m |
+| 2 %, 50 ± 15 ms | ~5,000 FPS | coast pass; damage pass (2 hits, all agree) | 0.060–0.143 m | 0.062–0.067 m |
+| 5 %, 100 ± 30 ms | ~5,000 FPS | coast pass; damage pass (2 hits, all agree) | 0.060–0.180 m | 0.026–0.097 m |
+| 15 %, 150 ± 50 ms | ~5,000 FPS | **rejected**: east kept correcting after rest | 0.063 m (east) | 0.085–0.176 m |
+| 30 %, 250 ± 80 ms (run 1) | ~5,000 FPS | **failed to join**: one client never received its player in 100 s; the server had spawned it | — | — |
+| 30 %, 250 ± 80 ms (run 2) | ~5,000 FPS | joined; **rejected**: west owner snapped 1.75 m in 50 ms (34.9 m/s) | — | — |
+| none | 60 FPS | pass | 0.440 / 0.062 m (0.159 / 0.062 m) | 0.122 / 0.033 m |
+| 0 %, 150 ± 50 ms | 60 FPS | pass (1 correction after rest, limit is 1) | 0.204 / 0.057 m (0.140 / 0.056 m) | 0.192 / 0.047 m |
+| 15 %, no latency | 60 FPS | pass | 0.389 / 0.133 m (0.178 / 0.092 m) | 0.124 / 0.034 m |
+| 2 %, 50 ± 15 ms | 60 FPS | pass | 0.515 / 0.111 m (0.139 / 0.086 m) | 0.098 / 0.072 m |
+| 15 %, 150 ± 50 ms | 60 FPS | **rejected**: west 3 corrections after rest | 0.422 m (west) | 0.190 m (west) |
+
+Pairs are west / east. The 30 % join failure did not reproduce on the second run, so it is one observation, not a threshold.
+
+**What the trials show.**
+
+- **Moderate and severe impairment are tolerated** by movement and by the damage specimen: the same two hits from the same accepted shots, applied once, with all processes agreeing.
+- **The verifier rejects the heavy levels for reasons a player would see.** At 30 % loss the owner visibly snapped 1.75 m. At 15 % loss with 150 ± 50 ms, owners still received corrections after landing and releasing every control. Those trials are rejected; nothing was loosened.
+- **Correction lag versus genuine desync is unresolved.** The "after rest" count starts at the driver's last input. With a round trip of at least 300 ms, corrections for inputs sent just before rest arrive after it. The logged input IDs (350, 355 and 358 after rest, 345 just before) cannot separate late corrections from genuine post-rest desync at one-second log resolution. **Open:** whether the post-rest rule should count corrections by input ID rather than by arrival.
+- **Hash-only mismatches appear under impairment.** "The hash mismatched, but no differences were found" occurs 0–1 times per client without impairment, and up to 8 times at 15 % loss with 150 ± 50 ms. **Open.**
+
+**Client frame rate matters more than impairment for the gated owner figure.** Unimpaired at 60 FPS, the west owner path measures 0.440 m RMS, against the 0.65 m gate; at about 5,000 FPS it was 0.069–0.237 m.
+
+- Most of that is a constant time offset. The owner's 25 cm onset sits 46–56 ms off the rest of its path. Fitting the shift on the early and late halves separately gives +50 and +48 ms, so the offset is not growing.
+- After the best shift the residual is 0.14–0.18 m.
+- Observers do not show it: their offsets are +4 to +22 ms at the same sampling rate. Sample spacing alone therefore does not explain it.
+- **Open:** why the owner's early acceleration at 60 FPS leads its own later path by about 50 ms.
+- The checker now prints the best shift (within ±100 ms) and the residual for owner and observer paths, **reported only**: pass and fail are unchanged. Three unit tests confirm that a constant offset is absorbed while lateral and rate-of-travel errors survive the shift.
+- **Consequence for the Windows audit:** owner RMS at 60 and 24 FPS may sit near 0.65 m for timing reasons, not prediction reasons. Read the shifted residual beside it.
+
+**Test-rig artefact (Demonstrated, not a game defect).** Uncapped null-renderer clients run at about 5,000 frames/s. Under any loss they log tens of thousands of `PacketId … timeout fell outside the ack history window` errors (35,000–82,000 per client at 2 % loss; about 716,000 in the first 30 % run). The server and 60 FPS clients log none under the same impairment, and every unimpaired run logs none. The engine tracks acks for a fixed window of packet IDs (16,384 in O3DE's development branch, not checked against 26.10); at thousands of packets per second, a lost packet's timeout fires after its ID has left that window. Impairment measurements should cap client frame rate.
+
+**Not established:** real network paths and `netem` reordering; separate machines; impaired runs with more than two participants; a Windows client.
+
 ## Recommended next evidence
 
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
 2. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (what a shot can hit versus what is visible, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
-3. **Measure where it can differ**: clients on separate machines, impaired networks (delay, loss, reorder), heavier combat, and spawn points for more than two participants. Per-step latency from batching (up to five steps in a ~40 ms server frame) is the timing figure most likely to matter, ahead of throughput or CPU.
+3. **Measure where it can differ**: clients on separate machines, real impaired paths (`netem` delay, loss, reorder; the engine's simulated impairment is covered above), heavier combat, and spawn points for more than two participants. Decide whether post-rest corrections should be counted by input ID. Per-step latency from batching (up to five steps in a ~40 ms server frame) is the timing figure most likely to matter, ahead of throughput or CPU.
 4. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
 
 ## Reproducing this report
@@ -261,6 +302,6 @@ Throughput holds at 128 Hz through six participants, and server CPU is dominated
 - SDK: `o3de_2610_0.deb` (SHA-256 `51c51d8c1be72dd22c6ae1c3ce273c91d4e75b03cf0494c3c2fdd60a2774d1cd`), `get_python.sh`, `o3de.sh register --engine-path`.
 - Builds: `xvfb-run -a python3 tools/play.py --engine <SDK> --prepare` in each repository; then the CI checks.
 - Live runs use `-rhi=null` under Xvfb with a window manager (openbox). Test projects come from `tools/air_scene.py prepare <dir> [--expedition|--session|--maneuvers]` followed by `tools/play.py --prepare` inside that directory.
-- CourtSession on Linux: `python3 tools/session.py --package build/linux/bin/profile --project . --engine <SDK> --client-rhi null [--check|--clock-check|--rejoin-check|--motion-check] --logs <new dir>`.
+- CourtSession on Linux: `python3 tools/session.py --package build/linux/bin/profile --project . --engine <SDK> --client-rhi null [--check|--clock-check|--rejoin-check|--motion-check|--damage-check] [--client-fps A B] [--impair LOSS LATENCY VARIANCE] --logs <new dir>`.
 - Engine-free checks: `lua5.4 tools/controller.test`, `lua5.4 tools/court_step.test`, `lua5.4 tools/air_scene_sim.lua > sim.log && python3 tools/air_scene.py check sim.log`, `python3 -m unittest discover -s tools -p test_session_motion.py`.
 - Arena probes: `g++ -std=c++17 -fsanitize=address,undefined tools/audit/arena_adversarial.cpp` with the PR #2 source beside it.

@@ -423,6 +423,12 @@ Mutations caught: no credit check, no borrow, and a tick that still moves the au
 
 Head-on pushing therefore does not cause corrections under option 1, and in one baseline run it produced 265. This weakens the contact explanation for the remaining six-participant corrections, at least for this kind of contact. **Open:** moving and glancing contacts while circling.
 
+**Where the remaining six-participant corrections happen (Demonstrated, one run, cap 30).** A scratch logger recorded each authority's distance to its nearest other participant every 0.1 s. Clients are paired with their authorities by join order, an assumption since entity IDs differ between processes.
+
+- Across the six clients, a near-contact (nearest other closer than 0.9 m, in the same or preceding second) occurred in 22 of 51 seconds that held corrections (43 %), against 10 of 162 quiet seconds (6 %).
+- Moving contacts therefore account for a good part of the remainder; about half stays unattributed.
+- **Open:** the rest of the remainder. Candidates include jumps or landings near walls and timing at the credit borrow limit; no steps were clipped.
+
 **What this costs or leaves open:**
 
 - **Observers see the server move in input-sized chunks.** The authority now moves when an input arrives, so observer timing follows input delivery. Under impairment the west observer RMS was 0.139–0.161 m, against 0.098–0.190 m for the baseline. That is comparable, but it was not measured over many runs.

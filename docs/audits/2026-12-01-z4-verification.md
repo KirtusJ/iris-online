@@ -12,7 +12,8 @@ Repositories at review start: iris-fps `3affdc6`, iris-online `ba8f488` (both `m
 - **The Arena specimen holds under 17 adversarial probes** (no defects; sanitizers clean). Nine probes record integration obligations or open rules. Arena and the match-ending ultimate interact concretely (count bounds tied to wins required, unbounded draws, same-tick settlement); the options are laid out, none selected.
 - **The 281 ms and 295 ms opening frames remain unexplained.** The vsync explanation is excluded by the timeline; the failures are consistent with the tail of one distribution straddling the 250 ms gate, and in one session both clients stalled together. The driver now records when long frames occur.
 - **Six documentation findings from the earlier reviews are resolved; nine remain open**, including the TDM pages that predate Arena, the networking volume's self-contradiction, the absent continuity register, and the unretrievable lore source.
-- **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz with two players (about 33 server frames/s running up to four steps each), and loaded combat capacity (not measured). The server used at most 10 % of one core with two players.
+- **128 Hz is kept in three senses:** the configured 7.8125 ms step (enforced), measured throughput of 127.8–128.3 Hz from zero to six idle participants (about 33 server frames/s running up to five steps each), and loaded combat capacity (not measured). Server CPU stayed at 6–9 % of one core across that range.
+- **A first authoritative damage interaction works live** with placeholder values: the server resolved exactly the two expected hits from two accepted shots, applied each once, and all three processes agreed. The shape the ray hits is about 6 cm narrower than the prefab declares; that and every damage rule remain open.
 
 ## Evidence classes used throughout
 
@@ -209,11 +210,39 @@ The current eight-volume library (identical in both repositories) is a later edi
 | D8 | Exact-name overlaps: Steam *IRIS* (Snake Shadow Studio) and GALA's 2010 *Iris Online* service. | Brand Transition Advisory p.16 (not rechecked here). | Release question, outside design. |
 | D9 | *Findings and Worked Examples* has no recorded fingerprint and is not in either review's source register. | Hashes. | Add the current edition's digests to the next review's register. |
 
+## Authoritative damage interaction (specimen)
+
+Added after the report's first revision, as the next runtime evidence. **Placeholders, not decisions:** health 100, 25 per hit, clamped at 0; nothing happens at 0; no lag compensation (the server uses current authoritative positions); no client prediction of hits; every client receives every participant's health.
+
+**What the server does.** On each accepted heavy-line shot it traces the nearest surface along the ray, now including another participant's capsule, and skips the shooter's own capsule (the eye is inside it). A hit is applied once, in the step that accepted the shot, attributed to that shot's serial, and replicated (`Health`, `HitsTaken`, `HitsLanded`, `LastHitShot`).
+
+**Engine-free (Demonstrated).** `tools/court_shot.test` checks one hit per accepted shot, attribution, recovery, cover in front of the target, the shooter's own capsule, the clamp and unarmed presses; six mutations of those rules are each rejected. The `--damage-check` verifier's unit tests reject duplicated, unaccepted, misattributed and disagreeing hit records.
+
+**Live, Linux, server and two null-renderer clients (Demonstrated).** West aims at east's chest through ordinary look input and presses three times; east fires at the floor as a control. The server resolved exactly two hits, from west's two accepted shots (serials 1 and 2, 124 steps apart, matching the 0.95 s between the accepted presses; the press inside recovery produced no shot). East ended at 50; east's two floor shots landed nothing. Server, owner and observer recorded identical line endpoints and identical final health and counters.
+
+**Open observations.** The line stops 0.256 m from east's axis although the player prefab declares a 0.32 m capsule radius: the query hits a slightly smaller shape than the prefab states (the character controller's collision shape or contact offset). This matters for hitbox fairness and should be settled before lag compensation. Information policy for replicated health is open.
+
+### Server at intended populations (Demonstrated, idle participants)
+
+Dedicated server from the damage build; 0 to 6 clients joining one at a time (Arena 3v3 is six), each `-rhi=null` capped at 30 FPS and idle; 15 s per population; server CPU from `/proc`.
+
+| Participants | Completed steps/s | Server frames/s | Most steps in one frame | Longest server frame | Server CPU (share of one core; per step) |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 128.08 | 32.7 | 5 | 41.0 ms | 6.0 %; 469 µs |
+| 1 | 127.95 | 33.1 | 5 | 32.2 ms | 8.9 %; 693 µs |
+| 2 | 127.99 | 32.9 | 5 | 37.4 ms | 8.0 %; 625 µs |
+| 3 | 127.97 | 32.8 | 5 | 34.3 ms | 7.5 %; 583 µs |
+| 4 | 127.88 | 33.0 | 5 | 42.8 ms | 7.5 %; 583 µs |
+| 5 | 128.00 | 32.6 | 5 | 39.1 ms | 7.7 %; 599 µs |
+| 6 | 128.22 | 32.7 | 5 | 39.9 ms | 7.9 %; 620 µs |
+
+Throughput holds at 128 Hz through six participants, and server CPU is dominated by fixed overhead: the difference between 0 and 6 idle participants is inside the run-to-run noise (about ±1 % of a core), so per-participant cost is below this method's resolution. **Not established:** cost under movement and combat load (participants here sent no input); fair spawning beyond two (CourtSession has two spawn points, so participants three to six shared them); separate machines; and per-step latency — steps still run up to five at a time in server frames of up to about 43 ms, so a step completes up to about 40 ms after its nominal time even while throughput is exact.
+
 ## Recommended next evidence
 
 1. **Rerun the Windows motion audit on this branch** (coast and maneuver at 60/24 and 24/60 FPS) to calibrate the observer RMS, observer peak and sample-speed limits against rendered clients, and to collect the first `COURT_OPENING_WORST` timings.
-2. **A small authoritative damage interaction** in CourtSession: the server resolves the existing heavy line against the opposing capsule (today it queries static geometry only), records an attributed, idempotent hit event, and both clients observe the same outcome. Health, damage and what a hit does remain owner decisions; a specimen can use declared placeholders. Its verifier should include the negative controls this report applies to movement (duplicated, reordered and stale events; a predicted hit the server rejects).
-3. **Measurements at intended populations and workloads**: server CPU per step and worst-frame time at 2, 4 and 6 participants (Arena 3v3), then with the damage interaction active, distinguishing completed-step throughput from per-step latency and from catch-up batching.
+2. **Settle the hit shape and the damage rules** the specimen leaves as placeholders (capsule radius as queried, health, damage, what a hit means, who may see health), then add lag compensation with the historical-query checks the networking volume lists.
+3. **Measure under load**: six participants moving and firing continuously, on separate machines where possible, recording per-step latency (batching) alongside throughput and CPU; and spawn points for more than two participants.
 4. **Documentation**: a dated note on the TDM pages, dated feasibility pages in the networking volume, the continuity register, and a retrievable copy of the lore source.
 
 ## Reproducing this report

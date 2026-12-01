@@ -13,8 +13,20 @@ import tempfile
 import time
 
 
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""
+
+
 def stop(process):
     if process.poll() is not None:
+        return
+    if not WINDOWS:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=10)
         return
     user = ctypes.windll.user32
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -358,6 +370,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--port", type=int, default=33450)
+    parser.add_argument("--project", type=Path, help="run launchers from a development build: the project root (Linux)")
+    parser.add_argument("--engine", type=Path, help="SDK directory for --project")
+    parser.add_argument("--client-rhi", default="vulkan", help="client renderer; null runs gameplay without rendering")
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
@@ -386,13 +401,16 @@ def main():
     package = args.package.resolve()
     metadata = package / "project.json"
     staged_start = metadata.is_file() and json.loads(metadata.read_text()).get("iris_local_render_ready", False)
-    prefix = "IrisOnline" if (package / "IrisOnline.GameLauncher.exe").exists() else "O3DE"
+    if bool(args.project) != bool(args.engine):
+        parser.error("--project and --engine are used together")
+    prefix = "IrisOnline" if (package / f"IrisOnline.GameLauncher{EXE}").exists() else "O3DE"
     for kind in ("Server", "Game"):
-        if not (package / f"{prefix}.{kind}Launcher.exe").exists():
+        if not (package / f"{prefix}.{kind}Launcher{EXE}").exists():
             parser.error(f"missing {kind} launcher under {package}")
     # CrySystem writes game-thread diagnostics synchronously. Keep the live
     # user directories on a fixed disk even when archiving a run to USB.
-    fixed = lambda path: ctypes.windll.kernel32.GetDriveTypeW(str(path.anchor)) == 3
+    # Drive classification is a Windows check; elsewhere the caller chooses --logs.
+    fixed = (lambda path: ctypes.windll.kernel32.GetDriveTypeW(str(path.anchor)) == 3) if WINDOWS else (lambda path: True)
     scratch = Path(tempfile.gettempdir()).resolve()
     archive = args.logs.resolve() if args.logs else None
     if archive:
@@ -422,14 +440,14 @@ def main():
             else:
                 pace.write_text("; Use normal client pacing.\n")
         cfg.write_text(commands + "\n")
-        cmd = [package / f"{prefix}.{kind}Launcher.exe", "--project-user-path=" + str(folder),
+        cmd = [package / f"{prefix}.{kind}Launcher{EXE}", "--project-user-path=" + str(folder),
                "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
         if args.client_fps:
             # The server synchronizes this value at join. Set it before either
             # client renders so applying the FPS cap never rebuilds its swapchain.
             cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/vsync_interval=0")
         if kind == "Game":
-            cmd.append("-rhi=vulkan")
+            cmd.append(f"-rhi={args.client_rhi}")
             if staged_start and name in ("one", "two"):
                 cmd.append("--regset=/Iris/Court/WaitForLocalStart=true")
             else:
@@ -440,6 +458,8 @@ def main():
             if args.clock_check or args.motion_check or args.rejoin_check:
                 cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/iris_traceClock=true")
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
+        if args.project:
+            cmd[1:1] = [f"--project-path={args.project.resolve()}", f"--engine-path={args.engine.resolve()}"]
         with (folder / "stdout.log").open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=package, stdout=out, stderr=subprocess.STDOUT)
         processes[name] = proc

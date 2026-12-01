@@ -142,6 +142,21 @@ def near_teleport(track):
             for t, x, y, z in track]
 
 
+def warp(track, clock):
+    """Replay the path after onset on a remapped clock: position(onset + clock(s))."""
+    _, x0, y0, _ = track[0]
+    onset = next(t for t, x, y, _ in track if math.hypot(x-x0, y-y0) > 0.01)
+    def at(t):
+        if t > track[-1][0]:
+            return track[-1][1:]
+        for a, b in zip(track, track[1:]):
+            if a[0] <= t <= b[0]:
+                w = (t-a[0])/(b[0]-a[0])
+                return tuple(a[i]+w*(b[i]-a[i]) for i in (1, 2, 3))
+        return track[0][1:]
+    return [(t, *at(onset + clock(t-onset))) if t >= onset else (t, x, y, z) for t, x, y, z in track]
+
+
 def faster(track, factor=3.0):
     """Replay the same path after onset at a multiple of its speed."""
     _, x0, y0, _ = track[0]
@@ -178,6 +193,29 @@ class CombinedObservationTests(unittest.TestCase):
         # Previously accepted: the observer RMS was printed (3.7 m) but never bounded.
         with self.assertRaisesRegex(ValueError, "observed path exceeded"):
             self.check(mutate=replace_track(("two", "proxy", "west"), lambda t: faster(t, 2.0)))
+
+    def test_observer_timing_mutation_rejected_like_owner(self):
+        # The same mutation was rejected for the owner and accepted for the
+        # observer before the observer budget existed.
+        pause = lambda t: warp(t, lambda s: s if s < 0.05 else 0.05 if s < 0.55 else s - 0.5)
+        for target in (("one", "owner", "west"), ("two", "proxy", "west")):
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "path exceeded"):
+                self.check(mutate=replace_track(target, pause))
+
+    def test_brief_observer_freeze_rejected_by_peak(self):
+        # A 0.15 s freeze with a smooth catch-up stays under the RMS budget and
+        # the speed limit; only the peak bound sees it.
+        freeze = lambda s: s if s < 0.5 else 0.5 if s < 0.65 else 0.5 + (s-0.65)*1.25 if s < 1.25 else s
+        with self.assertRaisesRegex(ValueError, "peak 1.3"):
+            self.check(mutate=replace_track(("two", "proxy", "west"), lambda t: warp(t, freeze)))
+
+    def test_interpolation_like_observer_accepted(self):
+        # Constant delivery delay and modest playback drift are not path errors.
+        for change in (lambda t: [(a + 0.15, *rest) for a, *rest in t],
+                       lambda t: warp(t, lambda s: s * 0.95),
+                       lambda t: warp(t, lambda s: s * 1.05)):
+            with self.subTest(change=change):
+                self.check(mutate=replace_track(("two", "proxy", "west"), change))
 
     def test_copied_observation_is_a_documented_limit(self):
         # The checker validates what each log reports, not where it came from.

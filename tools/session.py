@@ -80,9 +80,18 @@ def check_jump(track, name):
 # small corrections, and rejects a track that jumps across the court between
 # two observations while still containing one "intermediate" sample.
 MAX_SAMPLE_SPEED = 24.0
-# The owner path already has this budget. The observer uses the same value
-# until real two-client logs calibrate a separate one.
+# Observer path agreement, after each track is aligned at its own onset (which
+# removes constant delivery latency; latency needs its own qualification and is
+# not measurable here, since each process logs its own clock). The remaining
+# error should come from snapshot interpolation: corner rounding of about
+# |dv|*T/4 (7 cm for the jump impulse at 50 ms) and playback-rate drift after
+# onset. Synthetic interpolation cases (+-5% drift, latency, 2 cm jitter) stay
+# within 0.30 m RMS and 0.58 m peak; invalid paths reach 1.9 m RMS and 3.3 m
+# peak. RMS bounds sustained disagreement; the peak bound, 0.1 s of travel at
+# the 12 m/s cap, catches a brief freeze that RMS averages away. Reasoned from
+# the movement law, not yet calibrated on recorded two-client logs.
 OBSERVER_PATH_RMS = 0.65
+OBSERVER_PATH_PEAK = 1.2
 
 
 def check_track(track, x0, label, floor_landing):
@@ -228,8 +237,9 @@ def check_motion(logs, maneuvers=False, client_fps=None):
                            for i in range(31)]
         proxy_rms = math.sqrt(sum(d*d for d in proxy_distances)/len(proxy_distances))
         print(f"{lane} observer/authority path: RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m")
-        if proxy_rms > OBSERVER_PATH_RMS:
-            raise ValueError(f"{lane} observed path exceeded the grey-room budget")
+        if proxy_rms > OBSERVER_PATH_RMS or max(proxy_distances) > OBSERVER_PATH_PEAK:
+            raise ValueError(f"{lane} observed path exceeded the grey-room budget "
+                             f"(RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m)")
         step_rows = re.findall(rf"COURT_PLAYER_STEP {lane} (\d+) ([.\d]+) (\d+)", logs["server"])
         if len(step_rows) < 5 or any(abs(float(dt)-1/128) > 1e-7 for _,dt,_ in step_rows):
             raise ValueError(f"missing fixed-step character updates for {lane}")

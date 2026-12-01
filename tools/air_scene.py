@@ -9,7 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, damage=False):
+def prepare(destination, session=False, maneuvers=False, damage=False, input_steps=False):
+    if input_steps and not (session or maneuvers or damage):
+        raise ValueError("--input-steps applies to the session trials")
     destination = destination.resolve()
     if destination.exists():
         raise ValueError(f"choose a new directory for the test project: {destination}")
@@ -32,6 +34,9 @@ def prepare(destination, session=False, maneuvers=False, damage=False):
             driver = "Participant.testManeuvers = true\n" + driver
         if damage:
             driver = "Participant.testDamage = true\n" + driver
+        if input_steps:
+            # Experimental: the authority applies each input's own steps (see the overlay's header).
+            driver += "\n" + (ROOT / "tools/experimental_input_steps.lua").read_text()
         script.write_text(content.removesuffix("return Participant") + driver + "\nreturn Participant\n")
         return
     script = destination / "Scripts/walk.lua"
@@ -105,9 +110,11 @@ if __name__ == "__main__":
     prep.add_argument("--session", action="store_true")
     prep.add_argument("--maneuvers", action="store_true", help="prepare the two-player brake and steer trial")
     prep.add_argument("--damage", action="store_true", help="prepare the authoritative hit trial (placeholder damage)")
+    prep.add_argument("--input-steps", action="store_true",
+                      help="experimental: the authority applies each input's own steps under a 128 Hz step credit")
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.damage)
+        prepare(args.destination, args.session, args.maneuvers, args.damage, args.input_steps)
     else:
         check(args.log)

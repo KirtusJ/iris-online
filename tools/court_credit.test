@@ -1,0 +1,89 @@
+-- Engine-free test of tools/experimental_input_steps.lua (the experimental step credit).
+-- Run: lua5.4 tools/court_credit.test
+-- The overlay is loaded against stubs: ApplyStep counts calls, the tick and input handlers of the
+-- base participant only record that they ran. Checks:
+--   1. the 128 Hz tick never moves the authority;
+--   2. an honest client (alternating 4/5-step inputs) is never clipped, with inputs processed
+--      before or after the same frame's ticks, in batches of up to 5 ticks;
+--   3. a client claiming 2 extra steps per input gains at most the cap plus the borrow over any
+--      run, so its applied steps track the clock, not its claims;
+--   4. a client that banks credit (silent for a second) can spend at most cap + borrow at once.
+local applied, tickCalls = 0, 0
+Participant = {}
+function Participant:ApplyStep() applied = applied + 1 end
+function Participant:OnCourtStep() tickCalls = tickCalls + 1; self:ApplyStep(self.held, 1/128) end
+function Participant:ProcessInput(command) self.held = { forward = 0 } end
+NetBindComponent = { IsNetEntityRoleAuthority = function() return true end }
+TransformBus = { Event = { GetWorldTranslation = function() error("no measurement expected") end } }
+Debug = { Log = function() end }
+
+local overlayPath = (arg and arg[0] or "tools/court_credit.test"):gsub("court_credit%.test$", "experimental_input_steps.lua")
+local overlay = assert(loadfile(overlayPath))
+overlay()
+local CAP, BORROW = 32, 8
+
+local function command(steps) return { GetPredictionSteps = function() return steps end } end
+local function fresh() local p = setmetatable({ lane = "east" }, { __index = Participant }); applied = 0; return p end
+
+-- 1. ticks alone never move the authority.
+local p = fresh()
+for i = 1, 300 do p:OnCourtStep(i, 1/128) end
+assert(applied == 0 and tickCalls == 300, "the tick moved the authority")
+
+-- 2. honest clients. Time in microseconds. The client sends an input every 33 ms carrying the
+-- floor-accumulated number of 1/128 s steps since its last input (4 or 5). Inputs arrive after a
+-- latency (fixed, or alternating +-15 ms jitter). The server runs frames of frameUs; each frame
+-- runs every tick whose time has passed, and processes inputs that have arrived, either before
+-- or after the frame's ticks.
+for _, inputsFirst in ipairs({ true, false }) do
+    for _, frameUs in ipairs({ 7812, 30000, 33333, 45000 }) do
+        for _, jitter in ipairs({ 0, 15000 }) do
+            p = fresh()
+            local queue, sent, phase, wanted, tick = {}, 0, 0, 0, 0
+            for frame = 1, 4000 do
+                local now = frame * frameUs
+                while sent * 33000 <= now do
+                    phase = phase + 33000 * 128
+                    local steps = phase // 1000000
+                    phase = phase % 1000000
+                    local arrive = sent * 33000 + 40000 + ((sent % 2 == 0) and jitter or -jitter)
+                    queue[#queue + 1] = { arrive = math.max(arrive, queue[#queue] and queue[#queue].arrive or 0), steps = steps }
+                    sent = sent + 1
+                end
+                local function runTicks()
+                    while (tick + 1) * 1000000 // 128 <= now do tick = tick + 1; p:OnCourtStep(tick, 1/128) end
+                end
+                if not inputsFirst then runTicks() end
+                while queue[1] and queue[1].arrive <= now do
+                    wanted = wanted + queue[1].steps
+                    p:ProcessInput(command(table.remove(queue, 1).steps))
+                end
+                if inputsFirst then runTicks() end
+            end
+            local label = string.format("inputsFirst=%s frame=%dus jitter=%dus", tostring(inputsFirst), frameUs, jitter)
+            assert((p.z4Clipped or 0) == 0, "honest client clipped: " .. label)
+            assert(applied == wanted, "honest steps lost: " .. label)
+        end
+    end
+end
+
+-- 3. a client claiming 2 extra steps per input stays on the clock.
+p = fresh()
+local tick, claimed, phase = 0, 0, 0
+for _ = 1, 4000 do
+    phase = phase + 33000 * 128
+    local steps = phase // 1000000; phase = phase % 1000000
+    for _ = 1, steps do tick = tick + 1; p:OnCourtStep(tick, 1/128) end
+    claimed = claimed + steps + 2
+    p:ProcessInput(command(steps + 2))
+    assert(applied <= tick + CAP + BORROW, "cheating client outran the clock")
+end
+assert(claimed - applied > 7000, "the extra claims were not refused")
+
+-- 4. banking: a client silent for a second then claiming 60 steps gets at most cap + borrow.
+p = fresh()
+for i = 1, 128 do p:OnCourtStep(i, 1/128) end
+p:ProcessInput(command(60))
+assert(applied == CAP + BORROW, "banked credit exceeded cap + borrow: " .. applied)
+
+print("CourtSession experimental step credit: tick-free authority, honest batches, cheating bound and banking bound checks passed")

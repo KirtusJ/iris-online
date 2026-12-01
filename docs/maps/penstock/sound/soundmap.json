@@ -1,0 +1,104 @@
+{
+ "about": "PENSTOCK sound map (Z4 design). Positions in map metres (x, y, z). Emitters are design intent for an O3DE audio pass.",
+ "beds": [
+  {
+   "sound": "hall_hum",
+   "where": "Turbine Hall",
+   "sources": [
+    [
+     -13,
+     1,
+     3
+    ],
+    [
+     0,
+     1,
+     3
+    ],
+    [
+     13,
+     1,
+     3
+    ]
+   ],
+   "radius": 30,
+   "note": "thins as you climb: -6 dB at +12"
+  },
+  {
+   "sound": "crown_wind",
+   "where": "Crown and Spiral top",
+   "source": [
+    46,
+    -20,
+    17
+   ],
+   "radius": 15,
+   "min_z": 13,
+   "note": "the only sound on the Crown"
+  },
+  {
+   "sound": "plunge_roar",
+   "where": "Plunge shaft",
+   "line": [
+    [
+     55.35,
+     -20,
+     -8
+    ],
+    [
+     55.35,
+     -20,
+     16
+    ]
+   ],
+   "radius": 9
+  },
+  {
+   "sound": "well_room",
+   "where": "Well, Valve Pit, Tailrace (last 20 m)",
+   "volume": [
+    34,
+    62,
+    -34,
+    -9.5,
+    -8,
+    -1.4
+   ],
+   "note": "cavern reverb; drips"
+  }
+ ],
+ "events": [
+  {
+   "sound": "splash",
+   "trigger": "a player lands in the Valve Pit pool from a fall of more than 4 m",
+   "audible": "throughout the Well, the Valve Pit and the Tailrace's last 20 m (a rule, not attenuation)",
+   "rule": "PENSTOCK_Decisions.md"
+  },
+  {
+   "sound": "metal_step",
+   "trigger": "footsteps on metal surfaces",
+   "surfaces": [
+    "Hall.Gantry",
+    "Jib",
+    "Catwalk",
+    "ValveWalk",
+    "PenstockBridge",
+    "Hall.Gallery*"
+   ],
+   "note": "a running player on the Jib is audible from the Crown"
+  }
+ ],
+ "journey": {
+  "sound": "plunge_journey",
+  "route_model_s": 6.18,
+  "fall_s": 1.92,
+  "timeline": {
+   "walk": [
+    4.0,
+    6.86
+   ],
+   "vault": 6.86,
+   "land": 9.03
+  }
+ }
+}

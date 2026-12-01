@@ -1,0 +1,89 @@
+-- Engine-free check of the authoritative heavy-line hit in Scripts/participant.lua
+-- (Participant:OnCourtStep). A scripted list of ray hits stands in for the PhysX
+-- scene query, so this checks the server's rules, not collision geometry.
+-- Health and damage are placeholders (100 and 25). Run from the project root.
+local V = {}; V.__index = V
+V.__add = function(a,b) return Vector3(a.x+b.x,a.y+b.y,a.z+b.z) end
+V.__sub = function(a,b) return Vector3(a.x-b.x,a.y-b.y,a.z-b.z) end
+V.__mul = function(a,k) return Vector3(a.x*k,a.y*k,a.z*k) end
+V.__div = function(a,k) return Vector3(a.x/k,a.y/k,a.z/k) end
+function V:GetLength() return math.sqrt(self.x*self.x+self.y*self.y+self.z*self.z) end
+function Vector3(x,y,z) return setmetatable({x=x,y=y,z=z}, V) end
+
+local SHOOTER, TARGET, WALL = 11, 22, 99
+local state = {}
+local function reset()
+  state = {}
+  for _, id in ipairs({SHOOTER, TARGET}) do
+    state[id] = {Velocity=Vector3(0,0,0), Heading=0, Steering=false, LastSteer=0, LastJump=0,
+                 RailRack=0, LineSerial=0, LineStart=Vector3(0,0,0), LineEnd=Vector3(0,0,0),
+                 Health=100.0, HitsTaken=0, HitsLanded=0, LastHitShot=0}
+  end
+end
+CourtInputComponentBase = setmetatable({}, {__index=function(_, k)
+  local field = k:sub(4)
+  if k:sub(1,3) == "Get" then return function(id) return state[id][field] end end
+  return function(id, v) state[id][field] = v end end})
+local pos = {[SHOOTER]=Vector3(-2,-8,0), [TARGET]=Vector3(2,-8,0)}
+TransformBus = {Event={GetWorldTranslation=function(id) return pos[id] end}}
+CharacterGameplayRequestBus = {Event={IsOnGround=function() return true end}}
+NetworkCharacterRequestBus = {Event={TryMoveWithVelocity=function() end}}
+NetBindComponent = {IsNetEntityRoleAuthority=function(id) return id == SHOOTER or id == TARGET end}
+local logs = {}
+Debug = {Log=function(s) table.insert(logs, s) end}
+local scripted = {}   -- hits the next query reports: {entity, distance}
+function RayCastRequest() return {} end
+DefaultPhysicsSceneName = "Default"
+function GetPhysicsSystem()
+  return {GetSceneHandle=function() return 1 end, GetScene=function() return {
+    QueryScene=function(_, ray)
+      local arr = {}
+      for _, h in ipairs(scripted) do
+        arr[#arr+1] = {EntityId=h[1], Distance=h[2], Position=ray.Start + ray.Direction*h[2]}
+      end
+      return {HitArray=arr}
+    end} end}
+end
+function CourtLineEnd(eye, aim) return eye + aim*45 end
+
+local P = load(io.open("Scripts/participant.lua"):read("a"))()
+local shooter = setmetatable({entityId=SHOOTER, lastCollect=0, lastFire=0, nextLineTick=0,
+  racks={InReach=function() return 1 end, SetClaim=function() end}}, {__index=P})
+local function command(fire) return {forward=0,right=0,yaw=-math.pi/2,steerYaw=0,steer=0,jump=0,brake=false,
+  collect=1, fire=fire, fireYaw=-math.pi/2, firePitch=-0.17} end
+local function check(c, msg) if not c then error(msg, 2) end end
+local tick = 0
+local function step(fire) tick = tick + 1; shooter.held = command(fire); P.OnCourtStep(shooter, tick, 1/128) end
+local function hits() return #logs end
+
+reset()
+-- The shooter's own capsule reports a hit at distance 0; the target is at 3.7 m.
+scripted = {{SHOOTER, 0}, {TARGET, 3.7}, {WALL, 30}}
+shooter.lastCollect = 0; step(0)                       -- collect: armed, fire sequence 0 consumed
+check(state[SHOOTER].RailRack == 1, "collect did not arm the shooter")
+step(1)
+check(hits() == 1 and state[TARGET].Health == 75 and state[TARGET].HitsTaken == 1, "first accepted shot must hit once")
+check(state[SHOOTER].HitsLanded == 1 and state[SHOOTER].LastHitShot == state[SHOOTER].LineSerial, "hit attributed to its shot")
+check(math.abs(state[SHOOTER].LineEnd.x - (-2 + 3.7*math.cos(0.17))) < 1e-9, "line ends at the target, not the shooter")
+for _ = 1, 10 do step(1) end
+check(hits() == 1, "a repeated fire sequence must not hit again")
+step(2)
+check(hits() == 1 and state[SHOOTER].LineSerial == 1, "a press inside recovery must be rejected")
+for _ = 1, 64 do step(2) end
+step(3)
+check(hits() == 2 and state[TARGET].Health == 50, "second accepted shot hits once")
+-- Cover in front of the target blocks the hit and ends the line at the wall.
+scripted = {{SHOOTER, 0}, {WALL, 1.5}, {TARGET, 3.7}}
+for _ = 1, 64 do step(3) end
+step(4)
+check(hits() == 2 and state[TARGET].Health == 50 and state[SHOOTER].LineSerial == 3, "cover must block the hit")
+-- Health stops at zero (a placeholder: nothing else happens at zero).
+scripted = {{TARGET, 3.7}}
+for f = 5, 8 do for _ = 1, 64 do step(f-1) end; step(f) end
+check(state[TARGET].Health == 0 and state[TARGET].HitsTaken == 6, "health clamps at zero")
+-- An unarmed participant cannot hit.
+reset(); logs = {}; shooter.lastFire, shooter.nextLineTick, shooter.lastCollect = 0, 0, 1
+scripted = {{TARGET, 3.7}}
+step(1)
+check(hits() == 0 and state[TARGET].Health == 100, "an unarmed press must not hit")
+print("CourtSession heavy-line hit: once per accepted shot, attributed, recovery, cover, own capsule, clamp and unarmed checks passed")

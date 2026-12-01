@@ -6,6 +6,8 @@
 #include <AzCore/RTTI/BehaviorContext.h>
 #include <AzFramework/Physics/PhysicsScene.h>
 #include <Multiplayer/IMultiplayer.h>
+#include <AzCore/std/containers/array.h>
+#include <AzCore/std/sort.h>
 #include <chrono>
 
 namespace IrisSession
@@ -112,6 +114,14 @@ namespace IrisSession
                 if (dt != Step || m_badStep) { return; }
                 ++m_completed;
                 ++m_batch;
+                if (iris_traceClock)
+                {
+                    // Completion time minus the step's ideal time (k x 7.8125 ms) from the
+                    // epoch. Steps cannot run early, so the session's minimum is the zero
+                    // point; the spread above it is how late batching makes a step.
+                    const auto nowUs = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - m_epoch).count();
+                    m_lag[(m_completed - 1) % 128] = nowUs - static_cast<long long>(m_completed) * 1'000'000 / 128;
+                }
                 m_peakBatch = AZStd::max(m_peakBatch, m_batch);
                 if (m_completed % 128 == 0)
                 {
@@ -123,6 +133,10 @@ namespace IrisSession
                             static_cast<unsigned long long>(m_completed), static_cast<long long>(wallUs),
                             static_cast<unsigned long long>(m_frames), static_cast<unsigned>(hostFrame),
                             CourtStepBus::GetTotalNumOfEventHandlers(), m_peakBatch, m_peakFrameUs);
+                        AZStd::array<long long, 128> sorted = m_lag;
+                        AZStd::sort(sorted.begin(), sorted.end());
+                        AZ_Printf("IrisSession", "COURT_STEPLAG tick=%llu min_us=%lld p50_us=%lld p95_us=%lld max_us=%lld\n",
+                            static_cast<unsigned long long>(m_completed), sorted[0], sorted[64], sorted[121], sorted[127]);
                     }
                     m_peakBatch = 0;
                     m_peakFrameUs = 0;
@@ -136,5 +150,6 @@ namespace IrisSession
         unsigned m_batch = 0, m_peakBatch = 0;
         int m_peakFrameUs = 0;
         bool m_badStep = false;
+        AZStd::array<long long, 128> m_lag{};
     };
 }

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "$type": "{5B03C8E6-8CEE-4DA0-A7FA-CD88689DD45B} MeshGroup",
+      "name": "penstock_collision",
+      "id": "{6E3B2A51-5C2D-4E6B-9A1F-2D7C3B9E4F10}",
+      "NodeSelectionList": { "selectedNodes": ["penstock_collision"], "unselectedNodes": [] },
+      "export method": 0,
+      "TriangleMeshAssetParams": { "MergeMeshes": true, "WeldVertices": true, "MeshWeldTolerance": 0.001 }
+    }
+  ]
+}

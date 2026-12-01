@@ -44,3 +44,6 @@ jobs:
           lua5.4 tools/controller.test
           lua5.4 tools/court_body.test
           lua5.4 tools/court_racks.test
+          lua5.4 tools/court_step.test
+          lua5.4 tools/court_shot.test
+          lua5.4 tools/court_credit.test

@@ -1,0 +1,339 @@
+{
+ "model": {
+  "rounds_per_cell": 120,
+  "ttk_scale": 1.0,
+  "reaction_s": 0.15,
+  "lattice": 926
+ },
+ "plans": [
+  "B_tailrace",
+  "B_split",
+  "A_jib",
+  "A_spiral",
+  "A_split",
+  "mid_then_weak",
+  "fake_B_hit_A"
+ ],
+ "defenses": [
+  "2B_1A",
+  "1B_2A",
+  "3B",
+  "1B_1A_1control"
+ ],
+ "matrix_atk_win": [
+  [
+   0.6,
+   0.55,
+   0.425,
+   0.625
+  ],
+  [
+   0.467,
+   0.483,
+   0.358,
+   0.5
+  ],
+  [
+   0.617,
+   0.608,
+   0.625,
+   0.658
+  ],
+  [
+   0.675,
+   0.6,
+   0.608,
+   0.583
+  ],
+  [
+   0.567,
+   0.508,
+   0.658,
+   0.558
+  ],
+  [
+   0.45,
+   0.55,
+   0.517,
+   0.542
+  ],
+  [
+   0.292,
+   0.35,
+   0.275,
+   0.283
+  ]
+ ],
+ "equilibrium": {
+  "value_atk_win": 0.608,
+  "attack_mix": {
+   "B_tailrace": 0.0,
+   "B_split": 0.0,
+   "A_jib": 1.0,
+   "A_spiral": 0.0,
+   "A_split": 0.0,
+   "mid_then_weak": 0.0,
+   "fake_B_hit_A": 0.0
+  },
+  "defense_mix": {
+   "2B_1A": 0.0,
+   "1B_2A": 1.0,
+   "3B": 0.0,
+   "1B_1A_1control": 0.0
+  }
+ },
+ "cells": {
+  "B_tailrace|2B_1A": {
+   "atk_win": 0.6,
+   "mean_round_s": 24.0,
+   "planted": 0.783,
+   "plant_A": 0,
+   "plant_B": 94,
+   "defused": 32,
+   "timeouts": 0
+  },
+  "B_tailrace|1B_2A": {
+   "atk_win": 0.55,
+   "mean_round_s": 26.6,
+   "planted": 0.908,
+   "plant_A": 0,
+   "plant_B": 109,
+   "defused": 45,
+   "timeouts": 0
+  },
+  "B_tailrace|3B": {
+   "atk_win": 0.425,
+   "mean_round_s": 20.9,
+   "planted": 0.4,
+   "plant_A": 0,
+   "plant_B": 48,
+   "defused": 30,
+   "timeouts": 0
+  },
+  "B_tailrace|1B_1A_1control": {
+   "atk_win": 0.625,
+   "mean_round_s": 26.1,
+   "planted": 0.908,
+   "plant_A": 0,
+   "plant_B": 109,
+   "defused": 40,
+   "timeouts": 0
+  },
+  "B_split|2B_1A": {
+   "atk_win": 0.467,
+   "mean_round_s": 24.6,
+   "planted": 0.65,
+   "plant_A": 0,
+   "plant_B": 78,
+   "defused": 26,
+   "timeouts": 0
+  },
+  "B_split|1B_2A": {
+   "atk_win": 0.483,
+   "mean_round_s": 27.8,
+   "planted": 0.9,
+   "plant_A": 0,
+   "plant_B": 108,
+   "defused": 50,
+   "timeouts": 0
+  },
+  "B_split|3B": {
+   "atk_win": 0.358,
+   "mean_round_s": 22.4,
+   "planted": 0.392,
+   "plant_A": 0,
+   "plant_B": 47,
+   "defused": 23,
+   "timeouts": 0
+  },
+  "B_split|1B_1A_1control": {
+   "atk_win": 0.5,
+   "mean_round_s": 26.4,
+   "planted": 0.833,
+   "plant_A": 0,
+   "plant_B": 100,
+   "defused": 41,
+   "timeouts": 0
+  },
+  "A_jib|2B_1A": {
+   "atk_win": 0.617,
+   "mean_round_s": 39.6,
+   "planted": 0.892,
+   "plant_A": 107,
+   "plant_B": 0,
+   "defused": 34,
+   "timeouts": 0
+  },
+  "A_jib|1B_2A": {
+   "atk_win": 0.608,
+   "mean_round_s": 32.7,
+   "planted": 0.675,
+   "plant_A": 81,
+   "plant_B": 0,
+   "defused": 13,
+   "timeouts": 0
+  },
+  "A_jib|3B": {
+   "atk_win": 0.625,
+   "mean_round_s": 48.3,
+   "planted": 1.0,
+   "plant_A": 120,
+   "plant_B": 0,
+   "defused": 45,
+   "timeouts": 0
+  },
+  "A_jib|1B_1A_1control": {
+   "atk_win": 0.658,
+   "mean_round_s": 38.8,
+   "planted": 0.942,
+   "plant_A": 113,
+   "plant_B": 0,
+   "defused": 34,
+   "timeouts": 0
+  },
+  "A_spiral|2B_1A": {
+   "atk_win": 0.675,
+   "mean_round_s": 45.8,
+   "planted": 0.925,
+   "plant_A": 111,
+   "plant_B": 0,
+   "defused": 32,
+   "timeouts": 0
+  },
+  "A_spiral|1B_2A": {
+   "atk_win": 0.6,
+   "mean_round_s": 41.4,
+   "planted": 0.775,
+   "plant_A": 93,
+   "plant_B": 0,
+   "defused": 21,
+   "timeouts": 0
+  },
+  "A_spiral|3B": {
+   "atk_win": 0.608,
+   "mean_round_s": 53.4,
+   "planted": 1.0,
+   "plant_A": 120,
+   "plant_B": 0,
+   "defused": 47,
+   "timeouts": 0
+  },
+  "A_spiral|1B_1A_1control": {
+   "atk_win": 0.583,
+   "mean_round_s": 44.5,
+   "planted": 0.908,
+   "plant_A": 109,
+   "plant_B": 0,
+   "defused": 39,
+   "timeouts": 0
+  },
+  "A_split|2B_1A": {
+   "atk_win": 0.567,
+   "mean_round_s": 40.1,
+   "planted": 0.858,
+   "plant_A": 103,
+   "plant_B": 0,
+   "defused": 35,
+   "timeouts": 0
+  },
+  "A_split|1B_2A": {
+   "atk_win": 0.508,
+   "mean_round_s": 35.2,
+   "planted": 0.583,
+   "plant_A": 70,
+   "plant_B": 0,
+   "defused": 15,
+   "timeouts": 0
+  },
+  "A_split|3B": {
+   "atk_win": 0.658,
+   "mean_round_s": 47.8,
+   "planted": 1.0,
+   "plant_A": 120,
+   "plant_B": 0,
+   "defused": 41,
+   "timeouts": 0
+  },
+  "A_split|1B_1A_1control": {
+   "atk_win": 0.558,
+   "mean_round_s": 38.4,
+   "planted": 0.817,
+   "plant_A": 98,
+   "plant_B": 0,
+   "defused": 31,
+   "timeouts": 0
+  },
+  "mid_then_weak|2B_1A": {
+   "atk_win": 0.45,
+   "mean_round_s": 56.3,
+   "planted": 0.833,
+   "plant_A": 67,
+   "plant_B": 33,
+   "defused": 46,
+   "timeouts": 0
+  },
+  "mid_then_weak|1B_2A": {
+   "atk_win": 0.55,
+   "mean_round_s": 50.9,
+   "planted": 0.717,
+   "plant_A": 43,
+   "plant_B": 43,
+   "defused": 21,
+   "timeouts": 0
+  },
+  "mid_then_weak|3B": {
+   "atk_win": 0.517,
+   "mean_round_s": 58.6,
+   "planted": 0.742,
+   "plant_A": 72,
+   "plant_B": 17,
+   "defused": 37,
+   "timeouts": 0
+  },
+  "mid_then_weak|1B_1A_1control": {
+   "atk_win": 0.542,
+   "mean_round_s": 54.2,
+   "planted": 0.842,
+   "plant_A": 60,
+   "plant_B": 41,
+   "defused": 38,
+   "timeouts": 0
+  },
+  "fake_B_hit_A|2B_1A": {
+   "atk_win": 0.292,
+   "mean_round_s": 35.4,
+   "planted": 0.4,
+   "plant_A": 0,
+   "plant_B": 48,
+   "defused": 31,
+   "timeouts": 0
+  },
+  "fake_B_hit_A|1B_2A": {
+   "atk_win": 0.35,
+   "mean_round_s": 38.4,
+   "planted": 0.725,
+   "plant_A": 1,
+   "plant_B": 86,
+   "defused": 56,
+   "timeouts": 0
+  },
+  "fake_B_hit_A|3B": {
+   "atk_win": 0.275,
+   "mean_round_s": 35.4,
+   "planted": 0.275,
+   "plant_A": 0,
+   "plant_B": 33,
+   "defused": 26,
+   "timeouts": 0
+  },
+  "fake_B_hit_A|1B_1A_1control": {
+   "atk_win": 0.283,
+   "mean_round_s": 38.8,
+   "planted": 0.733,
+   "plant_A": 0,
+   "plant_B": 88,
+   "defused": 61,
+   "timeouts": 0
+  }
+ }
+}

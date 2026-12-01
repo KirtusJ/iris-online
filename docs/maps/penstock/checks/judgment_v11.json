@@ -1,0 +1,232 @@
+{
+ "criteria": [
+  {
+   "id": "M1",
+   "claim": "Ordinary routes need baseline movement only",
+   "measured": "every site reached with walk/jump(\u22641.15 m)/fall edges only; traps 0",
+   "target": "all routes; no traps",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "collision geometry; graph of 0.5 m samples",
+   "note": ""
+  },
+  {
+   "id": "M2",
+   "claim": "Optional skill route needs a running jump",
+   "measured": "not built",
+   "target": "fails at 7.5 m/s, succeeds \u226510.5 m/s",
+   "disposition": "UNRESOLVED",
+   "scope": "",
+   "note": "No fair, meaningful placement found in v1 (G4 amendment); the route does not exist."
+  },
+  {
+   "id": "M3",
+   "claim": "Every fall lands on walkable surface; no lethal volumes",
+   "measured": "void edges 0; lethal volumes 0",
+   "target": "0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "reachable samples",
+   "note": ""
+  },
+  {
+   "id": "M4",
+   "claim": "Headroom \u2265 2.2 m; slopes \u2264 25\u00b0",
+   "measured": "headroom <2.2 m: 0; max slope 21.8\u00b0",
+   "target": "0; \u2264 25\u00b0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "walkable samples",
+   "note": ""
+  },
+  {
+   "id": "T1",
+   "claim": "Attack \u2192 Well 10\u201314 s; \u2192 Crown 14\u201319 s; Crown \u2265 3 s slower",
+   "measured": "Well 11.38 s; Crown 14.48 s; \u0394 3.1 s",
+   "target": "10\u201314; 14\u201319; \u2265 3",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play",
+   "note": ""
+  },
+  {
+   "id": "T2",
+   "claim": "Defense reaches each site \u2265 4 s before attack",
+   "measured": "A 7.48 s (lead 7.0); B 4.52 s (lead 6.86)",
+   "target": "lead \u2265 4 s",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play",
+   "note": ""
+  },
+  {
+   "id": "T3",
+   "claim": "Down Crown\u2192Well \u2264 8 s; up Well\u2192Crown 12\u201318 s; up \u2212 down \u2265 5 s",
+   "measured": "down 6.14 s; up 12.62 s; \u0394 6.48 s",
+   "target": "\u2264 8; 12\u201318; \u2265 5",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play",
+   "note": ""
+  },
+  {
+   "id": "T4",
+   "claim": "Retake budget \u2264 37 s (45 s fuse \u2212 8 s margin)",
+   "measured": "retake A 26.62 s; retake B 20.14 s",
+   "target": "\u2264 37 s",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play; read 2 + clear 6 + defuse 6 are the S&D spec's toy values",
+   "note": ""
+  },
+  {
+   "id": "T5",
+   "claim": "Attack reaches either site with \u2265 60 s of a 90 s pre-plant clock left",
+   "measured": "75.52 s left",
+   "target": "\u2265 60 s",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play",
+   "note": ""
+  },
+  {
+   "id": "S1",
+   "claim": "\u2265 2 attacker entries per site (Well: two + staging pocket; Crown: + Jib)",
+   "measured": "Well via Hall 11.85 s, via Tailrace 11.38 s; Crown via Spiral 15.85 s, via Jib 14.48 s",
+   "target": "independent routes exist",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "route exclusion tests",
+   "note": "Also measured: a third Well entry (yard drop into the trench) and a deep flank to Crown through Control and the Riser (\u224819.4 s)."
+  },
+  {
+   "id": "S2",
+   "claim": "Defense returns that avoid attack's main approaches",
+   "measured": "to A without Spiral/Jib 7.48 s; to B without WellRamp/Tailrace 4.52 s",
+   "target": "both exist",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "route exclusion tests",
+   "note": ""
+  },
+  {
+   "id": "S3",
+   "claim": "No position sees both plant volumes",
+   "measured": "0 of 6944 eye points",
+   "target": "0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "1 m lattice of reachable eye points (1.6 m) vs 0.9 m chest samples",
+   "note": ""
+  },
+  {
+   "id": "S4",
+   "claim": "Nothing > 3 m above the Well floor sees a defuse position",
+   "measured": "0",
+   "target": "0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "as S3",
+   "note": ""
+  },
+  {
+   "id": "S5",
+   "claim": "\u2264 2/3 of Crown holds also see the Riser hatch",
+   "measured": "153/231 = 0.662",
+   "target": "\u2264 0.667",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "holds: reachable points \u2264 18 m from A that see it",
+   "note": "Thin margin (0.664)."
+  },
+  {
+   "id": "S6",
+   "claim": "Longest walkable sightline \u2264 70 m",
+   "measured": "0 visible pairs > 70 m of 398342 tested",
+   "target": "0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "exhaustive over a 2 m lattice of reachable eye points",
+   "note": ""
+  },
+  {
+   "id": "S7",
+   "claim": "Hall: \u2265 3 entries from each side",
+   "measured": "west 5, east 8",
+   "target": "\u2265 3 each",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "graph edges crossing the hall boundary, clustered",
+   "note": ""
+  },
+  {
+   "id": "V1",
+   "claim": "6v6 Switchyard keeps S3, S4, S6",
+   "measured": "S3 0, S4 0, S6 0; hall entries 7/9",
+   "target": "0, 0, 0",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "6v6 build",
+   "note": ""
+  },
+  {
+   "id": "D1",
+   "claim": "From the Crown, the Plunge is the fastest way to the Well",
+   "measured": "Plunge 6.14 s; best route never landing in it 8.25 s; margin 2.11 s",
+   "target": "Plunge < any other",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play; 'best' = the route search's choice under that exclusion",
+   "note": ""
+  },
+  {
+   "id": "D2",
+   "claim": "From the defense spawn, the Plunge is the fastest way to the Well",
+   "measured": "Plunge 4.52 s; best route never landing in it 5.44 s; margin 0.92 s",
+   "target": "Plunge < any other",
+   "disposition": "SUPPORTED_IN_SCOPE",
+   "scope": "movement model (brief \u00a77): lower bound, not play",
+   "note": ""
+  }
+ ],
+ "controls": [
+  {
+   "control": "seal_B",
+   "change": "all Well doors sealed",
+   "expected": "Well unreachable",
+   "observed_as_expected": true
+  },
+  {
+   "control": "plant_B_on_crown",
+   "change": "a 'B' volume beside A",
+   "expected": "S3 > 0",
+   "observed_as_expected": true
+  },
+  {
+   "control": "well_skylight",
+   "change": "Well ceiling and tower floor opened",
+   "expected": "S4 > 0",
+   "observed_as_expected": true
+  },
+  {
+   "control": "ledge_15",
+   "change": "1.5 m ledge before the Jib",
+   "expected": "Jib route lost (slower reroute)",
+   "observed_as_expected": true
+  },
+  {
+   "control": "ledge_11",
+   "change": "1.1 m ledge before the Jib",
+   "expected": "Jib route kept with a jump",
+   "observed_as_expected": true
+  }
+ ],
+ "reported": {
+  "O5_steep_fraction": 0.0043,
+  "routes_at_0.8": {
+   "attack_to_A": 18.1,
+   "attack_to_B": 14.22,
+   "attack_to_A_no_jib": 19.82,
+   "attack_to_B_no_tailrace": 14.81,
+   "attack_to_B_tailrace": 14.22,
+   "attack_to_A_spiral_only": 19.82,
+   "attack_to_A_no_spiral": 18.1,
+   "defense_to_A_screened": 9.35,
+   "defense_to_B_screened": 5.64,
+   "defense_to_A": 9.35,
+   "defense_to_B": 5.64,
+   "rotate_A_to_B": 7.68,
+   "rotate_B_to_A": 15.78,
+   "rotate_A_to_B_plunge": 7.68,
+   "defense_to_B_plunge": 5.64,
+   "rotate_A_to_B_noplunge": 10.31,
+   "defense_to_B_noplunge": 6.8,
+   "rotate_A_to_B_nofall": 15.84
+  },
+  "walkable_samples": 28181,
+  "reachable_samples": 27614
+ }
+}

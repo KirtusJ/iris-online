@@ -13,8 +13,20 @@ import tempfile
 import time
 
 
+WINDOWS = os.name == "nt"
+EXE = ".exe" if WINDOWS else ""
+
+
 def stop(process):
     if process.poll() is not None:
+        return
+    if not WINDOWS:
+        process.terminate()
+        try:
+            process.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=10)
         return
     user = ctypes.windll.user32
     callback = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
@@ -53,6 +65,28 @@ def position_at(track, t):
     raise ValueError("incomplete movement trace")
 
 
+def shifted_agreement(reference, start, track, onset, window=0.1):
+    """Report only: separate a constant time offset from path disagreement.
+
+    Onsets are interpolated between samples about 50-65 ms apart while the
+    capsule accelerates, so each estimate carries its own timing error. Returns
+    (shift_s, rms, peak) for the shift within +/-window that best aligns the
+    1.5 s paths. A constant shift absorbs timing only: lateral, vertical and
+    rate-of-travel errors remain in the residual.
+    """
+    best = None
+    for k in range(-int(window * 500), int(window * 500) + 1):
+        shift = k / 500
+        try:
+            d = [math.dist(position_at(reference, start + i/20), position_at(track, onset + shift + i/20)) for i in range(31)]
+        except ValueError:
+            continue
+        rms = math.sqrt(sum(x*x for x in d) / len(d))
+        if best is None or rms < best[1]:
+            best = (shift, rms, max(d))
+    return best
+
+
 def check_jump(track, name):
     # The first jump is vertical in an empty spawn lane. Match its ground
     # crossings in each process's own clock, including delayed proxy playback.
@@ -75,12 +109,34 @@ def check_jump(track, name):
           f"{gap*1000:.0f} ms largest sample gap, landed at {z[-1]:.3f} m")
 
 
+# No CourtSession movement reaches 12 m/s horizontally (the running-jump carry
+# cap). Twice that between consecutive samples allows for sampling jitter and
+# small corrections, and rejects a track that jumps across the court between
+# two observations while still containing one "intermediate" sample.
+MAX_SAMPLE_SPEED = 24.0
+# Observer path agreement, after each track is aligned at its own onset (which
+# removes constant delivery latency; latency needs its own qualification and is
+# not measurable here, since each process logs its own clock). The remaining
+# error should come from snapshot interpolation: corner rounding of about
+# |dv|*T/4 (7 cm for the jump impulse at 50 ms) and playback-rate drift after
+# onset. Synthetic interpolation cases (+-5% drift, latency, 2 cm jitter) stay
+# within 0.30 m RMS and 0.58 m peak; invalid paths reach 1.9 m RMS and 3.3 m
+# peak. RMS bounds sustained disagreement; the peak bound, 0.1 s of travel at
+# the 12 m/s cap, catches a brief freeze that RMS averages away. Reasoned from
+# the movement law, not yet calibrated on recorded two-client logs.
+OBSERVER_PATH_RMS = 0.65
+OBSERVER_PATH_PEAK = 1.2
+
+
 def check_track(track, x0, label, floor_landing):
     """Require observed motion, not just a jump maximum and a matching endpoint."""
     if len(track) < 20 or any(not all(map(math.isfinite, row)) for row in track):
         raise ValueError(f"{label}: missing or non-finite motion samples")
     if any(b[0] <= a[0] for a, b in zip(track, track[1:])):
         raise ValueError(f"{label}: motion sample times must increase")
+    fastest = max(math.hypot(b[1]-a[1], b[2]-a[2]) / (b[0]-a[0]) for a, b in zip(track, track[1:]))
+    if fastest > MAX_SAMPLE_SPEED:
+        raise ValueError(f"{label}: implausible horizontal speed {fastest:.1f} m/s between samples")
     try:
         onset = movement_start(track, x0)
         position_at(track, onset + 2.0)
@@ -211,10 +267,19 @@ def check_motion(logs, maneuvers=False, client_fps=None):
               f"jump apex {max(r[3] for r in samples):.3f} m")
         if rms > 0.65:
             raise ValueError(f"{lane} predicted path exceeded the grey-room budget")
+        shift, shifted_rms, shifted_peak = shifted_agreement(samples, starts[0], owner_samples, starts[1])
+        print(f"{lane} owner/authority after best time shift: {shift*1000:+.0f} ms, RMS {shifted_rms:.3f} m, "
+              f"peak {shifted_peak:.3f} m (reported only)")
         proxy_distances = [math.dist(position_at(samples, starts[0]+i/20), position_at(proxy_samples, starts[2]+i/20))
                            for i in range(31)]
         proxy_rms = math.sqrt(sum(d*d for d in proxy_distances)/len(proxy_distances))
         print(f"{lane} observer/authority path: RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m")
+        shift, shifted_rms, shifted_peak = shifted_agreement(samples, starts[0], proxy_samples, starts[2])
+        print(f"{lane} observer/authority after best time shift: {shift*1000:+.0f} ms, RMS {shifted_rms:.3f} m, "
+              f"peak {shifted_peak:.3f} m (reported only)")
+        if proxy_rms > OBSERVER_PATH_RMS or max(proxy_distances) > OBSERVER_PATH_PEAK:
+            raise ValueError(f"{lane} observed path exceeded the grey-room budget "
+                             f"(RMS {proxy_rms:.3f} m, peak {max(proxy_distances):.3f} m)")
         step_rows = re.findall(rf"COURT_PLAYER_STEP {lane} (\d+) ([.\d]+) (\d+)", logs["server"])
         if len(step_rows) < 5 or any(abs(float(dt)-1/128) > 1e-7 for _,dt,_ in step_rows):
             raise ValueError(f"missing fixed-step character updates for {lane}")
@@ -249,6 +314,60 @@ def check_motion(logs, maneuvers=False, client_fps=None):
         if not any(command.startswith(final_command) for command in commands):
             raise ValueError(f"server did not receive the expected final input for {lane}")
         print(f"{lane}: {travel:.3f} m forward, final positions agree within {error:.3f} m")
+
+
+DAMAGE_PER_HIT = 25.0  # placeholder in Scripts/participant.lua
+START_HEALTH = 100.0  # Health Init in CourtInputComponent
+
+
+def check_damage(logs, expected_hits=2):
+    """Verify the scripted damage trial: west's two accepted shots hit east once each.
+
+    Health and damage values are placeholders; this checks that a hit is resolved
+    by the server, attributed to one accepted shot, applied once, and observed
+    identically by every process.
+    """
+    for process, log in logs.items():
+        if "[Error] (Script)" in log:
+            raise ValueError(f"Lua reported an error in {process}")
+    ids = {}
+    for role, lane, entity in re.findall(r"COURT_ID (authority) (west|east) (\[\d+\])", logs["server"]):
+        if ids.setdefault(entity, lane) != lane:
+            raise ValueError(f"entity {entity} logged in two lanes")
+    lane_of = {e: l for e, l in ids.items()}
+    if sorted(lane_of.values()) != ["east", "west"]:
+        raise ValueError(f"server participants not identified: {lane_of}")
+    hits = re.findall(r"COURT_HIT (\[\d+\]) (\d+) (\[\d+\]) ([.\d]+) (\d+)", logs["server"])
+    accepted = {lane: {int(s) for s in re.findall(rf"COURT_LINE authority {lane} (\d+) ", logs["server"])}
+                for lane in ("west", "east")}
+    if len(hits) != expected_hits:
+        raise ValueError(f"server recorded {len(hits)} hits, expected {expected_hits}")
+    seen, health = set(), START_HEALTH
+    for shooter, serial, target, reported, tick in hits:
+        shooter, target, serial = lane_of.get(shooter), lane_of.get(target), int(serial)
+        if (shooter, target) != ("west", "east"):
+            raise ValueError(f"unexpected hit {shooter} -> {target}")
+        if serial in seen:
+            raise ValueError(f"shot {serial} applied more than once")
+        if serial not in accepted["west"]:
+            raise ValueError(f"hit attributed to shot {serial}, which the server never accepted")
+        seen.add(serial)
+        health = max(0.0, health - DAMAGE_PER_HIT)
+        if abs(float(reported) - health) > 1e-3:
+            raise ValueError(f"shot {serial} left {reported} health, expected {health}")
+    final = {"west": f"{START_HEALTH:.1f} 0 {expected_hits} {max(seen)}",
+             "east": f"{health:.1f} {expected_hits} 0 0"}
+    for process, role_of in (("server", {"west": "authority", "east": "authority"}),
+                             ("one", {"west": "owner", "east": "proxy"}),
+                             ("two", {"west": "proxy", "east": "owner"})):
+        for lane, role in role_of.items():
+            states = re.findall(rf"COURT_HEALTH {role} {lane} [.\d]+ (.+)", logs[process])
+            if not states or states[-1].strip() != final[lane]:
+                raise ValueError(f"{process} {role} {lane} ended at {states[-1] if states else None}, "
+                                 f"expected {final[lane]}")
+    print(f"Server resolved {len(hits)} hits from shots {sorted(seen)} of west's accepted {sorted(accepted['west'])}; "
+          f"east health {health:.1f}; east's {len(accepted['east'])} floor shots landed nothing; "
+          f"all three processes agree.")
 
 
 CLOCK = re.compile(r"COURT_CLOCK tick=(\d+) wall_us=(\d+) frames=(\d+) host_frame=(\d+) players=(\d+) max_batch=(\d+) max_frame_us=(\d+)")
@@ -333,10 +452,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--port", type=int, default=33450)
+    parser.add_argument("--project", type=Path, help="run launchers from a development build: the project root (Linux)")
+    parser.add_argument("--engine", type=Path, help="SDK directory for --project")
+    parser.add_argument("--client-rhi", default="vulkan", help="client renderer; null runs gameplay without rendering")
+    parser.add_argument("--impair", nargs=3, type=int, metavar=("LOSS_PCT", "LATENCY_MS", "VARIANCE_MS"),
+                        help="test only: simulate loss and latency on every process's outgoing multiplayer packets")
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
     parser.add_argument("--maneuver-check", action="store_true", help="verify the two-player brake and steer variant")
+    parser.add_argument("--damage-check", action="store_true", help="verify a package prepared with the damage driver (air_scene.py prepare --damage)")
     parser.add_argument("--rejoin-check", action="store_true", help="replace the second connection and check its spawn and the surviving world clock")
     parser.add_argument("--clock-check", action="store_true", help="measure the idle and two-player server against a monotonic clock")
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
@@ -350,7 +475,7 @@ def main():
         except ImportError:
             parser.error("--stall-check requires the psutil package")
         args.clock_check = True
-    if args.maneuver_check:
+    if args.maneuver_check or args.damage_check:
         args.motion_check = True
     if args.client_fps and not args.motion_check:
         parser.error("--client-fps applies to the scripted motion or maneuver check")
@@ -361,13 +486,16 @@ def main():
     package = args.package.resolve()
     metadata = package / "project.json"
     staged_start = metadata.is_file() and json.loads(metadata.read_text()).get("iris_local_render_ready", False)
-    prefix = "IrisOnline" if (package / "IrisOnline.GameLauncher.exe").exists() else "O3DE"
+    if bool(args.project) != bool(args.engine):
+        parser.error("--project and --engine are used together")
+    prefix = "IrisOnline" if (package / f"IrisOnline.GameLauncher{EXE}").exists() else "O3DE"
     for kind in ("Server", "Game"):
-        if not (package / f"{prefix}.{kind}Launcher.exe").exists():
+        if not (package / f"{prefix}.{kind}Launcher{EXE}").exists():
             parser.error(f"missing {kind} launcher under {package}")
     # CrySystem writes game-thread diagnostics synchronously. Keep the live
     # user directories on a fixed disk even when archiving a run to USB.
-    fixed = lambda path: ctypes.windll.kernel32.GetDriveTypeW(str(path.anchor)) == 3
+    # Drive classification is a Windows check; elsewhere the caller chooses --logs.
+    fixed = (lambda path: ctypes.windll.kernel32.GetDriveTypeW(str(path.anchor)) == 3) if WINDOWS else (lambda path: True)
     scratch = Path(tempfile.gettempdir()).resolve()
     archive = args.logs.resolve() if args.logs else None
     if archive:
@@ -397,14 +525,14 @@ def main():
             else:
                 pace.write_text("; Use normal client pacing.\n")
         cfg.write_text(commands + "\n")
-        cmd = [package / f"{prefix}.{kind}Launcher.exe", "--project-user-path=" + str(folder),
+        cmd = [package / f"{prefix}.{kind}Launcher{EXE}", "--project-user-path=" + str(folder),
                "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
         if args.client_fps:
             # The server synchronizes this value at join. Set it before either
             # client renders so applying the FPS cap never rebuilds its swapchain.
             cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/vsync_interval=0")
         if kind == "Game":
-            cmd.append("-rhi=vulkan")
+            cmd.append(f"-rhi={args.client_rhi}")
             if staged_start and name in ("one", "two"):
                 cmd.append("--regset=/Iris/Court/WaitForLocalStart=true")
             else:
@@ -415,6 +543,11 @@ def main():
             if args.clock_check or args.motion_check or args.rejoin_check:
                 cmd.append("--regset=/O3DE/Autoexec/ConsoleCommands/iris_traceClock=true")
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
+        if args.project:
+            cmd[1:1] = [f"--project-path={args.project.resolve()}", f"--engine-path={args.engine.resolve()}"]
+        if args.impair:
+            for setting, value in zip(("iris_netLossPercent", "iris_netLatencyMs", "iris_netVarianceMs"), args.impair):
+                cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/{setting}={value}")
         with (folder / "stdout.log").open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=package, stdout=out, stderr=subprocess.STDOUT)
         processes[name] = proc
@@ -463,7 +596,10 @@ def main():
             for name in ("one", "two"):
                 wait(name, lambda s: "COURT_DRIVER_DONE" in s, "owner look-away jump")
             time.sleep(2)
-            check_motion({name: read(name) for name in processes}, args.maneuver_check, args.client_fps)
+            if args.damage_check:
+                check_damage({name: read(name) for name in processes})
+            else:
+                check_motion({name: read(name) for name in processes}, args.maneuver_check, args.client_fps)
         if args.clock_check:
             wait("server", lambda s: len(clock_rows(s, 2)) >= 9, "nine two-player clock samples")
             for players in (0, 2):

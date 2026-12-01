@@ -13,7 +13,7 @@ const path = require('path');
     const r = p.getBoundingClientRect();
     let worst = 0;
     p.querySelectorAll('*').forEach(el => {
-      if (el.closest('.cover') || el.classList.contains('bleed') || el.classList.contains('shade')) return;
+      if (el.closest('.cover') || el.closest('.foot') || el.classList.contains('bleed') || el.classList.contains('shade')) return;
       const b = el.getBoundingClientRect();
       if (b.height) worst = Math.max(worst, b.bottom - (r.bottom - 22));
     });

@@ -110,8 +110,8 @@ figure figcaption{color:var(--dim);font-size:8pt;margin-top:2mm}
 .pipe div{background:var(--panel);border:1px solid var(--line);border-radius:2mm;padding:3mm}
 .pipe b{display:block;font-family:"Hanken Grotesk";color:var(--ice);font-size:9pt;margin-bottom:1mm}
 .pipe span{color:var(--dim);font-size:8pt}
-.keep,.bend,.open{border-top:2px solid var(--vio);padding-top:3mm}
-.bend{border-color:var(--cob)}
+div.keep,div.bend,div.open{border-top:2px solid var(--vio);padding-top:3mm}
+div.bend{border-color:var(--cob)}
 div.open{border-color:var(--gold);color:var(--ink);font-weight:400;white-space:normal}
 .keep li,.bend li,div.open li{margin-bottom:1.4mm;font-size:8.8pt}
 .sig{font-family:"Bodoni Moda",serif;font-style:italic;font-size:14pt;color:#c8b8ff;margin-top:5mm}
@@ -120,3 +120,31 @@ div.open{border-color:var(--gold);color:var(--ink);font-weight:400;white-space:n
 .gal3 .stack{display:flex;flex-direction:column;gap:4mm}
 .gal3 .stack figcaption{margin-top:1.2mm}
 table.mini td:first-child{white-space:nowrap}
+/* ===== white-pages edition: content pages light; cover and full-bleed pages stay dark ===== */
+.page:not(.cover){--bg:#ffffff;--band:#ffffff;--panel:#f5f5fa;--line:#dfe1ec;--ink:#15172b;--dim:#5a5f7d;--vio:#5b3fd6;--cob:#2f56c9;--ice:#2f56c9;--gold:#9a6a00;--ok:#15784d;
+  background:#ffffff;color:var(--ink)}
+.page:nth-child(even):not(.cover){background:#ffffff}
+.page:not(.cover)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.2mm;background:linear-gradient(180deg,#8f6bff,#3f6cff)}
+.page:not(.cover) .foot{color:#8a8fab;border-top:1px solid var(--line);padding-top:2mm;bottom:5mm}
+.page:not(.cover) h2{color:#101226}
+.page:not(.cover) .lead{color:#2f3fa8}
+.page:not(.cover) .ok{color:var(--ok)}
+.page:not(.cover) .open{color:var(--gold)}
+.page:not(.cover) div.open{color:var(--ink)}
+.page:not(.cover) .sig{color:var(--vio)}
+.page:not(.cover) code{color:#2f3fa8;background:#f1f2fa;padding:0 1mm;border-radius:.6mm}
+.page:not(.cover) .cand{background:#f7f7fb}
+.page:not(.cover) .cand.on{background:#f3efff;border-color:var(--vio)}
+.page:not(.cover) .pipe div{background:#f7f7fb}
+.page:not(.cover) .pipe b{color:#2f3fa8}
+.page:not(.cover) .figure svg text{stroke:#ffffff}
+.page:not(.cover) .side{border-left-color:var(--line)}
+.page:not(.cover) th{color:#6a6f8c}
+.page:not(.cover) .ctl b{color:var(--ink)}
+.page:not(.cover) figure.ph img,.page:not(.cover) .gal3 img{border-color:#d4d6e4;box-shadow:0 1mm 3mm rgba(20,22,43,.12)}
+.page:not(.cover) .sw i{border-color:#d4d6e4}
+/* plans sit on a dark plate so the map's own palette reads */
+.planwrap{background:#0b0d17;border-radius:2mm;padding:3mm}
+.plan .planwrap{height:100mm}
+.page:not(.cover) .legend i[style*="dashed"]{border-color:var(--ink)!important}
+.page:not(.cover) .legend b.dot,.page:not(.cover) .legend b.sq{background:#15172b}

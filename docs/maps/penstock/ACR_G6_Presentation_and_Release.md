@@ -77,3 +77,7 @@ there costs more than the Plunge. Then re-run G5, require the Plunge route to be
 - **Art fixes after review:** two Turbine Hall cameras re-aimed (they were inside the Gantry ramp and a valve housing), and the GALLERY
   sign flipped (it faced the wall and read mirrored). The re-dressed file's check output is identical to the greybox's (Demonstrated).
 - **Not done in v1:** the v1.1 descent fix (above), the M2 skill route, an O3DE import and any playtest.
+- **Book revision (owner request, 1 Dec):** the content pages are now white for print and reading. The cover and the full-bleed
+  overview stay dark, and the plans sit on dark plates so the map palette reads. Final checks: all 103 timings in the book were
+  matched by script against `out/runs_g6`, `judgment.json` or a stated threshold, with none unmatched. Fonts are embedded and subset.
+  The repository path on the provenance page was corrected to `docs/maps/penstock/`, and a stray border on the "Unresolved" label was fixed.

@@ -106,38 +106,38 @@ def elevation_svg(W=1000, H=520):
     X = lambda f: 20 + f * (W - 40)
     o = ""
     for v, l in [(16, "Crown +16"), (12, "Gantry +12"), (8, "Galleries, Control +8"), (0, "Hall floor 0"), (-8, "Well −8")]:
-        o += f'<line x1="{X(0)}" x2="{X(1)}" y1="{z(v)}" y2="{z(v)}" stroke="#262b45" stroke-dasharray="3 5"/>'
-        o += f'<text x="{X(0)}" y="{z(v) - 7}" fill="#a3a9cf" font-size="15">{l}</text>'
+        o += f'<line x1="{X(0)}" x2="{X(1)}" y1="{z(v)}" y2="{z(v)}" stroke="#d9dbe8" stroke-dasharray="3 5"/>'
+        o += f'<text x="{X(0)}" y="{z(v) + (18 if v == 0 else -7)}" fill="#5a5f7d" font-size="15">{l}</text>'
     tl, tw = X(0.64), X(0.78)
-    o += f'<rect x="{X(0.01)}" y="{z(4)}" width="{X(0.07) - X(0.01)}" height="{z(0) - z(4)}" fill="#1a2250" stroke="#3f6cff"/>'
-    o += f'<text x="{X(0.04)}" y="{z(4) - 22}" fill="#a3a9cf" font-size="14" text-anchor="middle">Intake</text>'
-    o += f'<rect x="{X(0.08)}" y="{z(20)}" width="{X(0.5) - X(0.08)}" height="{z(0) - z(20)}" fill="none" stroke="#262b45"/>'
-    o += f'<rect x="{tl}" y="{z(16)}" width="{tw - tl}" height="{z(-2) - z(16)}" fill="#121524" stroke="#3f6cff"/>'
+    o += f'<rect x="{X(0.01)}" y="{z(4)}" width="{X(0.07) - X(0.01)}" height="{z(0) - z(4)}" fill="#e4e9ff" stroke="#3f6cff"/>'
+    o += f'<text x="{X(0.04)}" y="{z(4) - 22}" fill="#5a5f7d" font-size="14" text-anchor="middle">Intake</text>'
+    o += f'<rect x="{X(0.08)}" y="{z(20)}" width="{X(0.5) - X(0.08)}" height="{z(0) - z(20)}" fill="none" stroke="#d9dbe8"/>'
+    o += f'<rect x="{tl}" y="{z(16)}" width="{tw - tl}" height="{z(-2) - z(16)}" fill="#eef0fb" stroke="#3f6cff"/>'
     o += f'<rect x="{tl - 8}" y="{z(16) - 4}" width="{tw - tl + 16}" height="6" fill="#8f6bff"/>'
-    o += f'<rect x="{X(0.56)}" y="{z(-2)}" width="{X(0.86) - X(0.56)}" height="{z(-8) - z(-2)}" fill="#0d1020" stroke="#3f6cff"/>'
+    o += f'<rect x="{X(0.56)}" y="{z(-2)}" width="{X(0.86) - X(0.56)}" height="{z(-8) - z(-2)}" fill="#e3e6f6" stroke="#3f6cff"/>'
     for f in (0.17, 0.29, 0.41):
-        o += f'<rect x="{X(f) - 16}" y="{z(6.5)}" width="32" height="{z(0) - z(6.5)}" rx="5" fill="#20173f" stroke="#8f6bff"/>'
-    o += f'<line x1="{X(0.12)}" x2="{X(0.5)}" y1="{z(12)}" y2="{z(12)}" stroke="#a9dcff" stroke-width="3"/>'
-    o += f'<line x1="{X(0.5)}" y1="{z(12)}" x2="{tl}" y2="{z(16)}" stroke="#a9dcff" stroke-width="2" stroke-dasharray="7 5"/>'
+        o += f'<rect x="{X(f) - 16}" y="{z(6.5)}" width="32" height="{z(0) - z(6.5)}" rx="5" fill="#efe9ff" stroke="#8f6bff"/>'
+    o += f'<line x1="{X(0.12)}" x2="{X(0.5)}" y1="{z(12)}" y2="{z(12)}" stroke="#2f56c9" stroke-width="3"/>'
+    o += f'<line x1="{X(0.5)}" y1="{z(12)}" x2="{tl}" y2="{z(16)}" stroke="#2f56c9" stroke-width="2" stroke-dasharray="7 5"/>'
     o += f'<line x1="{X(0.86)}" y1="{z(8)}" x2="{X(0.97)}" y2="{z(8)}" stroke="#3f6cff" stroke-width="3"/>'
-    o += f'<text x="{X(0.915)}" y="{z(8) - 10}" fill="#a3a9cf" font-size="14" text-anchor="middle">Control</text>'
+    o += f'<text x="{X(0.915)}" y="{z(8) - 10}" fill="#5a5f7d" font-size="14" text-anchor="middle">Control</text>'
     px = X(0.752)
-    o += f'<line x1="{px}" y1="{z(16)}" x2="{px}" y2="{z(-7.4)}" stroke="#a9dcff" stroke-width="3.5" marker-end="url(#ar)"/>'
+    o += f'<line x1="{px}" y1="{z(16)}" x2="{px}" y2="{z(-7.4)}" stroke="#2f56c9" stroke-width="3.5" marker-end="url(#ar)"/>'
     pts = []
     for i in range(41):
         t = i / 40
         pts.append(f"{tl + 12 + (math.sin(t * math.pi * 2.2) * 0.5 + 0.5) * (tw - tl - 44):.1f},{z(8 + 8 * t):.1f}")
     o += f'<path d="M{"L".join(pts)}" fill="none" stroke="#8f6bff" stroke-width="3"/>'
-    o += f'<text x="{(tl + tw) / 2}" y="{z(16) - 16}" fill="#e8ebff" font-size="19" text-anchor="middle" font-weight="700">A · Crown</text>'
-    o += f'<text x="{X(0.71)}" y="{z(-5.3)}" fill="#e8ebff" font-size="19" text-anchor="middle" font-weight="700">B · Well</text>'
-    o += f'<text x="{px + 10}" y="{z(3)}" fill="#a9dcff" font-size="16">Plunge, down {s(PL)}</text>'
-    o += f'<line x1="{tl - 6}" y1="{z(15.6)}" x2="{tl - 6}" y2="{z(-6.3)}" stroke="#ffd27a" stroke-width="2" stroke-dasharray="4 5"/>'
-    o += f'<text x="{tl - 12}" y="{z(-4.5)}" fill="#ffd27a" font-size="14" text-anchor="end">north-edge drop {s(DN)} (as built)</text>'
-    o += f'<text x="{tl - 10}" y="{z(10.5)}" fill="#c8b8ff" font-size="16" text-anchor="end">Riser, up {s(UP)}</text>'
-    o += f'<text x="{X(0.29)}" y="{z(12) - 10}" fill="#a9dcff" font-size="15" text-anchor="middle">Gantry, then the Jib</text>'
-    o += f'<text x="{X(0.29)}" y="{z(-3)}" fill="#a3a9cf" font-size="15" text-anchor="middle">Turbine Hall</text>'
+    o += f'<text x="{(tl + tw) / 2}" y="{z(16) - 16}" fill="#15172b" font-size="19" text-anchor="middle" font-weight="700">A · Crown</text>'
+    o += f'<text x="{X(0.71)}" y="{z(-5.3)}" fill="#15172b" font-size="19" text-anchor="middle" font-weight="700">B · Well</text>'
+    o += f'<text x="{px + 10}" y="{z(3)}" fill="#2f56c9" font-size="16">Plunge, down {s(PL)}</text>'
+    o += f'<line x1="{tl - 6}" y1="{z(15.6)}" x2="{tl - 6}" y2="{z(-6.3)}" stroke="#b07800" stroke-width="2" stroke-dasharray="4 5"/>'
+    o += f'<text x="{tl - 12}" y="{z(-1.4)}" fill="#b07800" font-size="14" text-anchor="end">north-edge drop {s(DN)} (as built)</text>'
+    o += f'<text x="{tl - 10}" y="{z(10.5)}" fill="#5b3fd6" font-size="16" text-anchor="end">Riser, up {s(UP)}</text>'
+    o += f'<text x="{X(0.29)}" y="{z(12) - 10}" fill="#2f56c9" font-size="15" text-anchor="middle">Gantry, then the Jib</text>'
+    o += f'<text x="{X(0.29)}" y="{z(-3)}" fill="#5a5f7d" font-size="15" text-anchor="middle">Turbine Hall</text>'
     return (f'<svg viewBox="0 0 {W} {H}"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" '
-            f'markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a9dcff"/></marker></defs>{o}</svg>')
+            f'markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2f56c9"/></marker></defs>{o}</svg>')
 
 
 # ---------------------------------------------------------------- pages
@@ -392,7 +392,7 @@ page(f"""
   The paths are shortest paths over 0.5 m samples of the collision mesh, smoothed with capsule clearance. The 0.8× column is the same
   path at four-fifths of the speed, a rough allowance for real hesitation.</p>
  </div>
- <div class="planwrap small">{plan_svg('3v3', 'rotate_A_to_B_plunge', True)}<div class="cap">The intended rotation: from the Crown over the mouth's rail, into the Plunge and out to the Well, {s(PL)}.</div></div>
+ <div><div class="planwrap small">{plan_svg('3v3', 'rotate_A_to_B_plunge', True)}</div><div class="cap">The intended rotation: from the Crown over the mouth's rail, into the Plunge and out to the Well, {s(PL)}.</div></div>
 </div>""")
 
 GALLERY = [
@@ -580,7 +580,7 @@ page(f"""
  </ul></div>
  <div><div class="kicker">Provenance</div><h2>Where it lives</h2>
   <p>Scripts, ACR records, greybox blends and check outputs are on the iris-online branch <code>claude/compassionate-bell-67568r</code>
-  under <code>maps/penstock/</code>. Its README rebuilds everything from nothing.</p>
+  under <code>docs/maps/penstock/</code>. Its README rebuilds everything from nothing.</p>
   <p>Grounding: the Iris Online Design Atlas, the Search &amp; Destroy specification, the Iris design library, PC Gamer on Deadlock,
   GamingOnLinux, Riot's State of the Maps 2024, PC Gamer's "Building Crown", and The Level Design Book.</p>
   <p>PENSTOCK is Z4's experimental proposal. Iris, Iris Online and their identity belong to their owner; the map's place in the game

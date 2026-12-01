@@ -14,5 +14,6 @@ set(FILES
     Source/CourtSpawner.h
     Source/CourtClock.h
     Source/CourtLocalStart.h
+    Source/CourtImpairment.h
     Source/SessionModule.cpp
 )

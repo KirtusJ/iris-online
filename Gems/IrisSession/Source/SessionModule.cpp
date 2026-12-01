@@ -4,6 +4,7 @@
 #include <Source/AutoGen/AutoComponentTypes.h>
 #include "CourtClock.h"
 #include "CourtSpawner.h"
+#include "CourtImpairment.h"
 #include <AzFramework/Physics/Common/PhysicsSceneQueries.h>
 #if AZ_TRAIT_CLIENT
 #include "CourtLocalStart.h"
@@ -63,6 +64,7 @@ namespace IrisSession
         {
             RegisterMultiplayerComponents();
             m_clock.Activate();
+            m_impairment.Activate();
 #if AZ_TRAIT_CLIENT
             m_localStart.Activate();
 #endif
@@ -72,11 +74,13 @@ namespace IrisSession
 #if AZ_TRAIT_CLIENT
             m_localStart.Deactivate();
 #endif
+            m_impairment.Deactivate();
             m_clock.Deactivate();
         }
 
     private:
         CourtClock m_clock;
+        CourtImpairment m_impairment;
 #if AZ_TRAIT_CLIENT
         CourtLocalStart m_localStart;
 #endif

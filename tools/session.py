@@ -427,6 +427,8 @@ def main():
     parser.add_argument("--project", type=Path, help="run launchers from a development build: the project root (Linux)")
     parser.add_argument("--engine", type=Path, help="SDK directory for --project")
     parser.add_argument("--client-rhi", default="vulkan", help="client renderer; null runs gameplay without rendering")
+    parser.add_argument("--impair", nargs=3, type=int, metavar=("LOSS_PCT", "LATENCY_MS", "VARIANCE_MS"),
+                        help="test only: simulate loss and latency on every process's outgoing multiplayer packets")
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
     parser.add_argument("--motion-check", action="store_true", help="verify a package prepared with the movement driver")
@@ -515,6 +517,9 @@ def main():
             cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/sv_port={args.port}")
         if args.project:
             cmd[1:1] = [f"--project-path={args.project.resolve()}", f"--engine-path={args.engine.resolve()}"]
+        if args.impair:
+            for setting, value in zip(("iris_netLossPercent", "iris_netLatencyMs", "iris_netVarianceMs"), args.impair):
+                cmd.append(f"--regset=/O3DE/Autoexec/ConsoleCommands/{setting}={value}")
         with (folder / "stdout.log").open("wb") as out:
             proc = subprocess.Popen(cmd, cwd=package, stdout=out, stderr=subprocess.STDOUT)
         processes[name] = proc

@@ -635,3 +635,32 @@ results["elapsed_s"] = round(time.time() - T0, 1)
 with open(OUT, "w") as fh:
     json.dump(results, fh, indent=1)
 log("WROTE", OUT)
+
+# ------------------------------------------------------------------ optional: tactical graph export for self-play (reporting only)
+import os as _os
+GOUT = _os.environ.get("PEN_GRAPH_OUT")
+if GOUT:
+    import numpy as np
+    lat = [n for n in REACH if nodes[n][3] % 6 == 0 and nodes[n][4] % 6 == 0]
+    lat += [n for n in A if nodes[n][3] % 2 == 0 and nodes[n][4] % 2 == 0]
+    lat += [n for n in B if nodes[n][3] % 2 == 0 and nodes[n][4] % 2 == 0]
+    lat = sorted(set(lat) | set(atk) | set(dfn))
+    idx = {n: i for i, n in enumerate(lat)}
+    L = len(lat)
+    T = np.full((L, L), np.inf, dtype=np.float32)
+    for i, n in enumerate(lat):
+        dd, _ = dijkstra([n])
+        for m, j in idx.items():
+            if m in dd:
+                T[i, j] = dd[m]
+    V = np.zeros((L, L), dtype=bool)
+    for i, a in enumerate(lat):
+        ea = P(a, EYE)
+        for j, b in enumerate(lat):
+            if i != j and (P(b) - P(a)).length <= 60 and los(ea, P(b, CHEST)):
+                V[i, j] = True
+    np.savez_compressed(GOUT, pos=np.array([nodes[n][:3] for n in lat], dtype=np.float32), T=T, V=V,
+                        owner=np.array([NODE_OWNER[n] for n in lat]), inA=np.array([n in set(A) for n in lat]),
+                        inB=np.array([n in set(B) for n in lat]), atk=np.array([idx[n] for n in atk]),
+                        dfn=np.array([idx[n] for n in dfn]), hatch=np.array(list(hatch)))
+    log("GRAPH", GOUT, "lattice", L, "visible pairs", int(V.sum()))

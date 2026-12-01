@@ -133,6 +133,14 @@ footer{color:var(--dim);font-size:14px}
   </div>
 </section>
 
+<section class="band alt">
+  <div class="wrap">
+    <h2>Heard, not just seen</h2>
+    <p>Synthesised from nothing for PENSTOCK, with no samples. Every bed loops seamlessly. None of it is in the engine yet.</p>
+    <div class="sites" id="sounds"></div>
+  </div>
+</section>
+
 <section class="band">
   <div class="wrap">
     <h2>Checked before it was claimed</h2>
@@ -264,6 +272,12 @@ document.getElementById("gnext").onclick = () => step(1);
 gal.tabIndex = 0;
 gal.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
 
+// ---- sounds
+const SOUNDS = [["plunge_journey", "The Plunge, heard", "The measured route down, timed: the Crown's wind, steps, the vault, the fall, the splash, the Well."],
+  ["splash", "The splash", "The map's tell. Everyone below hears you land."], ["crown_wind", "Crown wind", "The only sound on the Crown."],
+  ["hall_hum", "Hall hum", "Two generators a hair apart, beating every 8 s."], ["plunge_roar", "Plunge roar", "Falling water along the shaft."],
+  ["well_room", "Well room", "Drips in a cavern, the hall's hum through the ceiling."], ["metal_step", "Metal step", "A runner on the Jib is audible from the Crown."]];
+document.getElementById("sounds").innerHTML = SOUNDS.map(([f, n, d]) => `<div class="site"><h3>${esc(n)}</h3><p class="note">${esc(d)}</p><audio controls preload="none" src="sound/${f}.mp3" style="width:100%"></audio></div>`).join("");
 // ---- findings
 const label = d => d === "SUPPORTED_IN_SCOPE" ? `<span class="disp ok">Supported</span>` : `<span class="disp open">${d === "UNRESOLVED" ? "Unresolved" : "Refuted"}</span>`;
 document.querySelector("#findings tbody").innerHTML = judge.criteria.map(c => `<tr><td data-l="Claim"><b>${esc(c.id)}</b> ${esc(c.claim)}</td><td data-l="Measured">${esc(c.measured)}</td><td data-l="Target">${esc(c.target)}</td><td data-l="Finding">${label(c.disposition)}</td></tr>`).join("");

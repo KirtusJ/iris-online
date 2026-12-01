@@ -193,7 +193,7 @@ page(f"""
    <ol>
     <li>Why this map</li><li>The idea</li><li>The place</li><li>What the outside taught</li><li>The plan, 3v3 and 6v6</li>
     <li>The two sites</li><li>Moving through it</li><li>Places</li><li>Look and brand</li><li>How it was made</li>
-    <li>What the checks found</li><li>What must survive</li><li>Not established; provenance</li>
+    <li>What the checks found</li><li>What must survive</li><li>Rules, roster, names</li><li>Sound</li><li>Playing it</li><li>Not established; provenance</li>
    </ol>
   </div>
  </div>
@@ -572,13 +572,97 @@ page(f"""
 <p class="note" style="margin-top:6mm">The test for any change: does it still feel like a decision to stand on the Crown with the device ticking below? If
 it does, the change is fine.</p>""")
 
+# ---------------------------------------------------------------- part 2: decisions, sound, play
+SP = json.load(open(VER / "selfplay_base.json"))
+VARS = {k: json.load(open(VER / f"selfplay_{k}.json")) for k in ("fast", "slow", "sharp", "dull") if (VER / f"selfplay_{k}.json").exists()}
+SND = json.load(open(VER / "sound" / "soundmap.json"))
+page(f"""
+<div class="kicker">13 · Rules, roster, names</div>
+<h2>Decided for this map</h2>
+<div class="grid2 wide-left">
+ <div>
+  <p class="lead">You gave me full rein over PENSTOCK's rules, roster and names. These are my decisions for this map, and each is reversible.</p>
+  <table class="routes"><tr><th>Decision</th><th>Why</th></tr>
+   <tr><td><b>Search &amp; Destroy only</b>: 3v3, and 6v6 with the Switchyard</td><td>The map is the A-over-B rotation. Without objectives the Plunge is just a hole.</td></tr>
+   <tr><td><b>The specification's seeds</b>: 90/105 s pre-plant, 4 s plant, 45 s fuse, 6 s defuse</td><td>Measured retake budgets (26.6 s and 20.2 s) fit inside the fuse.</td></tr>
+   <tr><td><b>No fall damage</b></td><td>Every fall lands somewhere. The Plunge is a choice, not a hazard.</td></tr>
+   <tr><td><b>The splash is a world event</b>, heard throughout the Well, the Pool and the Tailrace's end</td><td>The faster way down is the louder one.</td></tr>
+   <tr><td><b>The hatch has no door</b></td><td>The dilemma is spatial, not mechanical.</td></tr></table>
+ </div>
+ <div class="side"><h3>Final callouts</h3>
+  <p class="note" style="font-size:9pt;line-height:1.7">Intake · Forecourt · Tailrace · Sump · Hall · North Gallery · South Gallery · Gantry · Jib · Bridge · Spiral ·
+  <b>Crown</b> · Hatch · Riser · Plunge · Pool · <b>Well</b> · Ramp · Cover · Pocket · Yard · Control · Catwalk · Valve Walk · and, in 6v6, Switch House,
+  West Yard and East Yard.</p>
+  <p class="note">They come from the parts of a hydro station, and each is tied to a landmark. The full table is in PENSTOCK_Decisions.md.</p></div>
+</div>""")
+
+SOUNDS = [("Hall hum", "Two generators at 50 and 50.125 Hz, beating every 8 s, with a low room bed. It thins as you climb."),
+          ("Crown wind", "Gusting band noise with a faint whistle near 760 Hz. The only sound on the Crown."),
+          ("Plunge roar", "Broad, churning falling water along the shaft."),
+          ("The splash", "The tell: a body thump, a spray burst and a bubbling tail in the pit's hard reverb. Heard by everyone below."),
+          ("Well room", "Dark room tone and drips in a cavernous echo, with the hall's hum through the ceiling."),
+          ("Metal steps", "A boot on steel grating for the Gantry, the Jib and the walks. A runner on the Jib is audible from the Crown.")]
+page(f"""
+<div class="kicker">14 · Sound</div>
+<h2>Heard, not just seen</h2>
+<div class="grid2 wide-left">
+ <div><table class="routes"><tr><th>Sound</th><th>Design</th></tr>
+ {''.join(f'<tr><td><b>{e(a)}</b></td><td>{e(b)}</td></tr>' for a, b in SOUNDS)}</table></div>
+ <div class="side"><h3>The rotation, heard</h3>
+  <p>A {SND['journey']['route_model_s']:.1f} s journey down the Plunge, timed to the measured route: the Crown's wind and your own steps to the mouth,
+  the vault, {SND['journey']['fall_s']:.2f} s of rising roar (24 m at 13 m/s²), the splash, then the Well's drips.</p>
+  <p class="note">Everything is synthesised from nothing in <code>synth_sound.py</code>, with no samples. Every bed loops seamlessly (checked numerically), and
+  every emitter is placed in map coordinates in <code>soundmap.json</code>. The audio files are in the packet. None of it is wired into O3DE yet.</p></div>
+</div>""")
+
+M = SP["matrix_atk_win"]
+eqa = {k: v for k, v in SP["equilibrium"]["attack_mix"].items() if v > 0.01}
+eqd = {k: v for k, v in SP["equilibrium"]["defense_mix"].items() if v > 0.01}
+PL = {"B_tailrace": "Well, Tailrace rush", "B_split": "Well, split", "A_jib": "Crown, Jib", "A_spiral": "Crown, Spiral",
+      "A_split": "Crown, split", "mid_then_weak": "Mid, then the weaker site", "fake_B_hit_A": "Fake Well, hit Crown"}
+DF = {"2B_1A": "2 Well, 1 Crown", "1B_2A": "1 Well, 2 Crown", "3B": "3 Well", "1B_1A_1control": "1 / 1 / Control"}
+def site_avg(sp, prefix):
+    rows = [r for pl, r in zip(sp["plans"], sp["matrix_atk_win"]) if pl.startswith(prefix)]
+    return sum(sum(r) / len(r) for r in rows) / len(rows)
+var_rows = "".join(f'<tr><td>{k}</td><td class="num">{v["model"]["ttk_scale"]}×, {v["model"]["reaction_s"]} s</td><td class="num">{v["equilibrium"]["value_atk_win"]:.0%}</td>'
+                   f'<td class="num">{site_avg(v, "A_"):.0%}</td><td class="num">{site_avg(v, "B_"):.0%}</td></tr>' for k, v in [("base", SP)] + list(VARS.items()))
+page(f"""
+<div class="kicker">15 · Playing it</div>
+<h2 class="inline">Bots on the map's own graph <span style="font-size:10pt;color:var(--dim);font-family:Hanken Grotesk">a model, not play: {SP['model']['rounds_per_cell']} rounds per cell, 3v3, PENSTOCK's rules</span></h2>
+<div class="grid2 wide-left">
+ <div>
+  <table class="crit"><tr><th>Attack plan \\ defense</th>{''.join(f'<th class="num">{e(DF[d])}</th>' for d in SP['defenses'])}</tr>
+  {''.join(f'<tr><td>{e(PL[pl])}</td>' + ''.join(f'<td class="num">{v:.0%}</td>' for v in row) + '</tr>' for pl, row in zip(SP['plans'], M))}</table>
+  <p class="note" style="margin-top:2mm">Attack win rates. Equilibrium: attack wins {SP['equilibrium']['value_atk_win']:.0%}, mixing {', '.join(f'{PL[k]} {v:.0%}' for k, v in eqa.items())};
+  defense plays {', '.join(f'{DF[k]} {v:.0%}' for k, v in eqd.items())}.</p>
+  <table class="crit" style="margin-top:2mm"><tr><th>Combat assumptions</th><th class="num">TTK, reaction</th><th class="num">Equilibrium attack win</th><th class="num">Crown plans</th><th class="num">Well plans</th></tr>{var_rows}</table>
+ </div>
+ <div class="side">
+  <h3>What I take from it</h3>
+  <ul class="tight">
+   <li><b>No plan dominates</b> in any of the five variants, and the Well plans still win about half their rounds.</li>
+   <li><b>The Crown leans to attack in every variant</b>: Crown plans win 59–62% and Well plans 47–52%. The equilibrium uses the Well in only
+   2 of 5 variants. The Crown is slow to retake (26.6 s budget), with retakes funnelling through the hatch, the Spiral or the Jib. That is the
+   opposite of the "Crown fortress" fear (O1).</li>
+   <li><b>Fakes are expensive</b>, as the outside simulator predicted: going down is cheap, coming back up is not.</li>
+   <li><b>My next design question:</b> the Crown retake. A second screened way up would weaken the lean without touching the Plunge, but only
+   if play confirms the lean; this model alone is not enough reason to change the map.</li>
+  </ul>
+  <h3 style="margin-top:4mm">In O3DE</h3>
+  <p class="note">The collision cooks to a PhysX mesh and the route driver runs real Iris Online movement against the 128 Hz authority. A plain box
+  collider carries the player, so movement, driver and server are sound. The cooked triangle-mesh collider loads without error but does not collide.
+  That blocker is isolated and open, so there are no in-engine PENSTOCK timings yet.</p>
+ </div>
+</div>""", "dense")
+
 page(f"""
 <div class="grid2">
- <div><div class="kicker">13 · Not established</div><h2>What nobody knows yet</h2><ul>
-  <li><b>Fun, balance and readability in real play.</b> No human has played PENSTOCK.</li>
+ <div><div class="kicker">16 · Not established</div><h2>What nobody knows yet</h2><ul>
+  <li><b>Fun, balance and readability in real play.</b> No human has played PENSTOCK. The bots (section 15) are a model with invented combat numbers.</li>
+  <li><b>PENSTOCK in O3DE.</b> The collision cooks, but the triangle-mesh collider does not collide yet (a box control does), so there are no in-engine timings.</li>
   <li><b>Timings in play.</b> Every time is a model lower bound.</li>
-  <li><b>Behaviour in O3DE.</b> The mesh is built to Iris's capsule (r 0.32, h 1.78), step (0.31 m) and jump (apex 1.21 m),
-      but it has not been imported, and the 30° slope limit is unconfirmed for 26.10.</li>
+  <li><b>Slopes and steps in O3DE.</b> The mesh is built to Iris's capsule (r 0.32, h 1.78), step (0.31 m) and jump (apex 1.21 m); the 30°
+      slope limit is unconfirmed for 26.10.</li>
   <li><b>The skill route (M2).</b> Unbuilt by decision: the timing gates leave it no fair home (G7). The claim stays unresolved.</li>
   <li><b>Runtime cost of the art.</b> These are Cycles renders, not the game's renderer.</li>
   <li><b>The Plunge vault.</b> The 0.86 s it costs is a model assumption.</li>

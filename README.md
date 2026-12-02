@@ -4,6 +4,14 @@ A multiplayer first-person movement prototype. Take opposite ends of CourtSessio
 
 [Download CourtSession for Windows x64](https://github.com/KirtusJ/iris-online/releases/tag/playtest-courtsession-2026-11-30) · [Playtest films and measurements](docs/playtests/README.md) · [Design library](#design-library) · [Iris](https://github.com/KirtusJ/iris-fps)
 
+## Blacklights
+
+Blacklights is the new Iris Online greyroom. Its first construction pass places the Overgrid five metres above the Labyrinth. Start on opposite floors, cross the open north–south bridge, drop into the courtyard, and return by the stairs. The thin east–west bridge rises above the open span. The diamonds mark the Gate and Long Leap reservations.
+
+In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
+
+The native level is `Levels/Blacklights/Blacklights.prefab`. The dimensions in `tools/build_blacklights.py` use the Map Book's northwest origin. Run `python tools/build_blacklights.py --check` to compare the generated scene and player with their committed assets.
+
 ## CourtSession
 
 Each connection controls its own character. The server owns both characters, and each client predicts its player’s movement through O3DE Multiplayer.

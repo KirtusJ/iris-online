@@ -1,0 +1,13 @@
+{
+  "materialType": "@gemroot:Atom_Feature_Common@/Assets/Materials/Types/Unlit.materialtype",
+  "materialTypeVersion": 1,
+  "propertyValues": {
+    "settings.color": [
+      0.02,
+      0.022,
+      0.038,
+      1
+    ],
+    "settings.useTexture": false
+  }
+}

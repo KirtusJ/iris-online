@@ -462,6 +462,7 @@ def check_trade(logs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
+    parser.add_argument("--level", choices=("CourtSession","Blacklights"), default="CourtSession")
     parser.add_argument("--port", type=int, default=33450)
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
@@ -576,8 +577,9 @@ def main():
         raise RuntimeError(f"{name} timed out waiting for {description}. See {logs / name}")
 
     try:
-        launch("server", "Server", f"sv_port {args.port}\nsv_portRange 0\nsv_terminateOnPlayerExit false\nLoadLevel levels/courtsession/courtsession.spawnable")
-        wait("server", lambda s: any("level load complete:" in line and "courtsession" in line for line in s.lower().splitlines()), "the court to load")
+        level = args.level.lower()
+        launch("server", "Server", f"sv_port {args.port}\nsv_portRange 0\nsv_terminateOnPlayerExit false\nLoadLevel levels/{level}/{level}.spawnable")
+        wait("server", lambda s: any("level load complete:" in line and level in line for line in s.lower().splitlines()), f"{args.level} to load")
         if args.clock_check:
             wait("server", lambda s: len(clock_rows(s, 0)) >= 7, "seven idle clock samples")
         for name in ("one", "two"):

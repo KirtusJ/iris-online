@@ -51,6 +51,7 @@ def main():
     shutil.copy2(root / "README.md", output)
     shutil.copy2(root / "tools/session.py", output)
     shutil.copy2(root / "tools/Play CourtSession.cmd", output)
+    shutil.copy2(root / "tools/Play Blacklights.cmd", output)
 
 
 if __name__ == "__main__":

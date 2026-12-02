@@ -1,16 +1,18 @@
 # ![Iris Online](.github/brand/iris-online.svg)
 
-A multiplayer first-person movement prototype. Take opposite ends of CourtSession, build speed along the galleries and track the other player through the gates. A dedicated server runs the court at 128 Hz.
+Iris Online is a multiplayer first-person movement prototype with a 128 Hz dedicated server. Blacklights is the current Arcade greyroom. CourtSession remains available as the earlier movement and equipment test.
 
 [Download CourtSession for Windows x64](https://github.com/KirtusJ/iris-online/releases/tag/playtest-courtsession-2026-11-30) · [Playtest films and measurements](docs/playtests/README.md) · [Design library](#design-library) · [Iris](https://github.com/KirtusJ/iris-fps)
 
 ## Blacklights
 
-Blacklights surrounds a 54 � 42 m courtyard inside a 96 � 68 m arena. The Overgrid follows a mostly single hallway around one central opening. Five metres below, the Labyrinth divides into four enclosed cross sections. Each offers a main passage, bypass halls, and two designated doors into the courtyard. The three corner towers and the northeast Spiral join adjacent cross sections. The north�south bridge crosses the open court and the enclosed east�west bridge passes above it.
+Blacklights surrounds a 54 × 42 m courtyard inside a 96 × 68 m arena. The Overgrid follows a mostly single hallway around one central opening. Five metres below, the Labyrinth divides into four enclosed cross sections. Each offers a main passage, bypass halls, and two designated doors into the courtyard. The three corner towers and the northeast Spiral join adjacent cross sections. The north–south bridge crosses the open court and the enclosed east–west bridge passes above it.
 
 In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
 
-The native level is `Levels/Blacklights/Blacklights.prefab`. The drawing coordinates in `tools/build_blacklights.py` keep the original bridge survey fixed. The larger shell starts at (−24, −17) on that grid. Run `python tools/build_blacklights.py --check` to verify the generated assets.
+The upper courtyard rim has 2.85 m screens. Two short viewing bays have 1.93 m sills and a 0.62 m foothold. Bridge entries, the launch and landing, and the climbing routes have narrow mouths with side walls.
+
+The native level is `Levels/Blacklights/Blacklights.prefab`. The plan in `tools/blacklights_architecture.py` uses metres east and south of the northwest corner. Run `python tools/build_blacklights.py --check` to verify the generated assets and `python tools/check_blacklights_plan.py` to check floor connectivity.
 
 ## CourtSession
 

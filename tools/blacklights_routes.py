@@ -26,6 +26,16 @@ def check(logs):
                   f"{tower} lower lintel {side}"]:
             raise ValueError(f"{tower} {side} opening: {hits}")
     result.append("Six tower doorways admitted three interior rays; both jambs and each lintel stopped the exterior rays")
+    shots=dict(re.findall(r"BL_SIGHT (\w+) \[([^\]]+)\]",logs["server"]))
+    for side in ("north","east"):
+        for condition in ("normal","approach"):
+            if shots.get(side+"_"+condition)!=side+" rim high sill":
+                raise ValueError(f"{side} viewing bay leaked a standing sightline: {shots}")
+        if shots.get(side+"_perched")!="clear":
+            raise ValueError(f"{side} perched eye could not see its surveyed courtyard target: {shots}")
+    if not shots.get("ordinary_screen","").startswith("north rim screen"):
+        raise ValueError(f"full-height rim leaked a raised-eye sightline: {shots}")
+    result.append("Both high sills blocked standing eyes and admitted perched eyes; the full-height control blocked the raised eye")
     for seat, owner, other in (("upper","one","two"), ("lower","two","one")):
         for process, role in (("server","authority"),(owner,"owner"),(other,"proxy")):
             log = logs[process]

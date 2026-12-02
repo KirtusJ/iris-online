@@ -42,6 +42,18 @@ local function setMove(self, key)
     if key then bus.OnPressed(InputEventNotificationId(key),1) end
     self.testKey=key
 end
+local function sight(label,x,y,z,tx,ty,tz)
+    local from,to=Vector3(x-48,34-y,z),Vector3(tx-48,34-ty,tz)
+    local delta=to-from
+    local physics=GetPhysicsSystem()
+    local scene=physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
+    local ray=RayCastRequest()
+    ray.Start,ray.Direction,ray.Distance=from,delta:GetNormalized(),delta:GetLength()
+    local result=scene:QueryScene(ray)
+    local hits=result.HitArray
+    local name=#hits==0 and "clear" or GameEntityContextRequestBus.Broadcast.GetEntityName(hits[1].EntityId)
+    Debug.Log("BL_SIGHT "..label.." ["..name.."]")
+end
 function Arcade:OnTick(dt)
     tickArcade(self,dt)
     if not self.role then return end
@@ -57,6 +69,13 @@ function Arcade:OnTick(dt)
         probe("J2",6,62,6,8)
         probe("J3",90,62,6,8)
         probe("spiral_base",89,6.5,6,8)
+        sight("north_normal",28.5,12.12,6.60,28.5,42,1.60)
+        sight("north_perched",28.5,12.12,7.23,28.5,42,1.60)
+        sight("north_approach",28.5,11.15,6.61,28.5,42,1.60)
+        sight("east_normal",75.87,38.3,6.60,45,38.3,1.60)
+        sight("east_perched",75.87,38.3,7.23,45,38.3,1.60)
+        sight("east_approach",76.9,38.3,6.61,45,38.3,1.60)
+        sight("ordinary_screen",39.5,11.7,7.23,39.5,34,1.6)
         for _,v in ipairs({{"J1",6,6,"east","south"},{"J2",6,62,"east","north"},
                            {"J3",90,62,"west","north"}}) do
             door(v[1],v[2],v[3],v[4]); door(v[1],v[2],v[3],v[5])

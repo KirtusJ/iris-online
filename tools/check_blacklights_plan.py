@@ -70,6 +70,44 @@ def distances(start,walkable):
     return dist
 
 
+def outside(space,rects):
+    def inside(cell):
+        x=(cell[0]+.5)*STEP
+        y=68-(cell[1]+.5)*STEP
+        return any(a<=x<=b and c<=y<=d for a,b,c,d in rects)
+    return {cell for cell in space if not inside(cell)}
+
+
+def check_crosses(walkable,upper):
+    # Seal the destinations (the court, towers, and Spiral). A transition
+    # between cross ends would then reveal a bypass around a junction wall.
+    shut=[(21,75,13,55),(83.8,94.3,1,12.2)]
+    for x,y in ((6,6),(6,62),(90,62)):
+        shut.append((x-3.53,x+3.53,y-3.53,y+3.53))
+    sides=outside(walkable,shut)
+    tests=[
+        ("north",(12,6.38),(81,8 if upper else 4.6),
+         (37.4,38.6,8.4,13.1) if upper else (37.4,38.6,2.5,6.7)),
+        ("east",(89,14.5),(90.38,56),
+         (81.5,86.5,25.3,26.7) if upper else (89.6,93.5,22.3,23.7)),
+        ("south",(12,62.38),(84,61.62),
+         (28.3,29.7,54.9,59.0) if upper else (28.3,29.7,62.2,66.0)),
+        ("west",(5.62,11.5),(6.38,56),
+         (7.4,12.6,25.3,26.7) if upper else (6.6,10.4,27.3,28.7)),
+    ]
+    origins={name:survey_cell(*xy) for name,xy,_,_ in tests}
+    for name,start,end,break_at in tests:
+        start,end=survey_cell(*start),survey_cell(*end)
+        connected=distances(start,sides)
+        if end not in connected or any(p in connected for s,p in origins.items() if s!=name):
+            raise ValueError(f"{name}: cross ends fail to meet exclusively at the designated junctions")
+        alternate=end in distances(start,outside(sides,[break_at]))
+        if alternate==upper:
+            raise ValueError(f"{name}: main-hall closure produced the wrong floor connectivity")
+    print("All four crosses join only at designated destinations; four "+
+          ("upper main-hall cuts sever their sides" if upper else "lower main-hall cuts retain bypasses"))
+
+
 def main():
     path=ROOT/"Levels/Blacklights/Blacklights.prefab"
     tree=json.loads(path.read_text())["Entities"]
@@ -77,11 +115,12 @@ def main():
     assert foundation["Components"]["Component_[3]"]["ShapeConfiguration"]["Box"]["Configuration"][:2]==[96,68]
     for label,z,start,targets in (
         ("Overgrid",5,(59.35,57),{"north bridgehead":(59.35,10),"west bend":(10,25),
-             "north gallery":(28,11.6),"east bend":(83.5,44),"south hall":(38,56.6),
+             "north gallery":(30.5,10.7),"east bend":(83.5,44),"south hall":(38,56.6),
              "spiral rim":(84.5,8)}),
         ("Labyrinth",0,(45,46),{"J1":(6,6),"J2":(6,62),"J3":(90,62),
              "spiral base":(89,6.5),"Catwalk":(45,61.7),"courtyard":(48,34)})):
         walkable=survey(tree,z)
+        check_crosses(walkable,z==5)
         lengths=distances(survey_cell(*start),walkable)
         for name,xy in targets.items():
             n=lengths.get(survey_cell(*xy))

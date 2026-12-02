@@ -18,6 +18,16 @@ CAT_STAIR = (51,54,60,63)
 PORTALS={"north":((32,35),(59,62)), "south":((33,36),(59,62)),
          "west":((24,27),(41,44)), "east":((23,26),(40,43))}
 
+# Upper rim intervals, in metres along each side. Ordinary panels stand 2.85 m
+# above the deck. Essential transit openings are just wide enough for the route.
+# At the two viewing stations the wall drops only to a high sill.
+RIM={
+    "north":[(27.1,29.9,"perch"),(32.65,34.35,"climb"),(57.76,60.94,"bridge")],
+    "south":[(57.76,60.94,"bridge"),(67.12,68.88,"climb")],
+    "west":[(21.12,22.88,"ramp"),(32.6,35.4,"launch"),(41.65,43.35,"climb")],
+    "east":[(21.12,22.88,"ramp"),(32.6,35.4,"landing"),(37.0,39.6,"perch"),(40.65,42.35,"climb")],
+}
+
 # Each upper side is one ordinary hallway. Short spurs are for the bridges,
 # vertical connections and the two opposite ledges.
 UPPER={
@@ -112,6 +122,40 @@ def reserved(upper):
     return rooms
 
 
+def upper_rim(level):
+    # A player may still drop from the open bridge. Route mouths and local
+    # climbs pierce the rim; their cheeks narrow the oblique views from the hall.
+    for side,intervals in RIM.items():
+        horizontal=side in ("north","south")
+        lo,hi=(21,75) if horizontal else (13,55)
+        edge={"north":13,"south":55,"west":21,"east":75}[side]
+        outward=-1 if side in ("north","west") else 1
+        def rim_box(tag,a,b,d0,d1,z0,z1,mat):
+            p,q=sorted((edge+outward*d0,edge+outward*d1))
+            span=(a,b,p,q) if horizontal else (p,q,a,b)
+            level.rect(side+" rim "+tag,*span,z0,z1,mat)
+        def panel(a,b,index):
+            if b<=a: return
+            rim_box(f"screen {index}",a,b,-.02,.42,5,7.85,"blacklights_wall")
+        prev=lo
+        for i,(a,b,kind) in enumerate(intervals):
+            panel(prev,a,i)
+            if kind=="perch":
+                rim_box("high sill",a,b,-.02,.42,5,6.91,"ink")
+                rim_box("perch coping",a,b,-.045,.445,6.88,6.93,"slate")
+                # A deliberate jump onto the 0.62-m foothold lifts the eye to
+                # 2.22 m. Full-height cheeks shield both sides of this short bay.
+                rim_box("foothold",a+.32,b-.32,.43,1.39,5,5.62,"blacklights_deck")
+                rim_box("left cheek",a-.19,a+.03,.42,1.53,5,7.85,"blacklights_wall")
+                rim_box("right cheek",b-.03,b+.19,.42,1.53,5,7.85,"blacklights_wall")
+            else:
+                length=.75 if kind=="climb" else 1.35
+                rim_box(kind+" left return",a-.22,a,-.015,length,5,7.7,"blacklights_wall")
+                rim_box(kind+" right return",b,b+.22,-.015,length,5,7.7,"blacklights_wall")
+            prev=b
+        panel(prev,hi,len(intervals))
+
+
 def build(level):
     rect,box=level.rect,level.box
     rect("Labyrinth foundation",0,96,0,68,-.55,0,"blacklights_lower")
@@ -124,6 +168,7 @@ def build(level):
     spiral_opening=(85.8,92.45,2.75,10.25)
     for i,span in enumerate(complement([COURT,spiral_opening,NW_STAIR,CAT_STAIR,*notches,*shafts])):
         rect(f"Overgrid deck {i+1:03}",*span,4.70,5,"blacklights_deck")
+    upper_rim(level)
     for upper,prefix,base,top in ((False,"Labyrinth",0,4.70),(True,"Overgrid",5,8.08)):
         for i,span in enumerate(complement(reserved(upper))):
             rect(f"{prefix} sealed bay {i+1:03}",*span,base,top,"blacklights_wall")

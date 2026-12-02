@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # portal centres preserve the topology even when two ways to an endpoint are open.
 TOWERS=(("J1",6,6,"east","south"),("J2",6,62,"north","east"),
         ("J3",90,62,"west","north"))
-WINGS=(("west_bend",10,25),("north",28,11.6),("north_bend",64,5),("spiral",84.5,8))
+WINGS=(("west_bend",10,25),("north",30.5,10.7),("north_bend",64,5),("spiral",84.5,8))
 
 
 def world(cell):

@@ -1,0 +1,92 @@
+-- Append before "return Arcade" in a test copy. Drive only ordinary owner
+-- input. Authority and both remote proxies observe native physics and replication.
+local tickArcade=Arcade.OnTick
+local peerReady=false
+local surveyed=false
+local function probe(label,x,y,z,dist)
+    local physics=GetPhysicsSystem()
+    local scene=physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
+    local ray=RayCastRequest()
+    ray.Start,ray.Direction,ray.Distance=Vector3(x-24,17-y,z),Vector3(0,0,-1),dist
+    local result=scene:QueryScene(ray)
+    local hits=result.HitArray
+    if #hits==0 then Debug.Log("BL_SURVEY "..label.." missed"); return end
+    local hit=hits[1]
+    Debug.Log(string.format("BL_SURVEY %s %.3f %s",label,hit.Position.z,GameEntityContextRequestBus.Broadcast.GetEntityName(hit.EntityId)))
+end
+local function setMove(self, key)
+    if self.testKey==key then return end
+    local bus=InputEventNotificationBus.Event
+    if self.testKey then bus.OnReleased(InputEventNotificationId(self.testKey),0) end
+    if key then bus.OnPressed(InputEventNotificationId(key),1) end
+    self.testKey=key
+end
+function Arcade:OnTick(dt)
+    tickArcade(self,dt)
+    if not self.role then return end
+    if self.role=="authority" and not surveyed then
+        surveyed=true
+        probe("deck",33,30,6,8)
+        probe("court",20,17,6,8)
+        probe("open",30.5,17,6,8)
+        probe("high",24,11,10,12)
+        probe("west_ramp",12,11,10,12)
+        probe("east_ramp",38,11,10,12)
+        probe("J1",2.8,2.8,6,8)
+        probe("J2",2.8,31.2,6,8)
+        probe("J3",45.2,31.2,6,8)
+        probe("spiral_base",43,5,6,8)
+    end
+    if self.role=="proxy" then peerReady=true end
+    local id=self.entityId
+    local p=TransformBus.Event.GetWorldTranslation(id)
+    self.testSeat=self.testSeat or (p.z>3 and "upper" or "lower")
+    local seat=self.testSeat
+    local upper=seat=="upper"
+    if self.elapsed >= (self.testSample or 0) then
+        self.testSample=self.elapsed+.055
+        Debug.Log(string.format("BL_ROUTE %s %s %.3f %.3f %.3f %.3f %d",self.role,seat,self.elapsed,p.x,p.y,p.z,CourtInputComponentBase.GetArcadeStatus(id)))
+    end
+    if self.role~="owner" or not peerReady then return end
+    self.testTime=(self.testTime or 0)+dt
+    local t=self.testTime
+    if t<1 then return end
+    self.stage=self.stage or 1
+    if upper then
+        if self.stage==1 then
+            setMove(self,"Forward")
+            if p.y>=5.2 then
+                self.stage,self.stopAt=2,t
+                setMove(self,nil)
+            end
+        elseif self.stage==2 then
+            if t-self.stopAt>1.2 then self.stage=3 end
+        elseif self.stage==3 then
+            setMove(self,"Left")
+            if p.x<=1.8 then self.stage=4; setMove(self,nil) end
+        elseif self.stage==4 and p.z<.15 then
+            setMove(self,"Right")
+            if p.x>5.5 then self.stage=5; setMove(self,nil) end
+        end
+    else
+        if self.stage==1 then
+            -- Revisit the same five metres for five seconds.
+            if not self.testKey or p.x<=-5.4 then setMove(self,"Right")
+            elseif p.x>=-.6 then setMove(self,"Left") end
+            if t>6.5 then self.stage=2; setMove(self,nil) end
+        elseif self.stage==2 then
+            if t>7.8 then self.stage=3 end
+        elseif self.stage==3 then
+            setMove(self,"Forward")
+            if p.y>6.5 then self.stage=4; setMove(self,nil) end
+        end
+    end
+    local done=upper and self.stage==5 or not upper and self.stage==4
+    if done and not self.testDone then
+        self.testDone=t
+    elseif self.testDone and t-self.testDone>.8 and not self.reported then
+        self.reported=true
+        Debug.Log("BL_ROUTE_DONE "..seat)
+    end
+end
+

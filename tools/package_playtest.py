@@ -50,6 +50,7 @@ def main():
     shutil.copytree(root / "ThirdParty", output / "ThirdParty", dirs_exist_ok=True)
     shutil.copy2(root / "README.md", output)
     shutil.copy2(root / "tools/session.py", output)
+    shutil.copy2(root / "tools/blacklights_routes.py", output)
     shutil.copy2(root / "tools/Play CourtSession.cmd", output)
     shutil.copy2(root / "tools/Play Blacklights.cmd", output)
 

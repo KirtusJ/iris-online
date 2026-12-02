@@ -1,0 +1,59 @@
+-- Run with Lua 5.4 from the checkout root. Time is in authoritative 128 Hz ticks.
+local Motion = dofile("Scripts/blacklightsmotion.lua")
+local sin, cos, pi=math.sin,math.cos,math.pi
+local function track(path, predicate, seconds, hz, offset)
+    local m=Motion.new()
+    for i=0,seconds*hz do
+        local t=i/hz
+        local tick=math.floor(t*128+.5)
+        local x,y,z,quiet=path(t)
+        m:observe(tick,x+offset,y-offset,z or 0,quiet)
+        predicate(t,m,tick)
+    end
+end
+local cases={
+    {"stationary", false, function() return 0,0 end},
+    {"turn in place", false, function() return 2,1 end},
+    {"blocked against wall", false, function() return 1,.00001 end},
+    {"local sidestep", false, function(t) return .9*sin(4*pi*t),0 end},
+    {"local circle", false, function(t) return .9*cos(2*pi*t),.9*sin(2*pi*t) end},
+    {"quiet walk", false, function(t) return 1.5*t,0,0,true end},
+    {"straight run", true, function(t) return 5*t,0 end},
+    {"corner", true, function(t) return 5*math.min(t,1),5*math.max(0,t-1) end},
+    {"stairs", true, function(t) return 4*t,0,2*t end},
+    {"open arc", true, function(t) return 5*cos(t),5*sin(t) end},
+    {"five-metre shuttle", false, function(t) return 5*(1-math.abs(2*(t%1)-1)),0 end},
+    {"transfer", false, function(t) return t<1 and 0 or 5,0 end},
+    {"vertical hops", false, function(t) return 0,0,.8*math.abs(sin(4*pi*t)) end},
+}
+for _,hz in ipairs({16,20}) do
+    for _,offset in ipairs({0,.5,1.75,47.25}) do
+        for _,case in ipairs(cases) do
+            track(case[3],function(t,m,k)
+                if t==2 or not case[2] then
+                    assert(m:canFlick(k)==case[2],case[1].." @"..tostring(t))
+                end
+            end,2,hz,offset)
+        end
+    end
+end
+track(function(t) return 6*math.min(2,t),0 end,function(t,m,k)
+    if t==2.1875 then assert(m:canFlick(k) and not m.active,"deliberate stop") end
+    if t>=2.375 then assert(not m:canFlick(k),"expired stop grace") end
+end,4,16,0)
+track(function(t)
+    if t<2 then return t*6,0 end
+    if t<3 then return 12-(t-2)*4,0 end
+    return 8,(t-3)*5
+end,function(t,m,k)
+    if t>=4.5 then assert(m.active and m:canFlick(k),"fresh route following reversal") end
+end,5,16,0)
+track(function(t) return 5*t,0,t>=2 and 5 or 0 end,function(t,m,k)
+    if t==2 then assert(not m:canFlick(k),"instant floor change") end
+    if t>=3.5 then assert(m.active,"recover on new floor") end
+end,4,16,0)
+track(function(t) return 9*(1-math.abs(2*((t/2)%1)-1)),0 end,function(t,m,k)
+    if t>=2 then assert(not m:canFlick(k),"repeated nine-metre shuttle") end
+end,12,16,0)
+print("13 route specimens x 2 sample rates x 4 origins, plus stop, reversal, floor change and repeated shuttle passed")
+

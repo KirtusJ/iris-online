@@ -463,6 +463,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
     parser.add_argument("--level", choices=("CourtSession","Blacklights"), default="CourtSession")
+    parser.add_argument("--blacklights-route", action="store_true", help="verify the instrumented Blacklights bridge, drop and shuttle trial")
     parser.add_argument("--port", type=int, default=33450)
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
@@ -477,6 +478,9 @@ def main():
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
     parser.add_argument("--client-fps", nargs=2, type=int, metavar=("ONE", "TWO"), help="set independent FPS limits in the scripted trial after connection")
     args = parser.parse_args()
+    if args.blacklights_route:
+        args.level = "Blacklights"
+        args.check = True
     if args.rejoin_check:
         args.check = True
     if args.stall_check:
@@ -597,6 +601,12 @@ def main():
             wait(name, lambda s: "CourtSession joined proxy" in s, "remote participant")
         wait("server", lambda s: s.count("CourtSession joined authority") >= 2, "two authoritative participants")
         print("Both clients own a player and see the other participant.", flush=True)
+        if args.blacklights_route:
+            from blacklights_routes import check
+            for name, seat in (("one", "upper"), ("two", "lower")):
+                wait(name, lambda s: f"BL_ROUTE_DONE {seat}" in s, f"{seat} route")
+            for report in check({name: read(name) for name in processes}):
+                print(report, flush=True)
         if args.practice_round:
             for name, seat in (("one", "west"), ("two", "east")):
                 wait(name, lambda s: f"COURT_PRACTICE_DONE {seat}" in s, "the end of independent play")

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317, landing_seat=None, manual_seat=None, cover_seat=None, observe_cover=False):
+def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317, landing_seat=None, manual_seat=None, cover_seat=None, observe_cover=False, blacklights=False):
     if landing_seat and (not practice or landing_seat not in ("west", "east")):
         raise ValueError("Choose --practice and a west or east landing seat")
     if manual_seat and (not practice or manual_seat not in ("west", "east") or manual_seat == landing_seat):
@@ -30,6 +30,14 @@ def prepare(destination, session=False, maneuvers=False, strafes=False, duel=Fal
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
+    if blacklights:
+        script = destination / "Scripts/blacklights.lua"
+        body = script.read_text().rstrip()
+        if not body.endswith("return Arcade"):
+            raise ValueError("expected the Blacklights participant script")
+        fixture = (ROOT/"tools/blacklights_route.test").read_text()
+        script.write_text(body.removesuffix("return Arcade")+fixture+"\nreturn Arcade\n")
+        return
     if session or maneuvers or strafes or duel or trade or practice:
         script = destination / "Scripts/participant.lua"
         content = script.read_text().rstrip()
@@ -138,11 +146,12 @@ if __name__ == "__main__":
     trial.add_argument("--trade", action="store_true", help="prepare the simultaneous elimination trial")
     trial.add_argument("--duel", action="store_true", help="prepare the two-client combat contact trial")
     trial.add_argument("--session", action="store_true")
+    trial.add_argument("--blacklights-route", action="store_true", help="prepare the two-floor bridge and court route test")
     trial.add_argument("--maneuvers", action="store_true", help="prepare the two-player brake and steer trial")
     trial.add_argument("--strafes", action="store_true", help="prepare the two-player linked air-strafe trial")
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed, args.landing_seat, args.manual_seat, args.cover_seat, args.observe_cover)
+        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed, args.landing_seat, args.manual_seat, args.cover_seat, args.observe_cover, args.blacklights_route)
     else:
         check(args.log)

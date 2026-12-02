@@ -180,7 +180,8 @@ function Participant:CreateInput(dt)
     self.predictionPhase = self.predictionPhase + math.floor(dt * 1000000 + 0.5) * 128
     local steps = math.floor(self.predictionPhase / 1000000)
     self.predictionPhase = self.predictionPhase % 1000000
-    return CourtInputComponentNetworkInput.CreateFromValues(self.forward-self.back, self.right-self.left,
+    local pace = self.walkSpeedScale or 1
+    return CourtInputComponentNetworkInput.CreateFromValues((self.forward-self.back)*pace, (self.right-self.left)*pace,
         self.yaw, self.steerYaw, self.steer, self.jump, self.brake, math.min(steps,32),
         self.fire, self.fireYaw, self.firePitch, self.collect, CourtInputComponentBase.GetLife(self.entityId))
 end

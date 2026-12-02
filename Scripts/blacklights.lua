@@ -5,9 +5,62 @@ for key,method in pairs(Base) do
     if type(method)=="function" then Arcade[key]=method end
 end
 
+local leases={}
+local function child(parent,name)
+    local children=TransformBus.Event.GetChildren(parent)
+    for i=1,#children do
+        if GameEntityContextRequestBus.Broadcast.GetEntityName(children[i])==name then return children[i] end
+    end
+end
+
+local function targetOffset(dx,dy)
+    local d=math.sqrt(dx*dx+dy*dy)
+    if d<.001 then return Vector3(0,0,0) end
+    local scale=math.min(.32,d*.5)/d
+    return Vector3(dx*scale,dy*scale,0)
+end
+
+function Arcade:OnTick(dt)
+    Base.OnTick(self,dt)
+    if self.role~="proxy" then return end
+    local camera=CameraSystemRequestBus.Broadcast.GetActiveCamera()
+    if not camera or not camera:IsValid() then return end
+    if not self.marker then
+        local root=TransformBus.Event.GetParentId(camera)
+        for slot=1,5 do
+            if not leases[slot] then
+                self.marker=child(root,"Tune marker "..slot)
+                if self.marker then self.markerSlot,leases[slot]=slot,true end
+                break
+            end
+        end
+    end
+    if not self.marker then return end
+    local p=TransformBus.Event.GetWorldTranslation(self.entityId)
+    local eye=TransformBus.Event.GetWorldTranslation(camera)
+    local dx,dy=eye.x-p.x,eye.y-p.y
+    local visible=CourtInputComponentBase.GetHealth(self.entityId)>0
+    RenderMeshComponentRequestBus.Event.SetVisibility(self.marker,visible)
+    TransformBus.Event.SetWorldTranslation(self.marker,p+targetOffset(dx,dy))
+    TransformBus.Event.SetWorldRotationQuaternion(self.marker,Quaternion.CreateRotationZ(math.atan(dx,-dy)))
+end
+
+function Arcade:OnDeactivate()
+    if self.marker then
+        TransformBus.Event.SetWorldTranslation(self.marker,Vector3(0,0,-100))
+        leases[self.markerSlot]=nil
+    end
+    Base.OnDeactivate(self)
+end
+
 function Arcade:OnActivate()
     self.motion = Motion.new()
     Base.OnActivate(self)
+end
+
+function Arcade:BindControls()
+    Base.BindControls(self)
+    self:Bind("QuietWalk",function() self.walkSpeedScale=.20 end,function() self.walkSpeedScale=1 end)
 end
 
 function Arcade:FollowOwner(position,dt)
@@ -19,7 +72,14 @@ function Arcade:FollowOwner(position,dt)
     self.body = self.body or require("Scripts.irisbody").new(camera)
     if self.body then self.body:Step(p,self.yaw,CharacterGameplayRequestBus.Event.IsOnGround(self.entityId),dt or 0) end
     local status = CourtInputComponentBase.GetArcadeStatus(self.entityId)
-    local text = ({"MOVE TO TUNE","TUNE READY","RECOVERING","HIGH BRIDGE  /  TRANSIT","RETURNING"})[status+1]
+    local text = ({"MOVE TO TUNE","TUNE READY","RECOVERING","HIGH BRIDGE  /  TRANSIT","RETURNING","PREPARING"})[status+1]
+    self.hand=self.hand or child(camera,"Tune hand")
+    if self.hand then
+        self.lift=(self.lift or 0)+((status==5 and 1 or 0)-(self.lift or 0))*(1-math.exp(-30*(dt or 0)))
+        local release=math.max(0,(self.flickUntil or 0)-self.elapsed)/.14
+        TransformBus.Event.SetLocalTranslation(self.hand,Vector3(.205,.475+.045*release,-.182+.045*self.lift)*.4)
+        TransformBus.Event.SetLocalRotationQuaternion(self.hand,Quaternion.CreateRotationZ(-.20)*Quaternion.CreateRotationX(-.14+.43*self.lift-.21*release))
+    end
     DebugDrawRequestBus.Broadcast.DrawTextOnScreen("IRIS ONLINE   /   BLACKLIGHTS     "..(text or ""),Color(.85,.93,1,1),0)
     if position then return TransformBus.Event.GetWorldTranslation(camera) end
 end
@@ -33,11 +93,14 @@ function Arcade:OnCourtStep(tick,dt)
     Base.OnCourtStep(self,tick,dt)
     local life=state.GetLife(id)
     if life~=self.motionLife then
-        self.motion,self.motionLife,self.readyAt=Motion.new(),life,tick
+        self.motion,self.motionLife,self.readyAt,self.gesture=Motion.new(),life,tick,nil
     end
     local p=TransformBus.Event.GetWorldTranslation(id)
-    if tick%8==0 and not self.downTick then self.motion:observe(tick,p.x,p.y,p.z,false) end
-    local status = self.downTick and 4 or transit(p) and 3 or tick<self.readyAt and 2 or self.motion:canFlick(tick) and 1 or 0
+    if tick%8==0 and not self.downTick then
+        local axes=math.max(math.abs(self.held.forward),math.abs(self.held.right))
+        self.motion:observe(tick,p.x,p.y,p.z,axes>0 and axes<=.21)
+    end
+    local status = self.downTick and 4 or transit(p) and 3 or tick<self.readyAt and 2 or self.gesture and 5 or self.motion:canFlick(tick) and 1 or 0
     if status~=state.GetArcadeStatus(id) then state.SetArcadeStatus(id,status) end
 end
 
@@ -53,14 +116,8 @@ local function diskHit(eye,dir,center,radius)
     return (eye+dir*t-center):GetLengthSq()<=radius*radius and t or nil
 end
 
-function Arcade:OnCourtCombatStep(tick)
-    local state,id,cmd=CourtInputComponentBase,self.entityId,self.held
-    if cmd.life~=state.GetLife(id) or not cmd.fire or cmd.fire==self.lastFire then return end
-    self.lastFire=cmd.fire
-    if self.downTick and self.downTick~=tick then return end
-    if state.GetArcadeStatus(id)~=1 or tick<self.readyAt then return end
-    local yaw,pitch=cmd.fireYaw,cmd.firePitch
-    if not (math.abs(yaw)<=math.pi+.001 and math.abs(pitch)<=1.451) then return end
+local function trace(self,yaw,pitch)
+    local state,id=CourtInputComponentBase,self.entityId
     local physics=GetPhysicsSystem()
     local scene=physics and physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
     if not scene then return end
@@ -79,25 +136,66 @@ function Arcade:OnCourtCombatStep(tick)
     for _,peer in pairs(self.racks.players) do
         if peer~=self and state.GetHealth(peer.entityId)>0 then
             local foot=TransformBus.Event.GetWorldTranslation(peer.entityId)
+            foot=foot+targetOffset(eye.x-foot.x,eye.y-foot.y)
             local a=diskHit(eye,dir,foot+Vector3(0,0,1.58),.15)
             local b=diskHit(eye,dir,foot+Vector3(0,0,1.12),.20)
             local t=math.min(a or math.huge,b or math.huge)
             if t<nearest then nearest,target=t,peer end
         end
     end
-    self.readyAt=tick+640
-    if target then
-        state.SetHealth(target.entityId,0)
-        target.downTick=tick
-        self.readyAt=tick
+    return {shooter=self,target=target,start=eye+Vector3(.17*math.cos(yaw),.17*math.sin(yaw),-.13),finish=eye+dir*nearest}
+end
+
+local function release(self,tick)
+    local state,id,cmd=CourtInputComponentBase,self.entityId,self.held
+    if cmd.life~=state.GetLife(id) or self.downTick then self.gesture=nil; return end
+    local fresh=cmd.fire and cmd.fire~=self.lastFire
+    if fresh then self.lastFire=cmd.fire end
+    local status=state.GetArcadeStatus(id)
+    if status~=1 and status~=5 then self.gesture=nil; return end
+    local gesture=self.gesture
+    if gesture then
+        if tick<gesture.tick then return end
+        self.gesture=nil
+        return trace(self,gesture.yaw,gesture.pitch)
     end
-    state.SetShotResult(id,target and 4 or 0)
-    state.SetLineStart(id,eye+Vector3(.17*math.cos(yaw),.17*math.sin(yaw),-.13))
-    state.SetLineEnd(id,eye+dir*nearest)
-    state.SetLineSerial(id,(state.GetLineSerial(id)+1)%4294967296)
+    if fresh and math.abs(cmd.fireYaw)<=math.pi+.001 and math.abs(cmd.firePitch)<=1.451 then
+        self.gesture={tick=tick+13,yaw=cmd.fireYaw,pitch=cmd.firePitch}
+    end
+end
+
+local lastTick,lastWorld
+function Arcade:OnCourtCombatStep(tick)
+    -- All sweeps finish before this broadcast. Read every release against the
+    -- same scene, then commit losses and grant resets only to living attackers.
+    local world=self.racks.players
+    if lastTick==tick and lastWorld==world then return end
+    lastTick,lastWorld=tick,world
+    local shots={}
+    for _,player in pairs(world) do
+        local shot=release(player,tick)
+        if shot then shots[#shots+1]=shot end
+    end
+    local state=CourtInputComponentBase
+    for _,shot in ipairs(shots) do
+        if shot.target then
+            state.SetHealth(shot.target.entityId,0)
+            shot.target.downTick,shot.target.gesture=tick,nil
+        end
+    end
+    for _,shot in ipairs(shots) do
+        local player=shot.shooter
+        local id=player.entityId
+        player.readyAt=shot.target and not player.downTick and tick or tick+640
+        state.SetShotResult(id,shot.target and 4 or 0)
+        state.SetLineStart(id,shot.start)
+        state.SetLineEnd(id,shot.finish)
+        state.SetLineSerial(id,(state.GetLineSerial(id)+1)%4294967296)
+    end
 end
 
 function Arcade:ShowLine(start,finish)
+    if self.role=="owner" then self.flickUntil=self.elapsed+.14 end
     DebugDrawRequestBus.Broadcast.DrawLineLocationToLocation(start,finish,Color(.73,.89,1,1),.09)
 end
 

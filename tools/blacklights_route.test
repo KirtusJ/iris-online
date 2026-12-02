@@ -32,10 +32,10 @@ function Arcade:OnTick(dt)
         probe("high",24,11,10,12)
         probe("west_ramp",12,11,10,12)
         probe("east_ramp",38,11,10,12)
-        probe("J1",2.8,2.8,6,8)
-        probe("J2",2.8,31.2,6,8)
-        probe("J3",45.2,31.2,6,8)
-        probe("spiral_base",43,5,6,8)
+        probe("J1",-18.5,-11.5,6,8)
+        probe("J2",-18.5,45.5,6,8)
+        probe("J3",66.5,45.5,6,8)
+        probe("spiral_base",65,-9,6,8)
     end
     if self.role=="proxy" then peerReady=true end
     local id=self.entityId

@@ -6,11 +6,11 @@ A multiplayer first-person movement prototype. Take opposite ends of CourtSessio
 
 ## Blacklights
 
-Blacklights is the new Iris Online greyroom. Its first construction pass places the Overgrid five metres above the Labyrinth. Start on opposite floors, cross the open north–south bridge, drop into the courtyard, and return by the stairs. The thin east–west bridge rises above the open span. The diamonds mark the Gate and Long Leap reservations.
+Blacklights is the new Iris Online greyroom. The 96 × 68 m arena places the Overgrid five metres above the Labyrinth. Bent galleries thread between four cuts in the upper deck. The lower passages lead into three secluded, chamfered tower junctions with two doorways apiece. Start on opposite floors, cross the open north–south bridge, drop into the courtyard, and return by the stairs. The thin east–west bridge rises above the open span. The diamonds mark the Gate and Long Leap reservations.
 
 In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
 
-The native level is `Levels/Blacklights/Blacklights.prefab`. The dimensions in `tools/build_blacklights.py` use the Map Book's northwest origin. Run `python tools/build_blacklights.py --check` to compare the generated scene and player with their committed assets.
+The native level is `Levels/Blacklights/Blacklights.prefab`. The drawing coordinates in `tools/build_blacklights.py` keep the original bridge survey fixed. The larger shell starts at (−24, −17) on that grid. Run `python tools/build_blacklights.py --check` to verify the generated assets.
 
 ## CourtSession
 

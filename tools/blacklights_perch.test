@@ -63,10 +63,10 @@ function Arcade:OnTick(dt)
     elseif self.stage=="jump" and self.elapsed>=self.launchAt then
         button("Jump",true);button("Jump",false)
         self.stage="flight"
-    elseif self.stage=="flight" and p.y<=22.09 and p.z>5.70 then
+    elseif self.stage=="flight" and p.y<=22.09 and p.z>8.20 then
         go(self,false,true);button("Brake",true)
         self.stage="land"
-    elseif self.stage=="land" and math.abs(p.z-5.63)<.065 and CharacterGameplayRequestBus.Event.IsOnGround(self.entityId) then
+    elseif self.stage=="land" and math.abs(p.z-8.13)<.065 and CharacterGameplayRequestBus.Event.IsOnGround(self.entityId) then
         button("Brake",false);self.settledAt=self.elapsed
         self.stage="perched"
     elseif self.stage=="perched" and self.elapsed-self.settledAt>1.2 then

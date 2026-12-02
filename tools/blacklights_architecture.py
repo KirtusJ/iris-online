@@ -10,12 +10,21 @@ COURT = (21,75,13,55)
 HALL_WIDTH = 3.20
 HOP_HEADROOM = 3.45
 TOWER_RADIUS = 4.10
+DECK = 7.50
+SLAB = .30
+HIGH_BRIDGE = DECK+4
+ROOF = 18.5
+SPIRAL_CENTER = (84.6,11)
+SPIRAL_RADIUS = 4.8
+SPIRAL_WIDTH = 3.8
+SPIRAL_STEPS = 44
+SPIRAL_ARC = 1.5*math.pi
 BOUNDS = (1,95,1,67)
 TOWERS = (("J1",6,6,("east","south")),("J2",6,62,("east","north")),
           ("J3",90,62,("west","north")))
-SPIRAL = (84,94,1,12)
-NW_STAIR = (12,15,15,18)
-CAT_STAIR = (51,54,60,63)
+SPIRAL = (75.15,95,1,21.0)
+NW_STAIR = (10.8,17.2,13.2,20.6)
+CAT_STAIR = (49.6,56,59.5,66.9)
 # Two designated court mouths per lower cross. The intervening foundations run
 # to the underside of the upper deck, including above each doorway lintel.
 PORTALS={"north":((31.9,35.1),(58.9,62.1)), "south":((32.9,36.1),(58.9,62.1)),
@@ -34,17 +43,17 @@ RIM={
 # Each upper side is one ordinary hallway. Short spurs are for the bridges,
 # vertical connections and the two opposite ledges.
 UPPER={
-    "north":[(6,6.38),(22,6.38),(22,9.55),(42,9.55),(42,5),(65,5),(65,8),(89,8)],
-    "east":[(89,7),(89,18),(84,18),(84,29),(78.65,29),(78.65,42),(83.5,42),(83.5,53),(90.38,53),(90.38,62)],
-    "south":[(6,62.38),(20,62.38),(20,58.6),(40,58.6),(40,63),(61,63),(61,58.6),(77,58.6),(77,61.62),(90,61.62)],
+    "north":[(6,6.38),(22,6.38),(22,9.55),(42,9.55),(42,5),(65,5),(65,8),(76.7,8),(76.7,2.8),(88.2,2.8)],
+    "east":[(93,6.2),(93,19.6),(84,19.6),(84,29),(78.65,29),(78.65,42),(83.5,42),(83.5,53),(90.38,53),(90.38,62)],
+    "south":[(6,62.38),(20,62.38),(20,58.6),(40,58.6),(40,57.25),(61,57.25),(61,58.6),(77,58.6),(77,61.62),(90,61.62)],
     "west":[(5.62,6),(5.62,19),(10,19),(10,29),(17.35,29),(17.35,39),(8,39),(8,51),(6.38,51),(6.38,62)],
 }
 UPPER_SPURS=[
-    [(59.3,5),(59.3,14)],[(59.3,63),(59.3,54)],
-    [(10,19),(13.5,19),(13.5,13)],[(52.5,63),(52.5,59)],
+    [(59.3,5),(59.3,14)],[(59.3,57.25),(59.3,54)],
+    [(10,19),(13.5,19),(13.5,13)],[(54.4,57.25),(54.4,59.5)],
     [(10,21),(18.5,21),(18.5,23)],[(84,22),(76,22)],
     [(18,34),(21,34)],[(78,34),(75,34)],
-    [(44,63),(44,57)],[(33.5,9.55),(33.5,13)],
+    [(44,57.25),(44,57)],[(33.5,9.55),(33.5,13)],
     [(68,58.6),(68,54)],[(8,43),(21,43)],[(83.5,43),(75,43)]
 ]
 # Main corridors and bypasses share junctions within a cross. The four sectors
@@ -65,7 +74,7 @@ BYPASSES=[
     [(87,45),(92,45),(92,55),(90.38,55)],
     [(18,62.38),(18,57.6),(34.5,57.6),(34.5,64)],
     [(34.5,57.6),(45,57.6),(45,61.7)],
-    [(43,61.7),(43,65),(55.5,65),(55.5,61.7)],
+    [(43,61.7),(43,65),(47.4,65),(47.4,57.5),(57.8,57.5),(57.8,61.7)],
     [(60.5,61.7),(60.5,57.6),(71,57.6),(71,64.2)],
     [(71,57.6),(78,57.6),(78,61.62)],
     [(5.62,16),(13.5,16),(13.5,22),(17.5,22),(17.5,30),(8.4,30)],
@@ -138,25 +147,25 @@ def upper_rim(level):
         def rim_box(tag,a,b,d0,d1,z0,z1,mat):
             p,q=sorted((edge+outward*d0,edge+outward*d1))
             span=(a,b,p,q) if horizontal else (p,q,a,b)
-            level.rect(side+" rim "+tag,*span,z0,z1,mat)
+            level.rect(side+" rim "+tag,*span,DECK+z0,DECK+z1,mat)
         def panel(a,b,index):
             if b<=a: return
-            rim_box(f"screen {index}",a,b,-.02,.42,5,7.85,"blacklights_wall")
+            rim_box(f"screen {index}",a,b,-.02,.42,0,3.40,"blacklights_wall")
         prev=lo
         for i,(a,b,kind) in enumerate(intervals):
             panel(prev,a,i)
             if kind=="perch":
-                rim_box("high sill",a,b,-.02,.42,5,6.91,"ink")
-                rim_box("perch coping",a,b,-.045,.445,6.88,6.93,"slate")
+                rim_box("high sill",a,b,-.02,.42,0,1.91,"ink")
+                rim_box("perch coping",a,b,-.045,.445,1.88,1.93,"slate")
                 # A deliberate jump onto the 0.62-m foothold lifts the eye to
                 # 2.22 m. Full-height cheeks shield both sides of this short bay.
-                rim_box("foothold",a+.32,b-.32,.43,1.39,5,5.62,"blacklights_deck")
-                rim_box("left cheek",a-.19,a+.03,.42,1.53,5,7.85,"blacklights_wall")
-                rim_box("right cheek",b-.03,b+.19,.42,1.53,5,7.85,"blacklights_wall")
+                rim_box("foothold",a+.32,b-.32,.43,1.39,0,.62,"blacklights_deck")
+                rim_box("left cheek",a-.19,a+.03,.42,1.53,0,3.40,"blacklights_wall")
+                rim_box("right cheek",b-.03,b+.19,.42,1.53,0,3.40,"blacklights_wall")
             else:
                 length=.75 if kind=="climb" else 1.35
-                rim_box(kind+" left return",a-.22,a,-.015,length,5,7.7,"blacklights_wall")
-                rim_box(kind+" right return",b,b+.22,-.015,length,5,7.7,"blacklights_wall")
+                rim_box(kind+" left return",a-.22,a,-.015,length,0,3.15,"blacklights_wall")
+                rim_box(kind+" right return",b,b+.22,-.015,length,0,3.15,"blacklights_wall")
             prev=b
         panel(prev,hi,len(intervals))
 
@@ -169,20 +178,23 @@ def shaft_center(x,y,doors):
 def build(level):
     rect,box=level.rect,level.box
     rect("Labyrinth foundation",0,96,0,68,-.55,0,"blacklights_lower")
-    rect("Upper darkness",0,96,0,68,13.5,13.75,"graphite")
+    for i,span in enumerate(complement([COURT],(0,96,0,68))):
+        rect(f"Overgrid outer canopy {i+1}",*span,ROOF,ROOF+.25,"graphite")
     for name,span in (("north",(0,96,0,1)),("south",(0,96,67,68)),
                       ("west",(0,1,1,67)),("east",(95,96,1,67))):
-        rect(name+" perimeter",*span,0,13.5,"graphite")
+        rect(name+" perimeter",*span,0,ROOF,"graphite")
     notches=[(31.8,35.2,11.6,13),(75,76.4,39.8,43),(66.6,69.4,55,56.5),(19.6,21,41,44)]
     shafts=[]
     for _,x,y,doors in TOWERS:
         cx,cy=shaft_center(x,y,doors)
         shafts.append((cx-1.45,cx+1.45,cy-1.45,cy+1.45))
-    spiral_opening=(85.8,92.45,2.75,10.25)
+    cx,cy=SPIRAL_CENTER
+    well=SPIRAL_RADIUS+SPIRAL_WIDTH/2+.15
+    spiral_opening=(cx-well,cx+well,cy-well,cy+well)
     for i,span in enumerate(complement([COURT,spiral_opening,NW_STAIR,CAT_STAIR,*notches,*shafts])):
-        rect(f"Overgrid deck {i+1:03}",*span,4.70,5,"blacklights_deck")
+        rect(f"Overgrid deck {i+1:03}",*span,DECK-SLAB,DECK,"blacklights_deck")
     upper_rim(level)
-    for upper,prefix,base,top in ((False,"Labyrinth",0,4.70),(True,"Overgrid",5,8.08)):
+    for upper,prefix,base,top in ((False,"Labyrinth",0,DECK-SLAB),(True,"Overgrid",DECK,DECK+4.65)):
         for i,span in enumerate(complement(reserved(upper))):
             rect(f"{prefix} sealed bay {i+1:03}",*span,base,top,"blacklights_wall")
     # The strict inner foundation spans interrupted by flush, low doorways.
@@ -195,10 +207,10 @@ def build(level):
             rect(side+" foundation "+label,*span,bottom,top,"ink")
         current=lo
         for i,(a,b) in enumerate(gaps,1):
-            face("wall "+str(i),current,a,0,4.7)
-            face("portal "+str(i),a,b,HOP_HEADROOM,4.7)
+            face("wall "+str(i),current,a,0,DECK-SLAB)
+            face("portal "+str(i),a,b,HOP_HEADROOM,DECK-SLAB)
             current=b
-        face("end wall",current,hi,0,4.7)
+        face("end wall",current,hi,0,DECK-SLAB)
     # Four local baffle groups keep a large central clearing under the skyline.
     for sx in (-1,1):
         for sy in (-1,1):
@@ -207,39 +219,53 @@ def build(level):
             for j,span in enumerate(ribbon(pts,.45)):
                 rect(f"Courtyard elbow {sx} {sy} {j}",*span,0,2.30,"blacklights_wall")
             box(f"Court return {sx} {sy}",48+sx*12,34+sy*3.4,1.12,.48,3.7,2.24,"blacklights_wall")
-    rect("Open bridge",57.75,60.95,13,55,4.70,5,"ink")
+    rect("Open bridge",57.75,60.95,13,55,DECK-SLAB,DECK,"ink")
     for x in (57.83,60.87):
-        rect(f"Bridge edge {x}",x-.025,x+.025,13,55,5.001,5.009,"ice",solid=False)
-    rect("High bridge",31,65,20.4,23.6,8.70,9,"slate")
+        rect(f"Bridge edge {x}",x-.025,x+.025,13,55,DECK+.001,DECK+.009,"ice",solid=False)
+    rect("High bridge",31,65,20.4,23.6,HIGH_BRIDGE-SLAB,HIGH_BRIDGE,"slate")
     for y in (20.32,23.68):
-        box(f"High sill {y}",48,y,9.73,34,.16,1.46,"ink")
-        box(f"High header {y}",48,y,12.39,34,.16,.26,"graphite")
+        box(f"High sill {y}",48,y,HIGH_BRIDGE+.73,34,.16,1.46,"ink")
+        box(f"High header {y}",48,y,HIGH_BRIDGE+3.39,34,.16,.26,"graphite")
         for x in (31.1,37,43,49,55,61,64.9):
-            box(f"High aperture {x} {y}",x,y,11.36,.085,.16,1.80,"ink")
-    rect("Bridge canopy",31,65,20.24,23.76,9+HOP_HEADROOM,9+HOP_HEADROOM+.22,"graphite")
+            box(f"High aperture {x} {y}",x,y,HIGH_BRIDGE+2.36,.085,.16,1.80,"ink")
+    rect("Bridge canopy",31,65,20.24,23.76,HIGH_BRIDGE+HOP_HEADROOM,HIGH_BRIDGE+HOP_HEADROOM+.22,"graphite")
     theta=math.atan2(4,12)
     for side,x,sign in (("West",25,-1),("East",71,1)):
-        box(side+" bridge approach",x-sign*.12*math.sin(theta),22,7-.12*math.cos(theta),
+        box(side+" bridge approach",x-sign*.12*math.sin(theta),22,DECK+2-.12*math.cos(theta),
             math.hypot(12,4),HALL_WIDTH,.24,"slate",[0,sign*math.degrees(theta),0])
-    level.switchback("Northwest stairs",12,15,3)
-    level.switchback("Catwalk stairs",51,60,3)
-    for i in range(29):
-        t=i*1.75*math.pi/28
-        box(f"Spiral tread {i+1:02}",89+3.1*math.cos(t),6.5+3.1*math.sin(t),5*(i+1)/29-.11,
-            1.65,.82,.22,"slate" if i%4==0 else "blacklights_deck",[0,0,-math.degrees(t)])
-    rect("Spiral exit",90.5,94.1,1,4.49,4.76,5,"blacklights_deck")
+    level.switchback("Northwest stairs",NW_STAIR)
+    level.switchback("Catwalk stairs",CAT_STAIR)
+    half_step=SPIRAL_ARC/(2*(SPIRAL_STEPS-1))
+    tread_depth=2*(SPIRAL_RADIUS+SPIRAL_WIDTH/2)*math.tan(half_step)+.05
+    for i in range(SPIRAL_STEPS):
+        t=2*half_step*i
+        top=DECK*(i+1)/SPIRAL_STEPS
+        x,y=cx+SPIRAL_RADIUS*math.cos(t),cy+SPIRAL_RADIUS*math.sin(t)
+        rot=[0,0,-math.degrees(t)]
+        box(f"Spiral tread {i+1:02}",x,y,top-.11,SPIRAL_WIDTH,tread_depth,.22,
+            "slate" if i%5==0 else "blacklights_deck",rot)
+        if i%5==0 or i==SPIRAL_STEPS-1:
+            box(f"Spiral inner index {i+1:02}",x-1.50*math.cos(t),y-1.50*math.sin(t),
+                top+.007,.48,.075,.014,"ice",rot,False)
+    rect("Spiral upper landing",cx,94.9,cy-SPIRAL_RADIUS-SPIRAL_WIDTH/2,
+         cy-SPIRAL_RADIUS+SPIRAL_WIDTH/2,DECK-SLAB,DECK,"blacklights_deck")
+    rect("Spiral lower landing",cx+SPIRAL_RADIUS-SPIRAL_WIDTH/2,cx+SPIRAL_RADIUS+SPIRAL_WIDTH/2,
+         cy-3.9,cy,-.12,0,"blacklights_deck")
+    box("Spiral mast",cx,cy,(DECK+2.2)/2,.52,.52,DECK+2.2,"graphite")
+    for h in (1.6,DECK+1.6):
+        box(f"Spiral mast band {h}",cx,cy,h,.54,.54,.12,"cobalt",solid=False)
     for label,x,y,doors in TOWERS: level.tower(label,x,y,doors)
-    for i in range(5):
-        box(f"North ascent ledge {i+1}",33.5+(.58 if i%2 else -.58),16.35-i*.9,.62+i*.87,
+    for i in range(8):
+        box(f"North ascent ledge {i+1}",33.5+(.58 if i%2 else -.58),19.1-i*.79,.62+i*.90,
             1.48,.9,.24,"slate")
-    slope=math.atan2(3.75,5.7)
-    box("South inclined foundation",68,51.5,1.77,1.7,math.hypot(3.75,5.7),.28,"ink",[-math.degrees(slope),0,0])
-    box("South catch",68,55.25,4.4,1.75,1.05,.22,"slate")
-    box("East grapple shelf",75.4,41.5,3.95,1.36,1.85,.24,"slate")
-    box("West underledge transfer",20.7,42.4,3.5,1.22,1.6,.26,"slate")
-    rect("Catwalk soffit",39.4,50.9,59.1,63.4,HOP_HEADROOM,HOP_HEADROOM+.22,"graphite")
-    for name,x,y,z,mat in (("Gate threshold",48,34,0,"violet"),("Gate return",44,57.5,5,"violet"),
-                           ("Faith plate",18.6,34,5,"ice"),("Leap receiver",77.4,34,5,"ice"),
+    slope=math.atan2(DECK-1.25,8.8)
+    box("South inclined foundation",68,50.1,(DECK-1.25)/2-.11,1.7,math.hypot(DECK-1.25,8.8),.28,"ink",[-math.degrees(slope),0,0])
+    box("South catch",68,55.25,DECK-.60,1.75,1.05,.22,"slate")
+    box("East grapple shelf",75.4,41.5,DECK-1.05,1.36,1.85,.24,"slate")
+    box("West underledge transfer",20.7,42.4,DECK-1.5,1.22,1.6,.26,"slate")
+    rect("Catwalk soffit",39.4,50.9,59.1,63.4,4.5,4.72,"graphite")
+    for name,x,y,z,mat in (("Gate threshold",48,34,0,"violet"),("Gate return",44,57.5,DECK,"violet"),
+                           ("Faith plate",18.6,34,DECK,"ice"),("Leap receiver",77.4,34,DECK,"ice"),
                            ("Catwalk Band",50,61.4,0,"signal")):
         box(name,x,y,z+.012,1.55,1.55,.024,mat,[0,0,45],False)
     for side,gaps in PORTALS.items():
@@ -252,13 +278,13 @@ def build(level):
     # Pairs of marks identify a receiving edge before the player reaches it.
     for side,xc,yc,dx,dy in (("north",28.5,11.4,0,1),("east",76.6,38.3,-1,0)):
         for i in range(2):
-            box(f"{side} perch tread {i+1}",xc-dx*(.45+.70*i),yc-dy*(.45+.70*i),5.014,
+            box(f"{side} perch tread {i+1}",xc-dx*(.45+.70*i),yc-dy*(.45+.70*i),DECK+.014,
                 .78 if dx==0 else .070,.070 if dx==0 else .78,.012,"slate",solid=False)
     for y in (13,55):
         side=1 if y==13 else -1
         for i in range(3):
             for x in (58.0,60.7):
-                box(f"Bridge threshold {x} {y} {i}",x,y-side*(.80+i*1.15),5.011,.085,.50,.012,"ice",solid=False)
+                box(f"Bridge threshold {x} {y} {i}",x,y-side*(.80+i*1.15),DECK+.011,.085,.50,.012,"ice",solid=False)
     for side,gaps in PORTALS.items():
         horizontal=side in ("north","south")
         normal=-1 if side in ("north","west") else 1
@@ -278,7 +304,7 @@ def build(level):
                     dx,dy=(tx-x)/length,(ty-y)/length
                     extent=min(1.16,length*.47)
                     box(f"{side} {'upper' if upper else 'lower'} bend {i} {j}",
-                        x+dx*extent/2,y+dy*extent/2,5.014 if upper else .014,
+                        x+dx*extent/2,y+dy*extent/2,DECK+.014 if upper else .014,
                         extent if dx else .10,extent if dy else .10,.014,
                         "cobalt" if upper else "slate",solid=False)
 

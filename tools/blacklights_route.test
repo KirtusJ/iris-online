@@ -67,7 +67,7 @@ local function sweepRim(self)
             return
         end
         local along=(scan.station+.5)*.25
-        for level,z in ipairs({6.60,7.23}) do
+        for level,z in ipairs({9.10,9.73}) do
             local ray=RayCastRequest()
             ray.Start=Vector3(s[1]+s[3]*along+.58*s[5]-48,34-s[2]-s[4]*along-.58*s[6],z)
             ray.Direction,ray.Distance,ray.ReportMultipleHits=Vector3(-s[5],s[6],0),1.1,true
@@ -91,23 +91,23 @@ function Arcade:OnTick(dt)
     if self.role=="authority" and not surveyed then
         surveyed=true
         self.rimScan={side=1,station=0,count=0,low=0,high=0}
-        probe("deck",60.2,57,6,8)
+        probe("deck",60.2,57,8.5,10)
         probe("court",47,32,6,8)
-        probe("open",59.35,34,6,8)
-        probe("high",48,22,10,12)
-        probe("west_ramp",25,22,10,12)
-        probe("east_ramp",71,22,10,12)
+        probe("open",59.35,34,8.5,10)
+        probe("high",48,22,12.5,15)
+        probe("west_ramp",25,22,12.5,15)
+        probe("east_ramp",71,22,12.5,15)
         probe("J1",6,6,6,8)
         probe("J2",6,62,6,8)
         probe("J3",90,62,6,8)
-        probe("spiral_base",89,6.5,6,8)
-        sight("north_normal",28.5,12.12,6.60,28.5,42,1.60)
-        sight("north_perched",28.5,12.12,7.23,28.5,42,1.60)
-        sight("north_approach",28.5,11.15,6.61,28.5,42,1.60)
-        sight("east_normal",75.87,38.3,6.60,45,38.3,1.60)
-        sight("east_perched",75.87,38.3,7.23,45,38.3,1.60)
-        sight("east_approach",76.9,38.3,6.61,45,38.3,1.60)
-        sight("ordinary_screen",39.5,11.7,7.23,39.5,34,1.6)
+        probe("spiral_base",85.55,11,7,8)
+        sight("north_normal",28.5,12.12,9.10,28.5,42,1.60)
+        sight("north_perched",28.5,12.12,9.73,28.5,42,1.60)
+        sight("north_approach",28.5,11.15,9.11,28.5,42,1.60)
+        sight("east_normal",75.87,38.3,9.10,45,38.3,1.60)
+        sight("east_perched",75.87,38.3,9.73,45,38.3,1.60)
+        sight("east_approach",76.9,38.3,9.11,45,38.3,1.60)
+        sight("ordinary_screen",39.5,11.7,9.73,39.5,34,1.6)
         for _,v in ipairs({{"J1",6,6,"east","south"},{"J2",6,62,"east","north"},
                            {"J3",90,62,"west","north"}}) do
             door(v[1],v[2],v[3],v[4]); door(v[1],v[2],v[3],v[5])

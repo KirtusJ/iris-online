@@ -106,8 +106,8 @@ class Level:
         entities = self.level["Entities"]
         camera = entities["Entity_[9004]"]["Components"]
         del camera["Component_[12]"]
-        for key, start in ((9001, (59.35,57,5.10)), (9002, (45,46,0.10)),
-                           (9004, (59.35,57,6.7))):
+        for key, start in ((9001, (59.35,57,architecture.DECK+.10)), (9002, (45,46,0.10)),
+                           (9004, (59.35,57,architecture.DECK+1.70))):
             entities[f"Entity_[{key}]"]["Components"]["Component_[1]"]["Transform Data"]["Translate"] = position(*start)
         spawn = entities["Entity_[9003]"]["Components"]["Component_[2]"]["m_template"]["PlayerSpawnable"]
         asset = reference("prefabs/blacklights/player.prefab", "prefabs/blacklights/player.network.spawnable")
@@ -131,7 +131,8 @@ class Level:
                      y+(mid if along_y else side_offset),(bot+top)/2,
                      thick if along_y else b-a,b-a if along_y else thick,top-bot,mat,solid=solid)
         for side in ("north","east","south","west"):
-            for level,base,floor,top in (("lower",0,0,4.70),("upper",4.70,5,8.85)):
+            for level,base,floor,top in (("lower",0,0,architecture.DECK-architecture.SLAB),
+                                         ("upper",architecture.DECK-architecture.SLAB,architecture.DECK,architecture.DECK+4.65)):
                 width=architecture.HALL_WIDTH
                 if side not in doors:
                     face(side,-flat,flat,base,top,level+" shell")
@@ -147,11 +148,11 @@ class Level:
                      "blacklights_uv" if level=="lower" else "ice",False)
         for sx in (-1,1):
             for sy in (-1,1):
-                self.box(f"{label} chamfer {sx} {sy}",x+sx*(radius+flat)/2,y+sy*(radius+flat)/2,4.425,
-                         (radius-flat)*math.sqrt(2)+.22,thick,8.85,"ink",[0,0,45*sx*sy])
+                self.box(f"{label} chamfer {sx} {sy}",x+sx*(radius+flat)/2,y+sy*(radius+flat)/2,(architecture.DECK+4.65)/2,
+                         (radius-flat)*math.sqrt(2)+.22,thick,architecture.DECK+4.65,"ink",[0,0,45*sx*sy])
         cx,cy=architecture.shaft_center(x,y,doors)
-        self.box(label+" descent shelf",cx-.98,cy+.35,2.45,.75,1.32,.20,"slate")
-        self.box(label+" shaft lip",cx,cy+1.48,4.97,2.72,.07,.11,"cobalt",solid=False)
+        self.box(label+" descent shelf",cx-.98,cy+.35,architecture.DECK*.49,.75,1.32,.20,"slate")
+        self.box(label+" shaft lip",cx,cy+1.48,architecture.DECK-.03,2.72,.07,.11,"cobalt",solid=False)
 
     def presentation(self, camera):
         # One camera and a pool of depth-tested peer markers per local renderer.
@@ -206,17 +207,19 @@ class Level:
             model["assetId"]["subId"]=0x10000000 | (zlib.crc32(b"tunetargets") & 0xffffff)
             comps["Component_[3]"]["Controller"]["Configuration"]["ModelAsset"]=model
 
-    def switchback(self, name, x, y, depth):
-        # Two flights. Clear approach at the near end of the first flight and
-        # an upper landing at the near end of the second. Tracks meet on a landing.
-        for i in range(10):
-            for flight in range(2):
-                run = (depth-.72)/10
-                cy = y + (i+.5 if flight == 0 else 9.5-i)*run
-                top = (flight*10 + i + 1)*.25
-                self.box(f"{name} flight {flight+1} tread {i+1:02}",x+.75+flight*1.5,
-                         cy,top-.13,1.50,run,.26,"slate" if i%3==2 else "blacklights_deck")
-        self.rect(name+" half landing",x,x+3,y+depth-.72,y+depth,2.24,2.5,"ink")
+    def switchback(self,name,span):
+        x0,x1,y0,y1=span
+        width=(x1-x0)/2
+        count=20
+        run=(y1-y0-1.6)/count
+        rise=architecture.DECK/(2*count)
+        for flight in range(2):
+            for i in range(count):
+                cy=y0+(i+.5 if flight==0 else count-i-.5)*run
+                top=(flight*count+i+1)*rise
+                self.box(f"{name} flight {flight+1} tread {i+1:02}",x0+(flight+.5)*width,
+                         cy,top-.12,width,run+.001,.24,"slate" if i%5==0 else "blacklights_deck")
+        self.rect(name+" half landing",x0,x1,y1-1.6,y1,architecture.DECK/2-.24,architecture.DECK/2,"ink")
 
 
 def products():

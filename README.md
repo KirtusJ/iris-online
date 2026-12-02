@@ -6,9 +6,9 @@ Iris Online is a multiplayer first-person movement prototype with a 128 Hz dedic
 
 ## Blacklights
 
-Blacklights surrounds a 54 × 42 m courtyard inside a 96 × 68 m arena. The Overgrid follows a mostly single hallway around one central opening. Five metres below, the Labyrinth divides into four enclosed cross sections. Each offers a main passage, bypass halls, and two designated doors into the courtyard. The three corner towers and the northeast Spiral join adjacent cross sections. The north–south bridge crosses the open court and the enclosed east–west bridge passes above it.
+Blacklights surrounds a 54 × 42 m courtyard inside a 96 × 68 m arena. The Overgrid follows a mostly single hallway around one central opening. Seven and a half metres below, the Labyrinth divides into four enclosed cross sections. Each offers a main passage, bypass halls, and two designated doors into the courtyard. The three corner towers and the northeast Spiral join adjacent cross sections. The Spiral climbs on 44 treads around a 4.8 m centreline radius. Each tread supplies 3.8 m of radial width. The north–south bridge crosses the open court and the enclosed east–west bridge passes above it.
 
-In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
+In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. F8 toggles the speed-responsive lens. In midair, Iris can turn her head while her legs keep their takeoff heading. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
 
 The upper courtyard rim has 2.85 m screens. Two short viewing bays have 1.93 m sills and a 0.62 m foothold. Bridge entries, the launch and landing, and the climbing routes have narrow mouths with side walls.
 

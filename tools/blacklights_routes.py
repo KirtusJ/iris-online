@@ -1,5 +1,6 @@
 """Check the physical route in all six Blacklights tracks from a packaged run."""
 import re
+from blacklights_architecture import DECK, HIGH_BRIDGE
 
 ROW = re.compile(r"BL_ROUTE (authority|owner|proxy) (upper|lower) ([\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+) (\d+)")
 
@@ -8,9 +9,9 @@ def check(logs):
     result = []
     survey = {label:(float(z),name.strip()) for label,z,name in
               re.findall(r"BL_SURVEY (\w+) ([-\d.]+) ([^\r\n]+)",logs["server"])}
-    for label,z,prefix in (("deck",5,"Overgrid deck"),("court",0,"Labyrinth foundation"),
-                          ("open",5,"Open bridge"),("high",9,"High bridge"),
-                          ("west_ramp",7,"West bridge approach"),("east_ramp",7,"East bridge approach"),
+    for label,z,prefix in (("deck",DECK,"Overgrid deck"),("court",0,"Labyrinth foundation"),
+                          ("open",DECK,"Open bridge"),("high",HIGH_BRIDGE,"High bridge"),
+                          ("west_ramp",DECK+2,"West bridge approach"),("east_ramp",DECK+2,"East bridge approach"),
                           *((label,0,"Labyrinth foundation") for label in ("J1","J2","J3","spiral_base"))):
         actual,name=survey.get(label,(float("inf"),"missing"))
         if abs(actual-z)>.03 or not name.startswith(prefix):
@@ -54,8 +55,8 @@ def check(logs):
                     raise ValueError(f"{process} {role} {seat}: {message}")
             require(len(track)>30,"too few observations")
             if seat=="upper":
-                require(any(y< -20 and abs(z-5)<.15 for _,x,y,z,s in track),"missing deck departure")
-                bridge = [r for r in track if 0<r[2]<6.8 and 10.7<r[1]<12 and abs(r[3]-5)<.15]
+                require(any(y< -20 and abs(z-DECK)<.15 for _,x,y,z,s in track),"missing deck departure")
+                bridge = [r for r in track if 0<r[2]<6.8 and 10.7<r[1]<12 and abs(r[3]-DECK)<.15]
                 require(any(r[4]==1 for r in bridge),"no eligible movement on open bridge")
                 require(any(r[4]==0 and r[2]>5 for r in bridge),"bridge stop did not expire")
                 require(any(.4<r[3]<4.6 and r[1]<10.1 for r in track),"no observed free drop")

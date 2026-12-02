@@ -2,6 +2,7 @@
 import json
 import math
 from collections import deque
+from blacklights_architecture import DECK
 from pathlib import Path
 import re
 ROOT=Path(__file__).resolve().parents[1]
@@ -10,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 # portal centres preserve the topology even when two ways to an endpoint are open.
 TOWERS=(("J1",6,6,"east","south"),("J2",6,62,"north","east"),
         ("J3",90,62,"west","north"))
-WINGS=(("west_bend",10,25),("north",30.5,10.7),("north_bend",64,5),("spiral",84.5,8))
+WINGS=(("west_bend",10,25),("north",30.5,10.7),("north_bend",64,5),("spiral",93,6.2))
 
 
 def world(cell):
@@ -62,7 +63,7 @@ def route_data(perch=False):
     from check_blacklights_plan import survey, survey_cell
     tree=json.loads((ROOT/"Levels/Blacklights/Blacklights.prefab").read_text())["Entities"]
     routes={}
-    for seat,base,start in (("upper",5,(59.35,57)),("lower",0,(45,46))):
+    for seat,base,start in (("upper",DECK,(59.35,57)),("lower",0,(45,46))):
         positions=[]
         terrain=survey(tree,base)
         # A wider clearance between authored checkpoints reduces wall grazing
@@ -115,11 +116,11 @@ def check_perch(logs):
     reports=[]
     for process,role in (("server","authority"),("one","owner"),("two","proxy")):
         upper=[tuple(map(float,r[2:])) for r in pattern.findall(logs[process]) if r[:2]==(role,"upper")]
-        floor=[r for r in upper if abs(r[1]+19.5)<.28 and abs(r[2]-23.28)<.28 and abs(r[3]-5.01)<.06]
-        perch=[r for r in upper if abs(r[1]+19.5)<.35 and 21.65<r[2]<22.52 and abs(r[3]-5.63)<.065]
+        floor=[r for r in upper if abs(r[1]+19.5)<.28 and abs(r[2]-23.28)<.28 and abs(r[3]-(DECK+.01))<.06]
+        perch=[r for r in upper if abs(r[1]+19.5)<.35 and 21.65<r[2]<22.52 and abs(r[3]-(DECK+.63))<.065]
         if not floor or not perch or floor[-1][0]-floor[0][0]<1 or perch[-1][0]-perch[0][0]<1:
             raise ValueError(f"{process}: missing sustained contact with the floor or foothold")
-        if max((r[3] for r in upper if floor[0][0]<r[0]<perch[-1][0]),default=0)<5.97:
+        if max((r[3] for r in upper if floor[0][0]<r[0]<perch[-1][0]),default=0)<DECK+.97:
             raise ValueError(f"{process}: no observed jump onto the foothold")
         reports.append(f"{process} upper feet {floor[-1][3]:.3f} m on deck, {perch[-1][3]:.3f} m on foothold")
     for process,role in (("server","authority"),("one","proxy"),("two","owner")):
@@ -148,7 +149,7 @@ def check(logs):
                 radius=.96 if key.endswith(("_inside","_turn")) else 1.1
                 found=next((j for j in range(after,len(samples)) if
                     math.hypot(samples[j][1]-x,samples[j][2]-y)<radius
-                    and abs(samples[j][3]-(5 if seat=="upper" else 0))<.18),None)
+                    and abs(samples[j][3]-(DECK if seat=="upper" else 0))<.18),None)
                 if found is None: raise ValueError(f"{process} {role} {seat}: missed {key}")
                 after=found
             reports.append(f"{process} {role} {seat}: {sum(bool(p[2]) for p in points)} ordered checkpoints, {len(samples)} samples")

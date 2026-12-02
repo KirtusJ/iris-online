@@ -8,6 +8,7 @@ import json
 import math
 from collections import deque
 from pathlib import Path
+from blacklights_architecture import DECK, SPIRAL
 
 ROOT = Path(__file__).resolve().parents[1]
 STEP, RADIUS = .5, .30
@@ -81,14 +82,14 @@ def outside(space,rects):
 def check_crosses(walkable,upper):
     # Seal the destinations (the court, towers, and Spiral). A transition
     # between cross ends would then reveal a bypass around a junction wall.
-    shut=[(21,75,13,55),(83.8,94.3,1,12.2)]
+    shut=[(21,75,13,55),SPIRAL]
     for x,y in ((6,6),(6,62),(90,62)):
         shut.append((x-4.38,x+4.38,y-4.38,y+4.38))
     sides=outside(walkable,shut)
     tests=[
-        ("north",(12,6.38),(81,8 if upper else 4.6),
+        ("north",(12,6.38),(72,8 if upper else 4.6),
          (37.4,38.6,7.1,12.8) if upper else (37.4,38.6,2.5,6.7)),
-        ("east",(89,14.5),(90.38,56),
+        ("east",(84,24) if upper else (91.5,21.8),(90.38,56),
          (81.5,86.5,25.3,26.7) if upper else (89.6,93.5,22.3,23.7)),
         ("south",(12,62.38),(84,61.62),
          (28.3,29.7,55.5,61.0) if upper else (28.3,29.7,62.2,66.0)),
@@ -114,13 +115,13 @@ def main():
     foundation=next(e for e in tree.values() if e["Name"]=="Labyrinth foundation")
     assert foundation["Components"]["Component_[3]"]["ShapeConfiguration"]["Box"]["Configuration"][:2]==[96,68]
     for label,z,start,targets in (
-        ("Overgrid",5,(59.35,57),{"north bridgehead":(59.35,10),"west bend":(10,25),
+        ("Overgrid",DECK,(59.35,57),{"north bridgehead":(59.35,10),"west bend":(10,25),
              "north gallery":(30.5,10.7),"east bend":(83.5,44),"south hall":(38,58.6),
-             "spiral rim":(84.5,8)}),
+             "spiral rim":(93,6.2)}),
         ("Labyrinth",0,(45,46),{"J1":(6,6),"J2":(6,62),"J3":(90,62),
-             "spiral base":(89,6.5),"Catwalk":(45,61.7),"courtyard":(48,34)})):
+             "spiral base":(89.4,10),"Catwalk":(45,61.7),"courtyard":(48,34)})):
         walkable=survey(tree,z)
-        check_crosses(walkable,z==5)
+        check_crosses(walkable,z==DECK)
         lengths=distances(survey_cell(*start),walkable)
         for name,xy in targets.items():
             n=lengths.get(survey_cell(*xy))

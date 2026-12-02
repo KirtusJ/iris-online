@@ -58,7 +58,7 @@ def portal(x,y,side,d):
     return x+dx*d+abs(dy)*shift,y+dy*d+abs(dx)*shift
 
 
-def route_data():
+def route_data(perch=False):
     from check_blacklights_plan import survey, survey_cell
     tree=json.loads((ROOT/"Levels/Blacklights/Blacklights.prefab").read_text())["Entities"]
     routes={}
@@ -77,7 +77,15 @@ def route_data():
             for step in steps[:-1]: positions.append((*world(step),""))
             positions.append((xy[0]-48,34-xy[1],label))
             current=dest
-        if seat=="upper":
+        if perch:
+            travel("photo_position",(28.5,10.72) if seat=="upper" else (28.5,42))
+        elif seat=="upper":
+            travel("upper_J2_entry",(10.65,62.38))
+            # Walk around the open shaft, then align to the upper portal's
+            # centre before crossing the lintel rather than grazing its jamb.
+            for x,y in ((8.25,62.38),(8.25,59.82),(6.38,59.82),(6.38,57.35)):
+                positions.append((x-48,34-y,"upper_J2_turn"))
+            current=survey_cell(6.38,57.35)
             for label,x,y in WINGS: travel(label,(x,y))
         else:
             for label,x,y,enter,leave in TOWERS:
@@ -91,14 +99,35 @@ def route_data():
     return routes
 
 
-def fixture():
-    routes=route_data()
+def fixture(perch=False):
+    routes=route_data(perch)
     lines=["local wingRoute={}"]
     for seat,points in routes.items():
         lines.append("wingRoute."+seat+"={")
         lines.extend(f'    {{{x:.3f},{y:.3f},"{key}"}},' for x,y,key in points)
         lines.append("}")
-    return "\n".join(lines)+"\n"+(ROOT/"tools/blacklights_wings.test").read_text()
+    test="blacklights_perch.test" if perch else "blacklights_wings.test"
+    return "\n".join(lines)+"\n"+(ROOT/"tools"/test).read_text()
+
+
+def check_perch(logs):
+    pattern=re.compile(r"BL_PERCH (authority|owner|proxy) (upper|lower) ([\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)")
+    reports=[]
+    for process,role in (("server","authority"),("one","owner"),("two","proxy")):
+        upper=[tuple(map(float,r[2:])) for r in pattern.findall(logs[process]) if r[:2]==(role,"upper")]
+        floor=[r for r in upper if abs(r[1]+19.5)<.28 and abs(r[2]-23.28)<.28 and abs(r[3]-5.01)<.06]
+        perch=[r for r in upper if abs(r[1]+19.5)<.35 and 21.65<r[2]<22.52 and abs(r[3]-5.63)<.065]
+        if not floor or not perch or floor[-1][0]-floor[0][0]<1 or perch[-1][0]-perch[0][0]<1:
+            raise ValueError(f"{process}: missing sustained contact with the floor or foothold")
+        if max((r[3] for r in upper if floor[0][0]<r[0]<perch[-1][0]),default=0)<5.97:
+            raise ValueError(f"{process}: no observed jump onto the foothold")
+        reports.append(f"{process} upper feet {floor[-1][3]:.3f} m on deck, {perch[-1][3]:.3f} m on foothold")
+    for process,role in (("server","authority"),("one","proxy"),("two","owner")):
+        lower=[tuple(map(float,r[2:])) for r in pattern.findall(logs[process]) if r[:2]==(role,"lower")]
+        fixed=[r for r in lower if math.hypot(r[1]+19.5,r[2]+8)<.3 and abs(r[3])<.1]
+        if not fixed or fixed[-1][0]-fixed[0][0]<2:
+            raise ValueError(f"{process}: courtyard peer was absent from the sightline")
+    return reports
 
 
 def check(logs):

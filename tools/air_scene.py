@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TRIALS = ("straight", "look_held", "look_release", "steer", "brake", "ground_after")
 
 
-def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317, landing_seat=None, manual_seat=None, cover_seat=None, observe_cover=False, blacklights=False, wings=False):
+def prepare(destination, session=False, maneuvers=False, strafes=False, duel=False, trade=False, practice=False, seed=17317, landing_seat=None, manual_seat=None, cover_seat=None, observe_cover=False, blacklights=False, wings=False, perch=False):
     if landing_seat and (not practice or landing_seat not in ("west", "east")):
         raise ValueError("Choose --practice and a west or east landing seat")
     if manual_seat and (not practice or manual_seat not in ("west", "east") or manual_seat == landing_seat):
@@ -30,14 +30,14 @@ def prepare(destination, session=False, maneuvers=False, strafes=False, duel=Fal
             target = destination / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, target)
-    if blacklights or wings:
+    if blacklights or wings or perch:
         script = destination / "Scripts/blacklights.lua"
         body = script.read_text().rstrip()
         if not body.endswith("return Arcade"):
             raise ValueError("expected the Blacklights participant script")
-        if wings:
+        if wings or perch:
             from blacklights_wings import fixture as wing_fixture
-            fixture=wing_fixture()
+            fixture=wing_fixture(perch=perch)
         else:
             fixture=(ROOT/"tools/blacklights_route.test").read_text()
         script.write_text(body.removesuffix("return Arcade")+fixture+"\nreturn Arcade\n")
@@ -152,11 +152,12 @@ if __name__ == "__main__":
     trial.add_argument("--session", action="store_true")
     trial.add_argument("--blacklights-route", action="store_true", help="prepare the two-floor bridge and court route test")
     trial.add_argument("--blacklights-wings", action="store_true", help="prepare the gallery and tower circuit")
+    trial.add_argument("--blacklights-perch", action="store_true", help="prepare the two-player sightline and jump onto the north foothold")
     trial.add_argument("--maneuvers", action="store_true", help="prepare the two-player brake and steer trial")
     trial.add_argument("--strafes", action="store_true", help="prepare the two-player linked air-strafe trial")
     commands.add_parser("check").add_argument("log", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed, args.landing_seat, args.manual_seat, args.cover_seat, args.observe_cover, args.blacklights_route, args.blacklights_wings)
+        prepare(args.destination, args.session, args.maneuvers, args.strafes, args.duel, args.trade, args.practice, args.seed, args.landing_seat, args.manual_seat, args.cover_seat, args.observe_cover, args.blacklights_route, args.blacklights_wings, args.blacklights_perch)
     else:
         check(args.log)

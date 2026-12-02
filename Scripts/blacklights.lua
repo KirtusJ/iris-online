@@ -46,6 +46,9 @@ function Arcade:OnTick(dt)
 end
 
 function Arcade:OnDeactivate()
+    if self.viewCamera and self.viewCamera:IsValid() and self.restLens then
+        CameraRequestBus.Event.SetFovDegrees(self.viewCamera,self.restLens)
+    end
     if self.marker then
         TransformBus.Event.SetWorldTranslation(self.marker,Vector3(0,0,-100))
         leases[self.markerSlot]=nil
@@ -60,7 +63,49 @@ end
 
 function Arcade:BindControls()
     Base.BindControls(self)
+    self:Bind("RunnerLens",function() self.fixedLens=not self.fixedLens end)
     self:Bind("QuietWalk",function() self.walkSpeedScale=.20 end,function() self.walkSpeedScale=1 end)
+end
+
+-- The lens and arms follow the locally simulated body. The camera's optical
+-- centre stays on the same eye and orientation used by Tune on the server.
+function Arcade:RunnerView(camera,p,dt)
+    local v=CourtInputComponentBase.GetVelocity(self.entityId)
+    local ground=CharacterGameplayRequestBus.Event.IsOnGround(self.entityId)
+    local speed=math.sqrt(v.x*v.x+v.y*v.y)
+    local reset=not self.viewPosition or dt<=0 or dt>.25 or (p-self.viewPosition):GetLengthSq()>2.25
+    self.viewPosition=p
+    if reset then
+        self.runnerEffort,self.landing,self.wasGrounded,self.descent=0,0,ground,0
+        self.bodyYaw=self.yaw
+    end
+    if ground then self.bodyYaw=self.yaw end
+    if self.body then self.body:Step(p,self.bodyYaw,ground,dt) end
+    self.runnerEffort=self.runnerEffort+(math.min(1,math.max(0,(speed-3)/7.5))-self.runnerEffort)*(1-math.exp(-6*dt))
+    self.landing=self.landing*math.exp(-10*dt)
+    if ground then
+        if not self.wasGrounded then self.landing=math.min(1,self.descent/6) end
+        self.descent=0
+    else
+        self.descent=math.max(self.descent,-v.z)
+    end
+    self.wasGrounded=ground
+    self.viewCamera=camera
+    self.restLens=self.restLens or CameraRequestBus.Event.GetFovDegrees(camera)
+    local target=self.fixedLens and self.restLens or self.restLens+3*self.runnerEffort
+    if not self.lastLens or math.abs(target-self.lastLens)>.015 then
+        CameraRequestBus.Event.SetFovDegrees(camera,target)
+        self.lastLens=target
+    end
+    local stride=self.body and math.sin(self.body.stride)*self.body.swing or 0
+    local flight=math.max(-1,math.min(1,v.z/5.6))*(self.body and self.body.tuck or 0)
+    self.freeArm=self.freeArm or child(camera,"Runner arm")
+    if self.freeArm then
+        local reach=self.runnerEffort*.022+stride*.028+flight*.014
+        TransformBus.Event.SetLocalTranslation(self.freeArm,Vector3(-.102,.168+reach,-.164+reach*.9+.017*self.landing))
+        TransformBus.Event.SetLocalRotationQuaternion(self.freeArm,Quaternion.CreateRotationZ(.22)*Quaternion.CreateRotationX(.08+stride*.30+flight*.20))
+    end
+    return stride,flight
 end
 
 function Arcade:FollowOwner(position,dt)
@@ -70,22 +115,23 @@ function Arcade:FollowOwner(position,dt)
     TransformBus.Event.SetWorldTranslation(camera,p+Vector3(0,0,1.6))
     TransformBus.Event.SetWorldRotationQuaternion(camera,Quaternion.CreateRotationZ(self.yaw)*Quaternion.CreateRotationX(self.pitch))
     self.body = self.body or require("Scripts.irisbody").new(camera)
-    if self.body then self.body:Step(p,self.yaw,CharacterGameplayRequestBus.Event.IsOnGround(self.entityId),dt or 0) end
+    local stride,flight=self:RunnerView(camera,p,dt or 0)
     local status = CourtInputComponentBase.GetArcadeStatus(self.entityId)
     local text = ({"MOVE TO TUNE","TUNE READY","RECOVERING","HIGH BRIDGE  /  TRANSIT","RETURNING","PREPARING"})[status+1]
     self.hand=self.hand or child(camera,"Tune hand")
     if self.hand then
         self.lift=(self.lift or 0)+((status==5 and 1 or 0)-(self.lift or 0))*(1-math.exp(-30*(dt or 0)))
         local release=math.max(0,(self.flickUntil or 0)-self.elapsed)/.14
-        TransformBus.Event.SetLocalTranslation(self.hand,Vector3(.205,.475+.045*release,-.182+.045*self.lift)*.4)
-        TransformBus.Event.SetLocalRotationQuaternion(self.hand,Quaternion.CreateRotationZ(-.20)*Quaternion.CreateRotationX(-.14+.43*self.lift-.21*release))
+        local swing=(1-self.lift)*stride
+        TransformBus.Event.SetLocalTranslation(self.hand,Vector3(.082,.19+.018*release-.021*swing,-.085+.018*self.lift-.013*swing+.010*flight-.010*self.landing))
+        TransformBus.Event.SetLocalRotationQuaternion(self.hand,Quaternion.CreateRotationZ(-.20)*Quaternion.CreateRotationX(-.14+.43*self.lift-.21*release-.19*swing+.09*flight))
     end
     DebugDrawRequestBus.Broadcast.DrawTextOnScreen("IRIS ONLINE   /   BLACKLIGHTS     "..(text or ""),Color(.85,.93,1,1),0)
     if position then return TransformBus.Event.GetWorldTranslation(camera) end
 end
 
 local function transit(p)
-    return p.x>=-17.32 and p.x<=17.32 and math.abs(p.y-12)<=.99 and p.z>=8.6 and p.z<11.2
+    return p.x>=-17.32 and p.x<=17.32 and math.abs(p.y-12)<=1.92 and p.z>=8.6 and p.z<12.5
 end
 
 function Arcade:OnCourtStep(tick,dt)

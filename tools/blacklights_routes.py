@@ -36,6 +36,12 @@ def check(logs):
     if not shots.get("ordinary_screen","").startswith("north rim screen"):
         raise ValueError(f"full-height rim leaked a raised-eye sightline: {shots}")
     result.append("Both high sills blocked standing eyes and admitted perched eyes; the full-height control blocked the raised eye")
+    m=re.search(r"BL_RIM stations=(\d+) standing=(\d+) elevated=(\d+)",logs["server"])
+    if m is None: raise ValueError("missing full-rim survey")
+    count,standing,elevated=map(int,m.groups())
+    if count!=768 or not (.84<=standing/count<=.90 and 17<=standing-elevated<=25):
+        raise ValueError(f"unexpected full-rim eye-height coverage: {m.groups()}")
+    result.append(f"Native rim blocked {standing}/{count} standing-eye probes ({standing/count:.1%}); {elevated}/{count} elevated")
     for seat, owner, other in (("upper","one","two"), ("lower","two","one")):
         for process, role in (("server","authority"),(owner,"owner"),(other,"proxy")):
             log = logs[process]

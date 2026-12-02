@@ -122,7 +122,7 @@ class Level:
             if item["Components"]["Component_[1]"]["Parent Entity"] == "ContainerEntity"]
 
     def tower(self, label, x, y, doors):
-        radius, flat, thick = 3.2, 2.32, .38
+        radius, flat, thick = architecture.TOWER_RADIUS, 3.18, .38
         def face(side, a, b, bot, top, part, mat="blacklights_wall", solid=True):
             along_y=side in ("west","east")
             side_offset=radius*(-1 if side in ("north","west") else 1)
@@ -131,25 +131,27 @@ class Level:
                      y+(mid if along_y else side_offset),(bot+top)/2,
                      thick if along_y else b-a,b-a if along_y else thick,top-bot,mat,solid=solid)
         for side in ("north","east","south","west"):
-            for level,base,top,openings,width,height in (
-                    ("lower",0,4.72,doors,1.55,2.18),("upper",4.70,7.62,doors,1.85,2.19)):
-                if side not in openings:
+            for level,base,floor,top in (("lower",0,0,4.70),("upper",4.70,5,8.85)):
+                width=architecture.HALL_WIDTH
+                if side not in doors:
                     face(side,-flat,flat,base,top,level+" shell")
                     continue
                 center=.38 if side in ("east","north") else -.38
                 a,b=center-width/2,center+width/2
                 face(side,-flat,a,base,top,level+" jamb A")
                 face(side,b,flat,base,top,level+" jamb B")
-                face(side,a,b,base+height,top,level+" lintel")
+                soffit=floor+architecture.HOP_HEADROOM
+                face(side,a,b,soffit,top,level+" lintel")
                 # A short light inside the intrados marks the opening from both directions.
-                face(side,a+.12,b-.12,base+height-.021,base+height,level+" portal light",
+                face(side,a+.12,b-.12,soffit-.021,soffit,level+" portal light",
                      "blacklights_uv" if level=="lower" else "ice",False)
         for sx in (-1,1):
             for sy in (-1,1):
-                self.box(f"{label} chamfer {sx} {sy}",x+sx*(radius+flat)/2,y+sy*(radius+flat)/2,3.81,
-                         (radius-flat)*math.sqrt(2)+.22,thick,7.62,"ink",[0,0,45*sx*sy])
-        self.box(label+" descent shelf",x-.98,y+.35,2.45,.75,1.32,.20,"slate")
-        self.box(label+" shaft lip",x,y+1.48,4.97,2.72,.07,.11,"cobalt",solid=False)
+                self.box(f"{label} chamfer {sx} {sy}",x+sx*(radius+flat)/2,y+sy*(radius+flat)/2,4.425,
+                         (radius-flat)*math.sqrt(2)+.22,thick,8.85,"ink",[0,0,45*sx*sy])
+        cx,cy=architecture.shaft_center(x,y,doors)
+        self.box(label+" descent shelf",cx-.98,cy+.35,2.45,.75,1.32,.20,"slate")
+        self.box(label+" shaft lip",cx,cy+1.48,4.97,2.72,.07,.11,"cobalt",solid=False)
 
     def presentation(self, camera):
         # One camera and a pool of depth-tested peer markers per local renderer.
@@ -171,6 +173,24 @@ class Level:
             t["Parent Entity"],t["Transform Data"] = anchor["Id"],{"Translate":list(xyz)}
             parts.append(part["Id"])
         anchor["Components"]["Component_[2]"]={"$type":"EditorEntitySortComponent","Id":2,"Child Entity Order":parts}
+        # The free arm counterbalances the Tune hand through a stride or landing.
+        free=self.copy(9001,"Runner arm")
+        tr=free["Components"]["Component_[1]"]
+        tr["Parent Entity"],tr["Transform Data"]=anchor["Components"]["Component_[1]"]["Parent Entity"],{"Translate":[-.11,.16,-.14],"UniformScale":.4}
+        children=[]
+        for name,xyz,size,mat in (
+                ("sleeve",(0,-.105,-.05),(.105,.22,.096),"blacklights_wall"),
+                ("wrist",(0,-.02,-.012),(.095,.045,.079),"gunmetal"),
+                ("palm",(0,.026,0),(.088,.096,.058),"slate"),
+                ("fingers",(.009,.074,-.01),(.071,.051,.045),"slate"),
+                ("thumb",(.045,.035,-.02),(.024,.058,.036),"gunmetal")):
+            self.box("Runner "+name,24,17,0,*size,mat,solid=False)
+            part=self.level["Entities"][f"Entity_[{self.next_id-1}]"]
+            t=part["Components"]["Component_[1]"]
+            t["Parent Entity"],t["Transform Data"]=free["Id"],{"Translate":list(xyz)}
+            children.append(part["Id"])
+        free["Components"]["Component_[2]"]={"$type":"EditorEntitySortComponent","Id":2,"Child Entity Order":children}
+        camera["Component_[12]"]["Child Entity Order"].append(free["Id"])
         camera["Component_[2]"]["Controller"]["Configuration"]["Near Clip Plane Distance"] = .035
         self.box("Aim reference",24,17,0,.0014,.0004,.0014,"ice",solid=False)
         mark=self.level["Entities"][f"Entity_[{self.next_id-1}]"]

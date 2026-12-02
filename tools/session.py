@@ -465,6 +465,7 @@ def main():
     parser.add_argument("--level", choices=("CourtSession","Blacklights"), default="CourtSession")
     parser.add_argument("--blacklights-route", action="store_true", help="verify the instrumented Blacklights bridge, drop and shuttle trial")
     parser.add_argument("--blacklights-wings", action="store_true", help="verify the upper galleries and all six tower doorways in the wing trial")
+    parser.add_argument("--blacklights-perch", action="store_true", help="verify a normal-input jump onto the north viewing foothold")
     parser.add_argument("--port", type=int, default=33450)
     parser.add_argument("--logs", type=Path, help="new evidence directory (removable and network destinations receive logs after exit)")
     parser.add_argument("--check", action="store_true", help="verify both peers and a disconnect, then exit")
@@ -479,7 +480,7 @@ def main():
     parser.add_argument("--stall-check", action="store_true", help="pause this test server twice to measure catch-up and discarded time (requires psutil)")
     parser.add_argument("--client-fps", nargs=2, type=int, metavar=("ONE", "TWO"), help="set independent FPS limits in the scripted trial after connection")
     args = parser.parse_args()
-    if args.blacklights_route or args.blacklights_wings:
+    if args.blacklights_route or args.blacklights_wings or args.blacklights_perch:
         args.level = "Blacklights"
         args.check = True
     if args.rejoin_check:
@@ -539,8 +540,9 @@ def main():
             else:
                 pace.write_text("; Use normal client pacing.\n")
         cfg.write_text(commands + "\n")
+        width,height=(1600,900) if args.blacklights_perch else (640,360)
         cmd = [package / f"{prefix}.{kind}Launcher.exe", "--project-user-path=" + str(folder),
-               "--console-command-file=" + str(cfg), "-r_width=640", "-r_height=360", "-r_fullscreen=0"]
+               "--console-command-file=" + str(cfg), f"-r_width={width}", f"-r_height={height}", "-r_fullscreen=0"]
         if args.client_fps:
             # The server synchronizes this value at join. Set it before either
             # client renders so applying the FPS cap never rebuilds its swapchain.
@@ -566,10 +568,28 @@ def main():
         folder = logs / name / "log"
         return "\n".join(p.read_text(errors="replace") for p in folder.glob("*.log") if "backup" not in p.name.lower())
 
+    last_frame = None
+    def collect_perch_frame(snapshot):
+        nonlocal last_frame
+        labels = re.findall(r"BL_PERCH_FRAME (standing|perched)",snapshot)
+        if not labels: return
+        source = logs/"one"/"court.png"
+        try:
+            stamp = source.stat().st_mtime_ns
+            if stamp == last_frame: return
+            data = source.read_bytes()
+        except (FileNotFoundError, PermissionError):
+            return
+        if data.startswith(b"\x89PNG\r\n\x1a\n") and data.endswith(bytes.fromhex("49454e44ae426082")):
+            (logs/f"north-{labels[-1]}.png").write_bytes(data)
+            last_frame=stamp
+
     def wait(name, predicate, description):
         deadline = time.monotonic() + 100
         while time.monotonic() < deadline:
             snapshot = read(name)
+            if args.blacklights_perch and name=="one":
+                collect_perch_frame(snapshot)
             if "[Error] (Script)" in snapshot:
                 raise RuntimeError(f"{name} reported a script error. See {logs / name}")
             if predicate(snapshot):
@@ -614,6 +634,14 @@ def main():
                 wait(name, lambda s: f"BL_WINGS_DONE {seat}" in s, f"{seat} wing circuit")
             for report in check({name: read(name) for name in processes}):
                 print(report, flush=True)
+        if args.blacklights_perch:
+            from blacklights_wings import check_perch
+            for name,seat in (("one","upper"),("two","lower")):
+                wait(name,lambda s:f"BL_PERCH_DONE {seat}" in s,f"{seat} perch trial")
+            for report in check_perch({name:read(name) for name in processes}):
+                print(report,flush=True)
+            if (logs/"north-standing.png").read_bytes()==(logs/"north-perched.png").read_bytes():
+                raise ValueError("The two eye heights produced identical capture files")
         if args.practice_round:
             for name, seat in (("one", "west"), ("two", "east")):
                 wait(name, lambda s: f"COURT_PRACTICE_DONE {seat}" in s, "the end of independent play")

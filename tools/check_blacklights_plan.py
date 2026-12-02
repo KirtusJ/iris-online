@@ -47,7 +47,7 @@ def survey(tree,base):
         c,s=math.cos(math.radians(rz)),math.sin(math.radians(rz))
         for i,j,px,py in cells(x,y,abs(w*c)+abs(d*s),abs(w*s)+abs(d*c)):
             dx,dy=px-x,py-y
-            if abs(dx*c+dy*s)<=w/2 and abs(-dx*s+dy*c)<=d/2:
+            if abs(dx*c+dy*s)<=w/2+1e-7 and abs(-dx*s+dy*c)<=d/2+1e-7:
                 out.add((i,j))
     return {(i,j) for i,j in support-blocked if
             all(p in support for p in ((i-1,j),(i+1,j),(i,j-1),(i,j+1)))}
@@ -83,15 +83,15 @@ def check_crosses(walkable,upper):
     # between cross ends would then reveal a bypass around a junction wall.
     shut=[(21,75,13,55),(83.8,94.3,1,12.2)]
     for x,y in ((6,6),(6,62),(90,62)):
-        shut.append((x-3.53,x+3.53,y-3.53,y+3.53))
+        shut.append((x-4.38,x+4.38,y-4.38,y+4.38))
     sides=outside(walkable,shut)
     tests=[
         ("north",(12,6.38),(81,8 if upper else 4.6),
-         (37.4,38.6,8.4,13.1) if upper else (37.4,38.6,2.5,6.7)),
+         (37.4,38.6,7.1,12.8) if upper else (37.4,38.6,2.5,6.7)),
         ("east",(89,14.5),(90.38,56),
          (81.5,86.5,25.3,26.7) if upper else (89.6,93.5,22.3,23.7)),
         ("south",(12,62.38),(84,61.62),
-         (28.3,29.7,54.9,59.0) if upper else (28.3,29.7,62.2,66.0)),
+         (28.3,29.7,55.5,61.0) if upper else (28.3,29.7,62.2,66.0)),
         ("west",(5.62,11.5),(6.38,56),
          (7.4,12.6,25.3,26.7) if upper else (6.6,10.4,27.3,28.7)),
     ]
@@ -115,7 +115,7 @@ def main():
     assert foundation["Components"]["Component_[3]"]["ShapeConfiguration"]["Box"]["Configuration"][:2]==[96,68]
     for label,z,start,targets in (
         ("Overgrid",5,(59.35,57),{"north bridgehead":(59.35,10),"west bend":(10,25),
-             "north gallery":(30.5,10.7),"east bend":(83.5,44),"south hall":(38,56.6),
+             "north gallery":(30.5,10.7),"east bend":(83.5,44),"south hall":(38,58.6),
              "spiral rim":(84.5,8)}),
         ("Labyrinth",0,(45,46),{"J1":(6,6),"J2":(6,62),"J3":(90,62),
              "spiral base":(89,6.5),"Catwalk":(45,61.7),"courtyard":(48,34)})):

@@ -26,7 +26,7 @@ function Arcade:OnTick(dt)
     end
     local dx,dy=point[1]-p.x,point[2]-p.y
     local distance=math.sqrt(dx*dx+dy*dy)
-    if distance<.38 then
+    if distance<(point[3]:find("upper_J2") and .12 or .38) then
         if point[3]~="" then Debug.Log("BL_VISIT "..seat.." "..point[3]) end
         self.visit=self.visit+1
         return

@@ -7,6 +7,9 @@ or through a courtyard portal.
 import math
 
 COURT = (21,75,13,55)
+HALL_WIDTH = 3.20
+HOP_HEADROOM = 3.45
+TOWER_RADIUS = 4.10
 BOUNDS = (1,95,1,67)
 TOWERS = (("J1",6,6,("east","south")),("J2",6,62,("east","north")),
           ("J3",90,62,("west","north")))
@@ -15,34 +18,34 @@ NW_STAIR = (12,15,15,18)
 CAT_STAIR = (51,54,60,63)
 # Two designated court mouths per lower cross. The intervening foundations run
 # to the underside of the upper deck, including above each doorway lintel.
-PORTALS={"north":((32,35),(59,62)), "south":((33,36),(59,62)),
-         "west":((24,27),(41,44)), "east":((23,26),(40,43))}
+PORTALS={"north":((31.9,35.1),(58.9,62.1)), "south":((32.9,36.1),(58.9,62.1)),
+         "west":((23.9,27.1),(40.9,44.1)), "east":((22.9,26.1),(39.9,43.1))}
 
 # Upper rim intervals, in metres along each side. Ordinary panels stand 2.85 m
 # above the deck. Essential transit openings are just wide enough for the route.
 # At the two viewing stations the wall drops only to a high sill.
 RIM={
-    "north":[(27.1,29.9,"perch"),(32.65,34.35,"climb"),(57.76,60.94,"bridge")],
-    "south":[(57.76,60.94,"bridge"),(67.12,68.88,"climb")],
-    "west":[(21.12,22.88,"ramp"),(32.6,35.4,"launch"),(41.65,43.35,"climb")],
-    "east":[(21.12,22.88,"ramp"),(32.6,35.4,"landing"),(37.0,39.6,"perch"),(40.65,42.35,"climb")],
+    "north":[(27.1,29.9,"perch"),(32.65,34.35,"climb"),(57.70,61.00,"bridge")],
+    "south":[(57.70,61.00,"bridge"),(67.12,68.88,"climb")],
+    "west":[(20.35,23.65,"ramp"),(32.35,35.65,"launch"),(41.65,43.35,"climb")],
+    "east":[(20.35,23.65,"ramp"),(32.35,35.65,"landing"),(37.0,39.6,"perch"),(40.65,42.35,"climb")],
 }
 
 # Each upper side is one ordinary hallway. Short spurs are for the bridges,
 # vertical connections and the two opposite ledges.
 UPPER={
-    "north":[(6,6.38),(22,6.38),(22,11.6),(42,11.6),(42,5),(65,5),(65,8),(89,8)],
-    "east":[(89,7),(89,18),(84,18),(84,29),(76.6,29),(76.6,42),(83.5,42),(83.5,53),(90.38,53),(90.38,62)],
-    "south":[(6,62.38),(20,62.38),(20,56.6),(40,56.6),(40,63),(61,63),(61,56.6),(77,56.6),(77,61.62),(90,61.62)],
-    "west":[(5.62,6),(5.62,19),(10,19),(10,29),(19.4,29),(19.4,39),(8,39),(8,51),(6.38,51),(6.38,62)],
+    "north":[(6,6.38),(22,6.38),(22,9.55),(42,9.55),(42,5),(65,5),(65,8),(89,8)],
+    "east":[(89,7),(89,18),(84,18),(84,29),(78.65,29),(78.65,42),(83.5,42),(83.5,53),(90.38,53),(90.38,62)],
+    "south":[(6,62.38),(20,62.38),(20,58.6),(40,58.6),(40,63),(61,63),(61,58.6),(77,58.6),(77,61.62),(90,61.62)],
+    "west":[(5.62,6),(5.62,19),(10,19),(10,29),(17.35,29),(17.35,39),(8,39),(8,51),(6.38,51),(6.38,62)],
 }
 UPPER_SPURS=[
     [(59.3,5),(59.3,14)],[(59.3,63),(59.3,54)],
     [(10,19),(13.5,19),(13.5,13)],[(52.5,63),(52.5,59)],
     [(10,21),(18.5,21),(18.5,23)],[(84,22),(76,22)],
     [(18,34),(21,34)],[(78,34),(75,34)],
-    [(44,63),(44,57)],[(33.5,11.6),(33.5,13)],
-    [(68,56.6),(68,54)],[(8,43),(21,43)],[(83.5,43),(75,43)]
+    [(44,63),(44,57)],[(33.5,9.55),(33.5,13)],
+    [(68,58.6),(68,54)],[(8,43),(21,43)],[(83.5,43),(75,43)]
 ]
 # Main corridors and bypasses share junctions within a cross. The four sectors
 # have distinct room shapes and a choice of approaches to each court opening.
@@ -109,16 +112,18 @@ def complement(holes,bounds=BOUNDS):
 
 def reserved(upper):
     rooms=[COURT,SPIRAL,NW_STAIR,CAT_STAIR]
-    rooms.extend((x-3.42,x+3.42,y-3.42,y+3.42) for _,x,y,_ in TOWERS)
+    reach=TOWER_RADIUS+.19
+    rooms.extend((x-reach,x+reach,y-reach,y+reach) for _,x,y,_ in TOWERS)
     if upper:
         rooms.extend([(14.5,21.2,30.8,37.2),(74.8,81.5,30.8,37.2),
-                      (15.3,21,19.5,24.5),(75,80,19.5,24.5),(41,47,55,59)])
+                      (15.3,21,19.5,24.5),(75,80,19.5,24.5),(41,47,55,59),
+                      (25,32,7.8,12.7),(75,80.6,35.5,40.9)])
     else:
         rooms.append((39,54,59,63.4))
     for side,points in (UPPER if upper else LOWER).items():
-        rooms.extend(ribbon(points,(3.8 if side in ("east","west") else 4.0) if upper else 3.0))
+        rooms.extend(ribbon(points,(3.8 if side in ("east","west") else 4.0) if upper else 3.50))
     for points in (UPPER_SPURS if upper else BYPASSES+LOWER_MOUTHS):
-        rooms.extend(ribbon(points,3.0 if upper else 2.5))
+        rooms.extend(ribbon(points,HALL_WIDTH))
     return rooms
 
 
@@ -156,6 +161,11 @@ def upper_rim(level):
         panel(prev,hi,len(intervals))
 
 
+def shaft_center(x,y,doors):
+    # Keep the drop in the blind corner and a continuous landing between the doors.
+    return x+(-1.15 if "east" in doors else 1.15), y+(-1.15 if "south" in doors else 1.15)
+
+
 def build(level):
     rect,box=level.rect,level.box
     rect("Labyrinth foundation",0,96,0,68,-.55,0,"blacklights_lower")
@@ -164,7 +174,10 @@ def build(level):
                       ("west",(0,1,1,67)),("east",(95,96,1,67))):
         rect(name+" perimeter",*span,0,13.5,"graphite")
     notches=[(31.8,35.2,11.6,13),(75,76.4,39.8,43),(66.6,69.4,55,56.5),(19.6,21,41,44)]
-    shafts=[(x-1.45,x+1.45,y-1.45,y+1.45) for _,x,y,_ in TOWERS]
+    shafts=[]
+    for _,x,y,doors in TOWERS:
+        cx,cy=shaft_center(x,y,doors)
+        shafts.append((cx-1.45,cx+1.45,cy-1.45,cy+1.45))
     spiral_opening=(85.8,92.45,2.75,10.25)
     for i,span in enumerate(complement([COURT,spiral_opening,NW_STAIR,CAT_STAIR,*notches,*shafts])):
         rect(f"Overgrid deck {i+1:03}",*span,4.70,5,"blacklights_deck")
@@ -183,7 +196,7 @@ def build(level):
         current=lo
         for i,(a,b) in enumerate(gaps,1):
             face("wall "+str(i),current,a,0,4.7)
-            face("portal "+str(i),a,b,2.68,4.7)
+            face("portal "+str(i),a,b,HOP_HEADROOM,4.7)
             current=b
         face("end wall",current,hi,0,4.7)
     # Four local baffle groups keep a large central clearing under the skyline.
@@ -194,20 +207,20 @@ def build(level):
             for j,span in enumerate(ribbon(pts,.45)):
                 rect(f"Courtyard elbow {sx} {sy} {j}",*span,0,2.30,"blacklights_wall")
             box(f"Court return {sx} {sy}",48+sx*12,34+sy*3.4,1.12,.48,3.7,2.24,"blacklights_wall")
-    rect("Open bridge",57.85,60.85,13,55,4.70,5,"ink")
-    for x in (57.93,60.77):
+    rect("Open bridge",57.75,60.95,13,55,4.70,5,"ink")
+    for x in (57.83,60.87):
         rect(f"Bridge edge {x}",x-.025,x+.025,13,55,5.001,5.009,"ice",solid=False)
-    rect("High bridge",31,65,21.35,22.65,8.70,9,"slate")
-    for y in (21.27,22.73):
+    rect("High bridge",31,65,20.4,23.6,8.70,9,"slate")
+    for y in (20.32,23.68):
         box(f"High sill {y}",48,y,9.73,34,.16,1.46,"ink")
-        box(f"High header {y}",48,y,11,34,.16,.26,"graphite")
+        box(f"High header {y}",48,y,12.39,34,.16,.26,"graphite")
         for x in (31.1,37,43,49,55,61,64.9):
-            box(f"High aperture {x} {y}",x,y,10.65,.085,.16,.47,"ink")
-    rect("Bridge canopy",31,65,21.19,22.81,11.06,11.28,"graphite")
+            box(f"High aperture {x} {y}",x,y,11.36,.085,.16,1.80,"ink")
+    rect("Bridge canopy",31,65,20.24,23.76,9+HOP_HEADROOM,9+HOP_HEADROOM+.22,"graphite")
     theta=math.atan2(4,12)
     for side,x,sign in (("West",25,-1),("East",71,1)):
         box(side+" bridge approach",x-sign*.12*math.sin(theta),22,7-.12*math.cos(theta),
-            math.hypot(12,4),1.30,.24,"slate",[0,sign*math.degrees(theta),0])
+            math.hypot(12,4),HALL_WIDTH,.24,"slate",[0,sign*math.degrees(theta),0])
     level.switchback("Northwest stairs",12,15,3)
     level.switchback("Catwalk stairs",51,60,3)
     for i in range(29):
@@ -224,7 +237,7 @@ def build(level):
     box("South catch",68,55.25,4.4,1.75,1.05,.22,"slate")
     box("East grapple shelf",75.4,41.5,3.95,1.36,1.85,.24,"slate")
     box("West underledge transfer",20.7,42.4,3.5,1.22,1.6,.26,"slate")
-    rect("Catwalk soffit",39.4,50.9,59.1,63.4,3.02,3.24,"graphite")
+    rect("Catwalk soffit",39.4,50.9,59.1,63.4,HOP_HEADROOM,HOP_HEADROOM+.22,"graphite")
     for name,x,y,z,mat in (("Gate threshold",48,34,0,"violet"),("Gate return",44,57.5,5,"violet"),
                            ("Faith plate",18.6,34,5,"ice"),("Leap receiver",77.4,34,5,"ice"),
                            ("Catwalk Band",50,61.4,0,"signal")):
@@ -235,11 +248,37 @@ def build(level):
                 x,y=(a+b)/2,(13 if side=="north" else 55);size=(b-a-.3,.59,.035)
             else:
                 x,y=(21 if side=="west" else 75),(a+b)/2;size=(.59,b-a-.3,.035)
-            box(f"{side} UV portal {i}",x,y,2.665,*size,"blacklights_uv",solid=False)
+            box(f"{side} UV portal {i}",x,y,HOP_HEADROOM-.015,*size,"blacklights_uv",solid=False)
+    # Pairs of marks identify a receiving edge before the player reaches it.
+    for side,xc,yc,dx,dy in (("north",28.5,11.4,0,1),("east",76.6,38.3,-1,0)):
+        for i in range(2):
+            box(f"{side} perch tread {i+1}",xc-dx*(.45+.70*i),yc-dy*(.45+.70*i),5.014,
+                .78 if dx==0 else .070,.070 if dx==0 else .78,.012,"slate",solid=False)
+    for y in (13,55):
+        side=1 if y==13 else -1
+        for i in range(3):
+            for x in (58.0,60.7):
+                box(f"Bridge threshold {x} {y} {i}",x,y-side*(.80+i*1.15),5.011,.085,.50,.012,"ice",solid=False)
+    for side,gaps in PORTALS.items():
+        horizontal=side in ("north","south")
+        normal=-1 if side in ("north","west") else 1
+        edge={"north":13,"south":55,"west":21,"east":75}[side]
+        for i,(a,b) in enumerate(gaps):
+            for j,t in enumerate((a+.26,b-.26)):
+                xy=(t,edge+normal*.72) if horizontal else (edge+normal*.72,t)
+                box(f"{side} portal threshold {i} {j}",*xy,.012,
+                    .10 if horizontal else .94,.94 if horizontal else .10,.014,"ice",solid=False)
     # Foreground rhythm on the long runs; light stays local at decision points.
     for upper,paths in ((True,UPPER),(False,LOWER)):
         for side,points in paths.items():
-            for i,(x,y) in enumerate(points[2:-1:2]):
-                box(f"{side} {'upper' if upper else 'lower'} turn {i}",x,y,5.01 if upper else .01,
-                    .68,.08,.014,"cobalt" if upper else "blacklights_uv",solid=False)
+            for i in range(2,len(points)-1,2):
+                x,y=points[i]
+                for j,(tx,ty) in enumerate((points[i-1],points[i+1])):
+                    length=math.hypot(tx-x,ty-y)
+                    dx,dy=(tx-x)/length,(ty-y)/length
+                    extent=min(1.16,length*.47)
+                    box(f"{side} {'upper' if upper else 'lower'} bend {i} {j}",
+                        x+dx*extent/2,y+dy*extent/2,5.014 if upper else .014,
+                        extent if dx else .10,extent if dy else .10,.014,
+                        "cobalt" if upper else "slate",solid=False)
 

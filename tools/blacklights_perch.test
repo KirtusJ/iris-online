@@ -1,0 +1,77 @@
+local ordinary=Arcade.OnTick
+local paired=false
+local function button(name,on)
+    local bus,id=InputEventNotificationBus.Event,InputEventNotificationId(name)
+    if on then bus.OnPressed(id,1) else bus.OnReleased(id,0) end
+end
+local function look(self,yaw,pitch)
+    local d=math.atan(math.sin(yaw-self.yaw),math.cos(yaw-self.yaw))
+    local bus=InputEventNotificationBus.Event
+    bus.OnPressed(InputEventNotificationId("MouseX"),-d/.0025)
+    bus.OnPressed(InputEventNotificationId("MouseY"),(self.pitch-pitch)/.0025)
+end
+local function go(self,forward,quiet)
+    if self.walking~=forward then button("Forward",forward);self.walking=forward end
+    if self.quiet~=quiet then button("QuietWalk",quiet);self.quiet=quiet end
+end
+local function capture(label)
+    Debug.Log("BL_PERCH_FRAME "..label)
+    ConsoleRequestBus.Broadcast.ExecuteConsoleCommand("iris_captureCourt")
+end
+function Arcade:OnTick(dt)
+    ordinary(self,dt)
+    if not self.role then return end
+    if self.role=="proxy" then paired=true end
+    local p=TransformBus.Event.GetWorldTranslation(self.entityId)
+    self.testSeat=self.testSeat or (p.z>3 and "upper" or "lower")
+    local upper=self.testSeat=="upper"
+    if self.elapsed>=(self.nextProbe or 0) then
+        self.nextProbe=self.elapsed+.04
+        Debug.Log(string.format("BL_PERCH %s %s %.3f %.3f %.3f %.3f",self.role,self.testSeat,self.elapsed,p.x,p.y,p.z))
+    end
+    if self.role~="owner" or not paired or self.perchDone then return end
+    self.visit=self.visit or 1
+    local point=wingRoute[self.testSeat][self.visit]
+    if point then
+        local dx,dy=point[1]-p.x,point[2]-p.y
+        local distance=math.sqrt(dx*dx+dy*dy)
+        if distance<(self.visit==#wingRoute[self.testSeat] and .10 or .35) then self.visit=self.visit+1; return end
+        look(self,math.atan(-dx,dy),0)
+        go(self,true,distance<1.4)
+        return
+    end
+    self.stage=self.stage or "arrived"
+    if self.stage=="arrived" then
+        go(self,false,true)
+        look(self,upper and math.pi or 0,upper and -.15 or .14)
+        self.arrival=self.elapsed
+        self.stage="standing"
+        return
+    end
+    local t=self.elapsed-self.arrival
+    if not upper then
+        if t>1.2 then self.perchDone=true; Debug.Log("BL_PERCH_DONE lower") end
+        return
+    end
+    if self.stage=="standing" and t>1 then
+        capture("standing")
+        self.stage="runup"
+    elseif self.stage=="runup" and t>2.8 then
+        go(self,true,true)
+        self.launchAt=self.elapsed+.12
+        self.stage="jump"
+    elseif self.stage=="jump" and self.elapsed>=self.launchAt then
+        button("Jump",true);button("Jump",false)
+        self.stage="flight"
+    elseif self.stage=="flight" and p.y<=22.09 and p.z>5.70 then
+        go(self,false,true);button("Brake",true)
+        self.stage="land"
+    elseif self.stage=="land" and math.abs(p.z-5.63)<.065 and CharacterGameplayRequestBus.Event.IsOnGround(self.entityId) then
+        button("Brake",false);self.settledAt=self.elapsed
+        self.stage="perched"
+    elseif self.stage=="perched" and self.elapsed-self.settledAt>1.2 then
+        capture("perched");self.stage="complete"
+    elseif self.stage=="complete" and self.elapsed-self.settledAt>3 then
+        self.perchDone=true;Debug.Log("BL_PERCH_DONE upper")
+    end
+end

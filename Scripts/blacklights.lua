@@ -85,7 +85,7 @@ function Arcade:FollowOwner(position,dt)
 end
 
 local function transit(p)
-    return p.x>=-6.32 and p.x<=8.32 and math.abs(p.y-6)<=.99 and p.z>=8.6 and p.z<11.2
+    return p.x>=-17.32 and p.x<=17.32 and math.abs(p.y-12)<=.99 and p.z>=8.6 and p.z<11.2
 end
 
 function Arcade:OnCourtStep(tick,dt)

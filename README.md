@@ -6,7 +6,7 @@ A multiplayer first-person movement prototype. Take opposite ends of CourtSessio
 
 ## Blacklights
 
-Blacklights is the new Iris Online greyroom. The 96 Ã— 68 m arena places the Overgrid five metres above the Labyrinth. Bent galleries thread between four cuts in the upper deck. The lower passages lead into three secluded, chamfered tower junctions with two doorways apiece. Start on opposite floors, cross the open northâ€“south bridge, drop into the courtyard, and return by the stairs. The thin eastâ€“west bridge rises above the open span. The diamonds mark the Gate and Long Leap reservations.
+Blacklights surrounds a 54 × 42 m courtyard inside a 96 × 68 m arena. The Overgrid follows a mostly single hallway around one central opening. Five metres below, the Labyrinth divides into four enclosed cross sections. Each offers a main passage, bypass halls, and two designated doors into the courtyard. The three corner towers and the northeast Spiral join adjacent cross sections. The north–south bridge crosses the open court and the enclosed east–west bridge passes above it.
 
 In a Windows package built from this branch, run **Play Blacklights.cmd**. WASD moves, Space jumps, and the mouse turns the view. A developing route earns a short window to aim and flick with the primary mouse button. The dedicated server judges the capsule's travel, exposed targets, solid cover and the five-second recovery. The first trials use two seats.
 

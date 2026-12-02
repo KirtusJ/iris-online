@@ -7,12 +7,33 @@ local function probe(label,x,y,z,dist)
     local physics=GetPhysicsSystem()
     local scene=physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
     local ray=RayCastRequest()
-    ray.Start,ray.Direction,ray.Distance=Vector3(x-24,17-y,z),Vector3(0,0,-1),dist
+    ray.Start,ray.Direction,ray.Distance=Vector3(x-48,34-y,z),Vector3(0,0,-1),dist
     local result=scene:QueryScene(ray)
     local hits=result.HitArray
     if #hits==0 then Debug.Log("BL_SURVEY "..label.." missed"); return end
     local hit=hits[1]
     Debug.Log(string.format("BL_SURVEY %s %.3f %s",label,hit.Position.z,GameEntityContextRequestBus.Broadcast.GetEntityName(hit.EntityId)))
+end
+local function door(label,x,y,side)
+    local dx,dy=0,0
+    if side=="east" then dx=1 elseif side=="west" then dx=-1
+    elseif side=="north" then dy=-1 else dy=1 end
+    local offset=(side=="east" or side=="north") and .38 or -.38
+    local cx=x+3.2*dx+math.abs(dy)*offset
+    local cy=y+3.2*dy+math.abs(dx)*offset
+    local physics=GetPhysicsSystem()
+    local scene=physics:GetScene(physics:GetSceneHandle(DefaultPhysicsSceneName))
+    local function hit(at,z)
+        local ray=RayCastRequest()
+        ray.Start=Vector3(cx-48+.8*dx+at*math.abs(dy),34-cy-.8*dy-at*math.abs(dx),z)
+        ray.Direction,ray.Distance=Vector3(-dx,dy,0),1.6
+        local result=scene:QueryScene(ray)
+        local hits=result.HitArray
+        if #hits==0 then return "-" end
+        return GameEntityContextRequestBus.Broadcast.GetEntityName(hits[1].EntityId)
+    end
+    Debug.Log(string.format("BL_DOOR %s %s [%s][%s][%s][%s][%s][%s]",
+        label,side,hit(0,.1),hit(-.73,1.7),hit(.73,2.12),hit(-.82,1.2),hit(.82,1.2),hit(0,2.23)))
 end
 local function setMove(self, key)
     if self.testKey==key then return end
@@ -26,16 +47,20 @@ function Arcade:OnTick(dt)
     if not self.role then return end
     if self.role=="authority" and not surveyed then
         surveyed=true
-        probe("deck",33,30,6,8)
-        probe("court",20,17,6,8)
-        probe("open",30.5,17,6,8)
-        probe("high",24,11,10,12)
-        probe("west_ramp",12,11,10,12)
-        probe("east_ramp",38,11,10,12)
-        probe("J1",-18.5,-11.5,6,8)
-        probe("J2",-18.5,45.5,6,8)
-        probe("J3",66.5,45.5,6,8)
-        probe("spiral_base",65,-9,6,8)
+        probe("deck",59.35,57,6,8)
+        probe("court",47,32,6,8)
+        probe("open",59.35,34,6,8)
+        probe("high",48,22,10,12)
+        probe("west_ramp",25,22,10,12)
+        probe("east_ramp",71,22,10,12)
+        probe("J1",6,6,6,8)
+        probe("J2",6,62,6,8)
+        probe("J3",90,62,6,8)
+        probe("spiral_base",89,6.5,6,8)
+        for _,v in ipairs({{"J1",6,6,"east","south"},{"J2",6,62,"east","north"},
+                           {"J3",90,62,"west","north"}}) do
+            door(v[1],v[2],v[3],v[4]); door(v[1],v[2],v[3],v[5])
+        end
     end
     if self.role=="proxy" then peerReady=true end
     local id=self.entityId
@@ -63,10 +88,10 @@ function Arcade:OnTick(dt)
             if t-self.stopAt>1.2 then self.stage=3 end
         elseif self.stage==3 then
             setMove(self,"Left")
-            if p.x<=1.8 then self.stage=4; setMove(self,nil) end
+            if p.x<=6.6 then self.stage=4; setMove(self,nil) end
         elseif self.stage==4 and p.z<.15 then
             setMove(self,"Right")
-            if p.x>5.5 then self.stage=5; setMove(self,nil) end
+            if p.x>10.0 then self.stage=5; setMove(self,nil) end
         end
     else
         if self.stage==1 then
